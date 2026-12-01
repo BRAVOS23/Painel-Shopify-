@@ -756,11 +756,13 @@
         <h2>Pedidos em aberto <span class="tag" id="pedidosTag"></span></h2>
         <div class="toolbar" style="margin-bottom:14px;">
           <div class="filters">
-            <button type="button" class="btn-ghost" id="pedidosSelecaoBtn" onclick="toggleModoSelecaoPedidos()">☑ Selecionar para PDF</button>
+            <button type="button" class="btn-ghost" id="pedidosSelecaoBtn" onclick="toggleModoSelecaoPedidos()">Selecionar pedidos</button>
           </div>
           <div id="pedidosSelecaoBar" style="display:none; align-items:center; gap:10px; flex-wrap:wrap;">
             <span id="pedidosSelecaoCount" class="mono" style="font-size:12.5px; color:var(--sand-dim);"></span>
-            <button type="button" class="btn-primary" style="padding:8px 14px; font-size:12.5px;" onclick="exportarPDFSelecionados()">📄 Exportar em PDF</button>
+            <button type="button" class="btn-ghost" id="selectVisibleOrders" onclick="selecionarPedidosVisiveis()">Selecionar todos os visíveis</button>
+            <button type="button" class="btn-primary" id="rescheduleSelectedOrders" onclick="reagendarPedidosSelecionados()">Reagendar selecionados</button>
+            <button type="button" class="btn-ghost" style="padding:8px 14px; font-size:12.5px;" onclick="exportarPDFSelecionados()">📄 Exportar em PDF</button>
             <button type="button" class="btn-ghost" style="padding:8px 14px; font-size:12.5px;" onclick="cancelarModoSelecaoPedidos()">Cancelar</button>
           </div>
         </div>
@@ -2174,9 +2176,24 @@ function cancelarModoSelecaoPedidos(){
   pedidosSelecionadosPDF.clear();
   renderPedidos();
 }
+function linhasSelecionaveis(rows){
+  const keys=new Set(rows.map(window.orderKey));
+  return window.effectiveSales(vendasData).filter(row=>keys.has(window.orderKey(row)) && ['pendente','remarcado'].includes(row.status));
+}
+function selecionarPedidosVisiveis(){
+  for(const row of linhasSelecionaveis(getPedidosAtivos()))pedidosSelecionadosPDF.add(row.id);
+  renderPedidos();
+}
+function reagendarPedidosSelecionados(){
+  if(!window.cloudBackend.canWrite())return;
+  const ids=window.effectiveSales(vendasData).filter(row=>pedidosSelecionadosPDF.has(row.id) && ['pendente','remarcado'].includes(row.status)).map(row=>row.id);
+  const [year,month]=mesAtivoVendas.split('-').map(Number);
+  const date=new Date(Date.UTC(year,month,1)).toISOString().slice(0,10);
+  window.openSelectedReschedule(ids,date,cancelarModoSelecaoPedidos);
+}
 function toggleSelecaoPedido(id){
   const source=vendasData.find(row=>row.id===id);if(!source)return;
-  const rows=window.effectiveSales(vendasData).filter(row=>row.id===id || (source.shopifyOrderId && row.shopifyOrderId===source.shopifyOrderId));
+  const rows=linhasSelecionaveis([source]);
   const selected=rows.every(row=>pedidosSelecionadosPDF.has(row.id));
   for(const row of rows){if(selected)pedidosSelecionadosPDF.delete(row.id);else pedidosSelecionadosPDF.add(row.id);}
   renderPedidos();
@@ -2207,10 +2224,12 @@ function renderPedidos(){
 
   const btnSelecao = document.getElementById('pedidosSelecaoBtn');
   const barSelecao = document.getElementById('pedidosSelecaoBar');
-  btnSelecao.textContent = modoSelecaoPedidos ? '✕ Sair da seleção' : '☑ Selecionar para PDF';
+  btnSelecao.textContent = modoSelecaoPedidos ? '✕ Sair da seleção' : 'Selecionar pedidos';
   barSelecao.style.display = modoSelecaoPedidos ? 'flex' : 'none';
   if(modoSelecaoPedidos){
     const n = window.countOrders(window.effectiveSales(vendasData).filter(row=>pedidosSelecionadosPDF.has(row.id)));
+    document.getElementById('rescheduleSelectedOrders').disabled=!n || !window.cloudBackend.canWrite();
+    document.getElementById('selectVisibleOrders').disabled=!list.length;
     document.getElementById('pedidosSelecaoCount').textContent = n + (n===1 ? ' pedido selecionado' : ' pedidos selecionados');
   }
 

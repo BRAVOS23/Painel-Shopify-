@@ -1,4 +1,5 @@
-import {deliveryGroup,deliveryTimeFields,shopifyDeliveryTime,appendAlternateContact} from './orders.mjs';
+import {orderKey,deliveryGroup,deliveryTimeFields,shopifyDeliveryTime,appendAlternateContact} from './orders.mjs';
+window.orderKey=orderKey;
 window.deliveryGroup=deliveryGroup;
 window.deliveryTimeFields=deliveryTimeFields;
 window.shopifyDeliveryTime=shopifyDeliveryTime;

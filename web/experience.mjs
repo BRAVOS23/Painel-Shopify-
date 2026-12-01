@@ -36,15 +36,16 @@ export function initExperience(){
  for(const panel of [...config.children])$('accountCsvSlot').append(panel);
  config.hidden=true;
  const dialog=document.createElement('dialog');dialog.id='scheduleDialog';dialog.className='app-dialog';dialog.setAttribute('aria-labelledby','scheduleTitle');dialog.innerHTML=`<div class="dialog-head"><h2 id="scheduleTitle">Reagendar entrega</h2><button class="dialog-close" type="button" data-close aria-label="Fechar reagendamento">×</button></div><div class="dialog-body"><form id="scheduleForm" class="schedule-form"><div id="scheduleSource" class="schedule-source"></div><div id="scheduleSelection" class="schedule-selection" hidden></div><div class="schedule-grid"><label>Nova data da entrega<input id="scheduleDate" type="date" required></label><label id="scheduleTimeLabel">Horário<input id="scheduleTime" type="time"></label></div><label>Grupo de pedidos<select id="scheduleGroup"><option value="">Semana da nova data</option><option value="semana1">Semana 1</option><option value="semana2">Semana 2</option><option value="semana3">Semana 3</option><option value="semana4">Semana 4</option><option value="remarketing">Remarketing</option><option value="aguarda_sinal">Indefinido</option></select></label><p class="muted">O pedido passa para o mês da nova entrega. A data original e o histórico de reagendamentos ficam guardados.</p><p id="scheduleError" class="schedule-error" role="alert"></p><div class="schedule-actions"><button type="button" class="btn-ghost" id="scheduleCancel">Voltar</button><button class="btn-primary" id="scheduleSubmit" type="submit">Guardar reagendamento</button></div></form></div>`;
- document.body.append(dialog);wireClose(dialog);$('scheduleCancel').onclick=()=>dialog.close();let singleId=null;
+ document.body.append(dialog);wireClose(dialog);$('scheduleCancel').onclick=()=>dialog.close();let singleId=null,onScheduled=null;
  function defaultDate(month){return month===today().slice(0,7)?today():month+'-01';}
- function open(ids,date,single){singleId=single;const sales=window.cloudBackend.read('vendas'),selected=uniqueOrders(effectiveSales(sales).filter(row=>ids.includes(row.id)));if(!selected.length){toast('Não há pedidos remarcados para transferir.');return;}
-  $('scheduleForm').reset();$('scheduleError').textContent='';$('scheduleDate').value=date;$('scheduleTimeLabel').hidden=!single;$('scheduleSelection').hidden=Boolean(single);$('scheduleTitle').textContent=single?'Reagendar entrega':'Trazer pedidos remarcados';
+ function open(ids,date,single,afterSave=null){singleId=single;onScheduled=afterSave;const sales=window.cloudBackend.read('vendas'),selected=uniqueOrders(effectiveSales(sales).filter(row=>ids.includes(row.id)));if(!selected.length){toast(afterSave?'Seleciona pelo menos um pedido em aberto.':'Não há pedidos remarcados para transferir.');return;}
+  $('scheduleForm').reset();$('scheduleError').textContent='';$('scheduleDate').value=date;$('scheduleTimeLabel').hidden=!single;$('scheduleSelection').hidden=Boolean(single);$('scheduleTitle').textContent=single?'Reagendar entrega':afterSave?'Reagendar pedidos selecionados':'Trazer pedidos remarcados';
   if(single){const row=selected[0];$('scheduleSource').textContent=`${row.contacto || 'Pedido'} · entrega atual: ${day(row.data)}`;$('scheduleTime').value=row.horario || '';}
-  else{$('scheduleSource').textContent=`${selected.length} pedido(s) de meses anteriores. Escolhe os que queres trazer.`;$('scheduleSelection').innerHTML=selected.map(row=>`<label><input type="checkbox" name="scheduleIds" value="${escape(row.id)}" checked><span>${escape(row.contacto || row.produto || 'Pedido')}<small>${day(row.data)} · ${escape(row.produto || '')}</small></span></label>`).join('');}
+  else{$('scheduleSource').textContent=afterSave?`Escolhe a nova data para os ${selected.length} pedidos selecionados.`:`${selected.length} pedido(s) de meses anteriores. Escolhe os que queres trazer.`;$('scheduleSelection').innerHTML=selected.map(row=>`<label><input type="checkbox" name="scheduleIds" value="${escape(row.id)}" checked><span>${escape(row.contacto || row.produto || 'Pedido')}<small>${day(row.data)} · ${escape(row.produto || '')}</small></span></label>`).join('');}
   showDialog(dialog);
  }
  window.openReschedule=id=>{const row=window.cloudBackend.read('vendas').find(row=>row.id===id);if(!row)return;open([id],row.data<today()?today():row.data,id);};
+ window.openSelectedReschedule=(ids,date,afterSave)=>open(ids,date,null,afterSave);
  window.openCarryRescheduled=(month=$('mesVendasEditor').value)=>{const ids=uniqueOrders(effectiveSales(window.cloudBackend.read('vendas')).filter(row=>row.status==='remarcado' && row.mes<month)).map(row=>row.id);open(ids,defaultDate(month),null);};
  $('scheduleForm').onsubmit=event=>{
   event.preventDefault();if(!$('scheduleForm').reportValidity())return;
@@ -54,7 +55,7 @@ export function initExperience(){
    if(ids.some(id=>!rows.some(row=>row.id===id)))throw new Error('Um pedido mudou entretanto. Fecha e abre novamente o reagendamento.');
    const next=rescheduleOrders(rows,ids,options);
    if(window.cloudBackend.save('vendas',next)===false)throw new Error('O acesso está apenas para consulta.');state.vendas=next;window.applyCloudState(state);
-   const first=next.find(row=>row.id===ids[0]);window.navigateOrders(first.mes,first.semana);dialog.close();toast(`${ids.length===1?'Entrega reagendada':'Entregas reagendadas'} para ${day(options.date)}. A guardar…`);
+   const first=next.find(row=>row.id===ids[0]);onScheduled?.();window.navigateOrders(first.mes,first.semana);dialog.close();toast(`${ids.length===1?'Entrega reagendada':'Entregas reagendadas'} para ${day(options.date)}. A guardar…`);
   }catch(error){$('scheduleError').textContent=error.message;}
  };
  let request=0;
