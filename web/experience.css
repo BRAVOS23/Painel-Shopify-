@@ -91,8 +91,8 @@ body{font-size:14px;line-height:1.5}.mono,.card .v,.roi-hero-value,.summary-stat
  #vendaTableBody td[data-label="Ações"]{grid-column:1/-1;margin-top:6px}
 }
 /* Uma tarefa por vista: consultar pedidos, organizar entregas ou analisar relatórios. */
-#secVendas:is([data-view="entregas"],[data-view="novo"])>.orders-period{display:none}#vendasViewEntregas .delivery-planning{margin:0;padding:0;border:0;background:transparent}#vendasViewEntregas .delivery-planning>.panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;padding:18px;margin-bottom:16px}.orders-list-panel .toolbar{margin-top:0}.export-orders-link{border:0;background:transparent;box-shadow:none;color:var(--sand-dim);padding:8px 0;justify-self:end}.orders-heading{margin-bottom:16px}.orders-period{margin-bottom:12px}#secVendas>.subnav{margin-bottom:16px}
-@media(max-width:600px){#secVendas>.subnav{position:static;padding:4px;background:var(--overlay-2);border:1px solid var(--panel-line);border-radius:11px}#secVendas>.subnav button.active{border-radius:8px}#vendasViewEntregas .delivery-planning>.panel{padding:16px}.orders-list-panel .toolbar{gap:8px;margin-bottom:12px}.orders-list-panel .export-orders-link{margin-left:auto;min-height:36px;font-size:12px}#secVendas>.orders-period>span{display:none}}
+#secVendas:is([data-view="entregas"],[data-view="novo"]) .orders-period{display:none}#vendasViewEntregas .delivery-planning{margin:0;padding:0;border:0;background:transparent}#vendasViewEntregas .delivery-planning>.panel{background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;padding:18px;margin-bottom:16px}.orders-list-panel .toolbar{margin-top:0}.export-orders-link{border:0;background:transparent;box-shadow:none;color:var(--sand-dim);padding:8px 0;justify-self:end}.orders-heading{margin-bottom:16px}.orders-period{margin-bottom:12px}#secVendas .orders-controls>.subnav{margin-bottom:16px}
+@media(max-width:600px){#secVendas .orders-controls>.subnav{position:static;padding:4px;background:var(--overlay-2);border:1px solid var(--panel-line);border-radius:11px}#secVendas .orders-controls>.subnav button.active{border-radius:8px}#vendasViewEntregas .delivery-planning>.panel{padding:16px}.orders-list-panel .toolbar{gap:8px;margin-bottom:12px}.orders-list-panel .export-orders-link{margin-left:auto;min-height:36px;font-size:12px}#secVendas .orders-period>span{display:none}}
 .order-province{display:block;font-size:12px;line-height:1.6;color:var(--sand-dim);margin-top:3px}.compact-province{display:none}@media(max-width:1279px){#vendaTableBody .compact-province{display:block;font-size:11px;font-weight:400;color:var(--sand-dim);margin-top:4px;white-space:normal;max-width:120px}}
 #deliveryPolicyForm{display:flex;flex-direction:column;align-items:stretch;gap:12px;font-size:14px}#deliveryPolicyForm input[type="number"]{width:100%;min-height:44px;font-size:16px;padding:10px;border:1px solid var(--panel-line);border-radius:8px;background:var(--panel);color:var(--sand)}#deliveryPolicyForm label.chart-mode{justify-content:flex-start;gap:10px}#deliveryPolicyForm button{align-self:flex-start}.delivery-settings-shortcut{font-size:12px;margin-top:10px;padding:6px 8px;white-space:normal}#vDeliveryFeeMode{max-width:100%;min-width:0;margin-bottom:6px}#vComissao[readonly]{opacity:.7}
 
@@ -135,7 +135,7 @@ button.pedido-checkbox{min-width:44px;min-height:44px;cursor:pointer;flex-shrink
 @media(min-width:1280px){#vendaTableBody tr:has(.order-note-text) .history-row-toggle{display:inline-flex}}
 
 .order-editor{max-width:860px;margin-inline:auto}.order-form-actions{flex-wrap:wrap}#newOrderGroup[hidden]{display:none}
-@media(max-width:600px){#secVendas>.subnav button{white-space:normal;line-height:1.2;padding-inline:6px}}
+@media(max-width:600px){#secVendas .orders-controls>.subnav button{white-space:normal;line-height:1.2;padding-inline:6px}}
 
 @media(min-width:760px) and (max-width:1279px){
  #vendaTableBody .row-actions{display:flex}
@@ -189,10 +189,37 @@ header.top .brand h1{margin:0;font-size:clamp(16px,2vw,23px);line-height:1.2}
 .entry-badge.pending{background:#534322;color:#ffe2a5}
 .entry-badge.completed{background:#1d4937;color:#bbefd0}
 .entry-badge.rescheduled{background:#39394f;color:#e4dafa}
-.commercial-entry .entry-integrations{color:#c4dbca}
-.commercial-entry .entry-integrations strong{color:#f5fff8}
+.entry-integrations{display:flex;gap:8px;flex-wrap:wrap}
+.entry-integrations span{padding:5px 10px;border:1px solid #ffffff35;border-radius:8px;color:#e1f3e7;font-size:12px;font-weight:600}
 @media(max-width:700px){
  .cloud-login.commercial-entry{grid-template-columns:minmax(0,1fr);max-width:480px;border-radius:18px}
  .entry-signin{max-width:none;margin-top:26px}
  .entry-product{gap:18px}
+}
+
+/* Hierarquia das tarefas e indicadores. */
+.summary-heading{align-items:center}
+.summary-controls{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.summary-controls .period-control{margin:0}
+.summary-controls .btn-primary{white-space:nowrap}
+.summary-controls .btn-primary span{margin-inline-end:4px}
+#secResumo .summary-stat{display:grid;align-content:start;gap:8px;padding:18px}
+#secResumo .summary-stat strong{line-height:1.12;margin:0;font-size:clamp(21px,2.6vw,36px);overflow-wrap:anywhere}
+#secResumo .summary-stat small{line-height:1.4}
+#secResumo .summary-stat.accent{box-shadow:inset 0 3px var(--brand)}
+.summary-worklist h2,.summary-shortcuts h2{padding-bottom:12px;border-bottom:1px solid var(--panel-line)}
+.summary-shortcuts .summary-action{border:0;border-bottom:1px solid var(--panel-line);border-radius:0;background:transparent;margin:0;padding-inline:0}
+.summary-shortcuts .summary-action:hover{color:var(--brand)}
+.summary-shortcuts .summary-action span:last-child{color:var(--brand)}
+.orders-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+#secVendas .orders-controls>.subnav,#secVendas .orders-controls>.orders-period{margin:0}
+#secVendas .orders-controls>.subnav{position:static}
+.orders-controls .orders-period>span{width:auto}
+@media(max-width:600px){
+ .summary-heading{align-items:flex-start;flex-direction:column;gap:8px}
+ .summary-controls{width:100%;gap:8px}
+ .summary-controls .period-control{flex:1 1 125px;min-width:0}
+ .summary-controls .btn-primary{flex:1 1 120px}
+ #secResumo .summary-stat{padding:13px;gap:6px}
+ #secVendas .orders-controls>.subnav{width:100%}
 }

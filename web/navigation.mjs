@@ -7,7 +7,9 @@ export function initNavigation(){
  $('subnavVendasMeses').hidden=true;$('subnavVendasPedidos').textContent='Lista';
  const heading=document.createElement('div');heading.className='section-heading orders-heading';heading.innerHTML='<h2>Pedidos</h2>';
  const period=document.createElement('div');period.className='orders-period';period.innerHTML='<span>Período dos pedidos</span>';period.append($('drOverview'));
- $('secVendas').prepend(heading);$('secVendas').querySelector('.subnav').after(period);
+ const ordersNav=$('secVendas').querySelector('.subnav');
+ const controls=document.createElement('div');controls.className='orders-controls';
+ ordersNav.before(controls);controls.append(ordersNav,period);$('secVendas').prepend(heading);
  const planning=document.createElement('div');planning.id='deliveryPlanning';planning.className='delivery-planning';
  const workspace=document.createElement('div');workspace.id='vendasViewEntregas';workspace.className='subview';$('vendasViewPedidos').after(workspace);workspace.append(planning);
  const deliveryTab=document.createElement('button');deliveryTab.id='subnavVendasEntregas';deliveryTab.textContent='Entregas';deliveryTab.onclick=()=>window.switchVendasView('entregas');$('subnavVendasPedidos').before(deliveryTab);

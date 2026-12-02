@@ -569,7 +569,13 @@
   </header>
 
   <section id="secResumo" class="section active">
-    <div class="section-heading"><div><h2>Visão geral</h2></div><label class="period-control" for="summaryMonth">Período<input type="month" id="summaryMonth"></label></div>
+    <div class="section-heading summary-heading">
+      <h2>Visão geral</h2>
+      <div class="summary-controls">
+        <label class="period-control" for="summaryMonth">Mês<input type="month" id="summaryMonth"></label>
+        <button type="button" class="btn-primary" id="summaryNewOrder"><span aria-hidden="true">＋</span> Novo pedido</button>
+      </div>
+    </div>
     <div class="summary-grid">
       <div class="summary-stat accent"><span class="stat-label">Pedidos em aberto</span><strong id="summaryOpen">0</strong><small>Pendentes e remarcados</small></div>
       <div class="summary-stat"><span class="stat-label">Entregas concluídas</span><strong id="summaryDone">0</strong><small>No mês selecionado</small></div>
@@ -578,8 +584,8 @@
     </div>
     <div id="summaryNotice" class="notice-inline" hidden></div>
     <div class="summary-columns">
-      <div class="panel"><h2>Próximas entregas</h2><div id="summaryOrders" class="summary-list"></div><p id="summaryMetricsNote" class="summary-note" role="status"></p></div>
-      <div class="panel"><h2>Ações rápidas</h2><button class="summary-action" id="summaryNewOrder"><span>Registar um pedido</span><span>＋</span></button><button class="summary-action" id="summaryReschedule"><span>Organizar pedidos remarcados</span><span>→</span></button><button class="summary-action" id="summaryProducts"><span>Ver produtos e stock</span><span>→</span></button><button class="summary-action" id="summaryConnections"><span>Gerir Shopify e Meta Ads</span><span>→</span></button><p class="summary-note" id="summaryConnectionState"></p></div>
+      <div class="panel summary-worklist"><h2>Próximas entregas</h2><div id="summaryOrders" class="summary-list"></div><p id="summaryMetricsNote" class="summary-note" role="status"></p></div>
+      <div class="panel summary-shortcuts"><h2>Ações rápidas</h2><button class="summary-action" id="summaryReschedule"><span>Organizar pedidos remarcados</span><span>→</span></button><button class="summary-action" id="summaryProducts"><span>Ver produtos e stock</span><span>→</span></button><button class="summary-action" id="summaryConnections"><span>Gerir Shopify e Meta Ads</span><span>→</span></button><p class="summary-note" id="summaryConnectionState"></p></div>
     </div>
   </section>
 
@@ -654,7 +660,7 @@
   <!-- ================= CONTROLE DE VENDAS ================= -->
   <section id="secVendas" class="section">
 
-    <div class="subnav">
+    <div class="subnav" role="group" aria-label="Vistas de pedidos">
       <button id="subnavVendasPedidos" class="active" onclick="switchVendasView('pedidos')">Pedidos</button>
       <button id="subnavVendasRelatorios" onclick="switchVendasView('relatorios')">Relatórios</button>
       <button type="button" id="ordersNewOrder" onclick="switchVendasView('novo')">Novo pedido</button>
@@ -742,7 +748,7 @@
 
     <div id="vendasViewPedidos" class="subview active">
       <div class="panel panel-slim">
-        <h2>Mês <span class="tag" id="mesVendasAtivoTag"></span></h2>
+        <h2>Agenda de entregas <span class="tag" id="mesVendasAtivoTag"></span></h2>
         <div class="toolbar">
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <input type="month" id="mesVendasEditor" aria-label="Mês dos pedidos" onchange="definirMesVendas()" style="background:var(--ink-2); border:1px solid var(--panel-line); color:var(--sand); padding:8px 10px; border-radius:8px; font-size:13px;">

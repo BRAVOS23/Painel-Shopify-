@@ -65,7 +65,7 @@ login.innerHTML=`
       <div class="entry-preview-row"><div><strong>Pedido #1038</strong><small>Matola · 14:00</small></div><span class="entry-badge completed">Concluído</span></div>
       <div class="entry-preview-row"><div><strong>Pedido #1035</strong><small>Maputo · Amanhã</small></div><span class="entry-badge rescheduled">Remarcado</span></div>
     </div>
-    <p class="entry-integrations">Ligações disponíveis a <strong>Shopify</strong> e <strong>Meta Ads</strong></p>
+    <div class="entry-integrations" aria-label="Integrações disponíveis"><span>Shopify</span><span>Meta Ads</span></div>
   </section>`;
 document.body.prepend(login);
 const sessionNotice=document.createElement('section');sessionNotice.className='cloud-login';sessionNotice.hidden=true;sessionNotice.innerHTML='<h1>A abrir a tua conta</h1><p id="sessionLoadMessage" role="status">A carregar os dados do negócio…</p><div class="cloud-actions"><button type="button" class="btn-primary" id="sessionLoadRetry" hidden>Tentar novamente</button><button type="button" class="btn-ghost" id="sessionSwitchAccount">Entrar noutra conta</button></div>';login.after(sessionNotice);
