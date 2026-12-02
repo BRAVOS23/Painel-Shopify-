@@ -34,10 +34,40 @@ const wrap=document.querySelector('.wrap');wrap.hidden=true;
 const style=document.createElement('style');style.textContent=`
 [hidden]{display:none!important}.cloud-login{max-width:440px;margin:8vh auto;padding:28px;background:var(--panel);border:1px solid var(--panel-line);border-radius:14px}.cloud-login h1{font-size:24px;margin-bottom:12px}.cloud-login p{line-height:1.5;color:var(--sand-dim);font-size:14px}.cloud-login form{display:flex;flex-direction:column;align-items:stretch;margin:20px 0}.cloud-login input{padding:12px;border-radius:8px;border:1px solid var(--panel-line);background:var(--ink-2);color:var(--sand)}.cloud-actions{display:flex;gap:8px;flex-wrap:wrap}.cloud-status{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px;padding:12px;border:1px solid var(--panel-line);border-radius:10px;font-size:12px}.cloud-status button{padding:6px 10px}.cloud-message{font-size:13px;line-height:1.5;margin-top:10px;color:var(--gold)}.cloud-help{font-size:13px;color:var(--sand-dim);line-height:1.6;margin-bottom:12px}.cloud-integration input,.cloud-integration select{padding:10px;background:var(--ink-2);color:var(--sand);border:1px solid var(--panel-line);border-radius:8px;max-width:100%}.cloud-integration .cloud-actions{margin-top:12px}
 `;document.head.append(style);
-const login=document.createElement('section');login.className='cloud-login';login.innerHTML=`
-<h1>Painel do Negócio</h1><p>Entre para gerir os pedidos, custos e resultados do seu negócio.</p>
-<form id="cloudLoginForm"><label for="cloudEmail">Email</label><input id="cloudEmail" type="email" autocomplete="username" required><label for="cloudPassword">Palavra-passe</label><input id="cloudPassword" type="password" minlength="8" autocomplete="current-password" required><button class="btn-primary" type="submit">Entrar</button></form>
-<div class="cloud-actions"><button class="btn-ghost" id="cloudSignup">Criar conta</button><button class="btn-ghost" id="cloudReset">Recuperar acesso</button></div><div id="cloudLoginMessage" class="cloud-message" role="status"></div>`;document.body.prepend(login);
+const login=document.createElement('main');
+login.className='cloud-login commercial-entry';
+login.innerHTML=`
+  <section class="entry-access" aria-labelledby="entryTitle">
+    <div class="entry-wordmark"><span class="business-mark" aria-hidden="true"><i></i><i></i><i></i></span> Painel do Negócio</div>
+    <div class="entry-signin">
+      <h1 id="entryTitle">Acede ao teu painel</h1>
+      <p>Entra na tua conta para gerir o negócio.</p>
+      <form id="cloudLoginForm">
+        <label for="cloudEmail">Email</label>
+        <input id="cloudEmail" type="email" autocomplete="username" required>
+        <div class="entry-password-label"><label for="cloudPassword">Palavra-passe</label><button type="button" id="cloudReset">Recuperar acesso</button></div>
+        <input id="cloudPassword" type="password" minlength="8" autocomplete="current-password" required>
+        <button class="btn-primary" type="submit">Entrar</button>
+      </form>
+      <div id="cloudLoginMessage" class="cloud-message" role="status"></div>
+      <div class="entry-signup"><span>Ainda não tens conta?</span><button type="button" class="btn-ghost" id="cloudSignup">Criar conta</button></div>
+    </div>
+  </section>
+  <section class="entry-product" aria-labelledby="entryProductTitle">
+    <div>
+      <p class="entry-category">Para lojas com pagamento na entrega</p>
+      <h2 id="entryProductTitle">Do pedido à entrega.</h2>
+      <p class="entry-description">Organiza as entregas, acompanha o stock e vê quanto ganhas depois dos custos.</p>
+    </div>
+    <div class="entry-preview">
+      <div class="entry-preview-head"><strong>Agenda de entregas</strong><span>Exemplo</span></div>
+      <div class="entry-preview-row"><div><strong>Pedido #1042</strong><small>Maputo · 10:30</small></div><span class="entry-badge pending">Pendente</span></div>
+      <div class="entry-preview-row"><div><strong>Pedido #1038</strong><small>Matola · 14:00</small></div><span class="entry-badge completed">Concluído</span></div>
+      <div class="entry-preview-row"><div><strong>Pedido #1035</strong><small>Maputo · Amanhã</small></div><span class="entry-badge rescheduled">Remarcado</span></div>
+    </div>
+    <p class="entry-integrations">Ligações disponíveis a <strong>Shopify</strong> e <strong>Meta Ads</strong></p>
+  </section>`;
+document.body.prepend(login);
 const sessionNotice=document.createElement('section');sessionNotice.className='cloud-login';sessionNotice.hidden=true;sessionNotice.innerHTML='<h1>A abrir a tua conta</h1><p id="sessionLoadMessage" role="status">A carregar os dados do negócio…</p><div class="cloud-actions"><button type="button" class="btn-primary" id="sessionLoadRetry" hidden>Tentar novamente</button><button type="button" class="btn-ghost" id="sessionSwitchAccount">Entrar noutra conta</button></div>';login.after(sessionNotice);
 document.getElementById('sessionLoadRetry').onclick=()=>{if(auth.currentUser)void loadSession(auth.currentUser);};
 document.getElementById('sessionSwitchAccount').onclick=()=>signOut(auth);

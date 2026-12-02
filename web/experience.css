@@ -141,3 +141,58 @@ button.pedido-checkbox{min-width:44px;min-height:44px;cursor:pointer;flex-shrink
  #vendaTableBody .row-actions{display:flex}
  #vendaTableBody .row-actions button{width:auto;padding-inline:14px}
 }
+
+/* Entrada pública e identidade do painel. */
+.business-mark{
+ display:inline-flex;align-items:flex-end;justify-content:center;gap:3px;
+ padding:8px;width:36px;height:36px;flex:none;border-radius:10px;
+ background:var(--brand);color:var(--on-brand);
+}
+.business-mark i{width:5px;border-radius:2px;background:currentColor}
+.business-mark i:nth-child(1){height:8px}
+.business-mark i:nth-child(2){height:13px}
+.business-mark i:nth-child(3){height:19px}
+header.top .brand{display:flex;align-items:center;gap:10px}
+header.top .brand h1{margin:0;font-size:clamp(16px,2vw,23px);line-height:1.2}
+#secResumo .summary-stat.accent{border-color:var(--brand);background:var(--brand-soft)}
+.cloud-login.commercial-entry{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);
+ width:min(1100px,100%);max-width:none;margin:clamp(12px,5vh,58px) auto;padding:0;
+ overflow:hidden;border-radius:24px;box-shadow:var(--shadow-card-rest);
+}
+.entry-access{padding:clamp(22px,4.8vw,58px)}
+.entry-wordmark{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.025em}
+.entry-signin{max-width:365px;margin:clamp(28px,7vh,72px) auto 0}
+.commercial-entry .entry-signin h1{font-size:clamp(25px,3vw,37px);line-height:1.15;letter-spacing:-.045em;margin:0 0 8px}
+.commercial-entry .entry-signin form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:26px 0 0}
+.entry-signin label{font-weight:600}
+.entry-signin .entry-password-label{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 10px;margin-top:9px}
+.entry-signin #cloudReset{border:0;background:none;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;padding:6px 0}
+.commercial-entry .entry-signin input{width:100%;min-width:0;min-height:48px;font:inherit;font-size:16px}
+.entry-signin form .btn-primary{margin-top:9px;min-height:49px}
+.entry-signup{margin-top:23px;border-top:1px solid var(--panel-line);padding-top:16px;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;color:var(--sand-dim)}
+.entry-product{
+ display:flex;flex-direction:column;justify-content:center;gap:24px;min-width:0;
+ padding:clamp(24px,5vw,64px);color:#f5fff8;
+ background:radial-gradient(ellipse at 100% 0%,#226449,transparent 60%),#102e24;
+}
+.commercial-entry .entry-product .entry-category{color:#b3e4c6;font-size:12px;font-weight:700;margin-bottom:6px}
+.entry-product h2{font-size:clamp(28px,4.4vw,57px);line-height:1.05;letter-spacing:-.055em;margin:0 0 10px}
+.entry-product h2::before{display:none}
+.commercial-entry .entry-product .entry-description{font-size:16px;color:#d2e7d9;max-width:34ch}
+.entry-preview{border:1px solid #ffffff28;border-radius:16px;padding:6px 16px;background:#0c271f}
+.entry-preview-head,.entry-preview-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0}
+.entry-preview-head span,.entry-preview-row small{color:#bacfc2;font-size:12px}
+.entry-preview-row{border-top:1px solid #ffffff22}
+.entry-preview-row small{display:block;margin-top:2px}
+.entry-badge{padding:4px 8px;border-radius:14px;font-size:11px;font-weight:650;white-space:nowrap}
+.entry-badge.pending{background:#534322;color:#ffe2a5}
+.entry-badge.completed{background:#1d4937;color:#bbefd0}
+.entry-badge.rescheduled{background:#39394f;color:#e4dafa}
+.commercial-entry .entry-integrations{color:#c4dbca}
+.commercial-entry .entry-integrations strong{color:#f5fff8}
+@media(max-width:700px){
+ .cloud-login.commercial-entry{grid-template-columns:minmax(0,1fr);max-width:480px;border-radius:18px}
+ .entry-signin{max-width:none;margin-top:26px}
+ .entry-product{gap:18px}
+}
