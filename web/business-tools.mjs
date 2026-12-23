@@ -1,3 +1,4 @@
+import {initWorkspace} from './interface.mjs';
 import {initStaffTools} from './staff-tools.mjs';
 import {initGuidance} from './guidance.mjs';
 import {initDeliverySettings} from './delivery-settings.mjs';
@@ -9,7 +10,12 @@ export function initBusinessTools({request,refresh,exportSnapshot,authenticate,d
  const privacy=initPrivacyTools({request,exportSnapshot,authenticate,deleteLogin});
  const card=document.createElement('section');card.className='business-card';card.innerHTML='<h3>Plano e acesso</h3><p id="businessPlanDescription"></p><p class="muted" id="businessPlanExpiry"></p><div class="cloud-actions"><button class="btn-ghost" id="requestAccess">Pedir ativação ou renovação</button><button class="btn-ghost" id="openPlatformAdmin" hidden>Administração</button></div><p id="businessAccessMessage" role="status"></p>';$('accountPaneConta').prepend(card);
  const notice=document.createElement('div');notice.id='readOnlyNotice';notice.className='access-notice';notice.hidden=true;notice.setAttribute('role','status');notice.innerHTML='<span>O acesso está apenas para consulta. Podes consultar e exportar os teus dados.</span><button class="btn-ghost" id="openAccessMenu">Ver plano</button>';document.querySelector('.wrap header')?.after(notice);if(!notice.isConnected)document.querySelector('.wrap').prepend(notice);
+ const build=document.createElement('small');
+ build.id='workspaceBuild';
+ build.textContent='Versão '+document.querySelector('meta[name="painel-build"]').content;
+ $('accountPaneConta').append(build);
  const guidance=initGuidance(request);
+ const workspace=initWorkspace();
  const staff=initStaffTools({request,reload});
  const link=document.createElement('a');
  link.href='/equipa/';
@@ -27,10 +33,10 @@ export function initBusinessTools({request,refresh,exportSnapshot,authenticate,d
   for(const button of document.querySelectorAll(selector)){if(disabled && !button.disabled){button.disabled=true;button.dataset.accessDisabled='true';}else if(!disabled && button.dataset.accessDisabled){button.disabled=false;delete button.dataset.accessDisabled;}}
  }
  let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;queueMicrotask(()=>{pending=false;readonly();});}).observe(document.body,{childList:true,subtree:true});
- function apply(value){account=value;guidance(value);staff.apply(value);link.hidden=!value.canDiagnose;deliverySettings.apply(value);privacy.apply(value);notice.querySelector('span').textContent=value.access.legalRequired?'Lê os termos e a privacidade publicados no menu de conta para continuar.':'O acesso está apenas para consulta. Podes consultar e exportar os teus dados.';notice.hidden=value.access.canWrite;
+ function apply(value){account=value;guidance(value);workspace.update(value);staff.apply(value);link.hidden=!value.canDiagnose;deliverySettings.apply(value);privacy.apply(value);notice.querySelector('span').textContent=value.access.legalRequired?'Lê os termos e a privacidade publicados no menu de conta para continuar.':'O acesso está apenas para consulta. Podes consultar e exportar os teus dados.';notice.hidden=value.access.canWrite;
   const status={pilot:'Piloto',pending:'Aguarda ativação',active:'Ativo',trial:'Teste autorizado',expired:'Validade terminada',suspended:'Suspenso'}[value.access.status] || value.access.status;
   const plan=value.plans.find(plan=>plan.id===value.access.planId)?.name || value.access.planId;
-  $('businessPlanDescription').textContent=plan+' · '+status;$('businessPlanExpiry').textContent=value.access.expiresAt?'Validade: '+new Date(value.access.expiresAt).toLocaleString('pt-MZ',{timeZone:'Africa/Maputo'}):value.access.mode==='pilot'?'O painel continua em modo piloto. Ainda não há cobrança automática.':'A ativação é confirmada pela administração.';
+  $('businessPlanDescription').textContent='Acesso da loja · '+(plan && plan!==status?plan+' · ':'')+status;$('businessPlanExpiry').textContent=value.access.expiresAt?'Validade: '+new Date(value.access.expiresAt).toLocaleString('pt-MZ',{timeZone:'Africa/Maputo'}):value.access.mode==='pilot'?'O painel continua em modo piloto. Ainda não há cobrança automática.':'A ativação é confirmada pela administração.';
   $('requestAccess').hidden=value.access.mode==='pilot';
   $('requestAccess').disabled=value.activationPending;
   $('requestAccess').textContent=value.access.status==='pending'?'Pedir activação':'Pedir renovação';
@@ -41,7 +47,7 @@ export function initBusinessTools({request,refresh,exportSnapshot,authenticate,d
  async function reload(){const value=await request('/account');apply(value);return value;}
  window.addEventListener('account-access-changed',()=>void reload());
  return {apply,reload,canWrite:()=>account?.access.canWrite!==false,reset(){
-  staff.reset();link.hidden=true;$('businessCode').textContent='';
+  workspace.reset();staff.reset();link.hidden=true;$('businessCode').textContent='';
   deliverySettings.reset();account=null;notice.hidden=true;
  }};
 }

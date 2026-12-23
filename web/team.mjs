@@ -2,8 +2,11 @@ import simulator from '../docs/Simulador-de-precos.html';
 import {initializeApp} from 'firebase/app';
 import {getAuth,connectAuthEmulator,onAuthStateChanged,signInWithEmailAndPassword,signOut,setPersistence,browserSessionPersistence} from 'firebase/auth';
 import {initStaffTools} from './staff-tools.mjs';
+import {enableUidCopy} from './guidance.mjs';
 const $=id=>document.getElementById(id);
 const notice=$('notice');
+const identifier=$('identifier');
+const showUid=enableUidCopy($('uid'),$('copyUid'),$('uidStatus'));
 let version=0;
 async function start(){
  const response=await fetch('/api/config',{cache:'no-store',signal:AbortSignal.timeout(15000)});
@@ -33,17 +36,21 @@ async function start(){
   simulation.showModal();
  };
  $('closeSimulation').onclick=()=>simulation.close();
- function clear(){
+ function clear(user=auth.currentUser){
   simulation.close();frame.removeAttribute('srcdoc');$('simulate').hidden=true;
   tools.reset();
   $('team').hidden=true;$('access').hidden=false;
-  $('identifier').hidden=true;$('uid').textContent='';
+  $('noPermission').hidden=true;
+  notice.after(identifier);
+  const uid=user?.uid || '';
+  identifier.hidden=!uid;
+  showUid(uid);
   $('role').textContent='Área da equipa';
   notice.textContent='Acesso indisponível. Entra novamente para verificar as permissões.';
  }
  $('retry').onclick=()=>location.reload();
  $('signOut').onclick=async()=>{
-  version++;clear();
+  version++;clear(null);
   try{await signOut(auth);}catch{notice.textContent='Não foi possível terminar a sessão. Volta a tentar sair.';}
  };
  $('login').onsubmit=async event=>{
@@ -59,7 +66,7 @@ async function start(){
  };
  onAuthStateChanged(auth,async user=>{
   const current=++version;
-  clear();$('retry').hidden=true;$('signOut').hidden=!user;$('login').hidden=!!user;
+  clear(user);$('retry').hidden=true;$('signOut').hidden=!user;$('login').hidden=!!user;
   if(!user){notice.textContent='Usa a conta que o responsável autorizou para a equipa.';return;}
   notice.textContent='A confirmar as permissões…';
   try{
@@ -67,9 +74,11 @@ async function start(){
    if(current!==version)return;
    if(account.accountStatus || !account.canDiagnose){
     notice.textContent='Esta conta não tem acesso à equipa.';
-    $('identifier').hidden=false;$('uid').textContent=user.uid;
+    $('noPermission').hidden=false;
+    $('retry').hidden=false;
     return;
    }
+   $('supportNote').before(identifier);
    $('role').textContent=account.admin?'Administração':'Apoio técnico';
    $('heading').textContent=account.admin?'Negócios e acessos':'Apoio às lojas';
    $('supportNote').hidden=account.admin;

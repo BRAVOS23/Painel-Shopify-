@@ -7,7 +7,11 @@ const button=(text,handler,className='btn-ghost')=>{const node=document.createEl
 export function initUsability(){
  // Pedidos: pesquisa e estado disponíveis sem abrir relatórios.
  const search=document.createElement('div');search.className='order-search-row';search.innerHTML='<input id="pedidosBusca" type="search" placeholder="Nome, telefone, produto, local ou província" aria-label="Procurar pedidos"><select id="pedidosEstado" aria-label="Estado dos pedidos"><option value="">Todos em aberto</option><option value="pendente">Pendentes</option><option value="remarcado">Remarcados</option></select>';
- $('pedidosBody').parentElement.querySelector('.toolbar').before(search);search.style.marginBottom='16px';
+ const selection=$('pedidosSelecaoBtn');
+ const toolbar=selection.closest('.toolbar');
+ toolbar.before(search);
+ search.append(selection);
+ toolbar.replaceWith($('pedidosSelecaoBar'));
  $('pedidosBusca').oninput=()=>window.renderPedidos();$('pedidosEstado').onchange=()=>window.renderPedidos();
  const orderForm=$('vendaForm'),extra=document.createElement('details');extra.className='form-secondary';extra.id='orderExtraFields';extra.innerHTML='<summary>Mais detalhes: origem, nota e entregador</summary><div class="secondary-fields"></div>';
  for(const id of ['vFonte','vDescricao','vDelivery','vComissao','vStatus'])extra.querySelector('div').append($(id).closest('.field'));

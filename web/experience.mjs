@@ -1,3 +1,4 @@
+import {icon,monthName,renderBreakdown} from './interface.mjs';
 import {initNavigation} from './navigation.mjs';
 import {countOrders,completedSale,effectiveSales} from './sales.mjs';
 import {initInstallationUi} from './install.mjs';
@@ -61,16 +62,25 @@ export function initExperience(){
  let request=0;
  const monthInput=$('summaryMonth');monthInput.value=today().slice(0,7);monthInput.onchange=()=>renderSummary();
  $('summaryNewOrder').onclick=()=>window.openNewOrder(monthInput.value);$('summaryReschedule').onclick=()=>window.openCarryRescheduled(monthInput.value);
- $('summaryProducts').onclick=()=>{window.switchMain('metricas');window.switchMetricasView('produtos');};$('summaryConnections').onclick=()=>window.openAccountMenu('Integracoes');
+ $('summaryConnections').onclick=()=>window.openAccountMenu('Integracoes');
  async function renderSummary(){
   if(!$('secResumo').classList.contains('active'))return;
   const month=monthInput.value || today().slice(0,7),state=snapshot(),rows=effectiveSales(state.vendas).filter(row=>row.mes===month),openRows=rows.filter(row=>['pendente','remarcado'].includes(row.status));
   $('summaryOpen').textContent=countOrders(openRows);$('summaryDone').textContent=countOrders(rows.filter(completedSale));
   const upcoming=uniqueOrders(openRows.filter(row=>row.semana!=='aguarda_sinal')).sort((a,b)=>a.data.localeCompare(b.data) || (a.horario || '').localeCompare(b.horario || '')).slice(0,5);
-  $('summaryOrders').innerHTML=upcoming.length?upcoming.map(row=>`<div class="summary-row"><div><strong>${escape(row.contacto || 'Pedido sem contacto')}</strong><small>${day(row.data)}${(row.horario || row.horarioPreferencia)?' · '+escape(row.horario || row.horarioPreferencia):''} · ${escape(row.produto || row.local || '')}</small></div><button class="btn-ghost" data-order="${escape(row.id)}">Ver pedido</button></div>`).join(''):'<div class="empty" style="padding:28px 0">Não há entregas em aberto neste mês.</div>';
+  renderBreakdown(rows,month);
+  $('summaryOrders').innerHTML=upcoming.length?upcoming.map(row=>{
+   const time=row.horario || row.horarioPreferencia || '';
+   return `<div class="summary-row">
+    <time class="delivery-day" datetime="${escape(row.data)}"><b>${escape(row.data?.slice(8,10))}</b>${monthName(row.data).slice(0,3)}</time>
+    <div class="delivery-client"><strong>${escape(row.contacto || 'Pedido sem contacto')}</strong><small>${escape(row.produto || row.local || 'Sem produto')}</small></div>
+    <span class="delivery-hour">${time?icon('aberto')+escape(time):'Por marcar'}</span>
+    <button type="button" aria-label="Ver pedido de ${escape(row.contacto || 'cliente sem contacto')}" data-order="${escape(row.id)}">${icon('ver')}</button>
+   </div>`;
+  }).join(''):'<div class="empty agenda-empty">'+icon('entrega')+'<strong>Sem entregas agendadas</strong>Para começar, cria um pedido ou liga a Shopify.</div>';
   $('summaryOrders').querySelectorAll('[data-order]').forEach(button=>button.onclick=()=>{const row=state.vendas.find(row=>row.id===button.dataset.order);window.focusOrder(row.id);});
   const previous=uniqueOrders(effectiveSales(state.vendas).filter(row=>row.status==='remarcado' && row.mes<month));$('summaryNotice').hidden=!previous.length;$('summaryNotice').innerHTML=previous.length?`<span>${previous.length} pedido(s) remarcado(s) de meses anteriores à espera de uma nova data.</span><button class="btn-ghost" id="summaryCarryButton">Trazer para este mês</button>`:'';if(previous.length)$('summaryCarryButton').onclick=()=>window.openCarryRescheduled(month);
-  const current=++request;$('summaryMetricsNote').textContent='A atualizar os resultados…';
+  const current=++request;$('summaryRevenue').textContent=$('summaryProfit').textContent='—';$('summaryMetricsNote').textContent='A atualizar os resultados…';
   const [year,number]=month.split('-').map(Number),end=new Date(Date.UTC(year,number,0)).toISOString().slice(0,10);
   try{const metrics=await window.cloudBackend.metrics(month+'-01',end,'');if(current!==request || !$('secResumo').classList.contains('active'))return;if(!metrics){$('summaryMetricsNote').textContent='Os resultados serão atualizados depois de guardar as alterações.';return;}
    $('summaryRevenue').textContent=money(metrics.revenue);$('summaryProfit').textContent=money(metrics.profit);$('summaryMetricsNote').textContent=metrics.statusReviewOrders?`${metrics.statusReviewOrders} pedido(s) antigo(s) aguardam verificação na Shopify e ainda não entram na receita.`:metrics.missingProductCount?`${metrics.missingProductCount} venda(s) sem custo de produto registado. Completa os custos em Produtos para melhorar a estimativa de lucro.`:'Os resultados usam os pedidos concluídos e os custos registados no período.';

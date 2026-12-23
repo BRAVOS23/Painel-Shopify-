@@ -36,12 +36,19 @@ export function initNavigation(){
  for(const [id,view] of [['subnavVendasEntregas','entregas'],['subnavVendasPedidos','pedidos'],['subnavVendasRelatorios','relatorios'],['ordersNewOrder','novo']])$(id).onclick=()=>{window.switchVendasView(view);top();};
  for(const [id,view] of [['subnavMetResultados','resultados'],['subnavMetGastos','gastos']])$(id).onclick=()=>{window.switchMetricasView(view);top();};
  const todayButton=document.createElement('button');todayButton.id='deliveryToday';todayButton.type='button';todayButton.className='btn-ghost';todayButton.textContent='Hoje';todayButton.setAttribute('aria-label','Ver entregas na semana de hoje');todayButton.onclick=openToday;
- $('mesVendasEditor').parentElement.prepend(todayButton);
+ $('mesVendasEditor').closest('.agenda-period').prepend(todayButton);
+ $('prevSalesMonth').onclick=()=>{
+  const input=$('mesVendasEditor');
+  const [year,month]=input.value.split('-').map(Number);
+  if(!year || !month)return;
+  input.value=new Date(Date.UTC(year,month-2,1)).toISOString().slice(0,7);
+  window.definirMesVendas();
+ };
  window.switchVendasView('entregas');
  const dialog=document.createElement('dialog');dialog.id='expenseDialog';dialog.className='app-dialog expense-dialog';dialog.setAttribute('aria-labelledby','expenseDialogTitle');dialog.innerHTML='<div class="dialog-head"><h2 id="expenseDialogTitle">Registar gasto</h2><button type="button" class="dialog-close" aria-label="Fechar registo de gasto">×</button></div><div class="dialog-body"></div>';$('metricasViewCadastros').classList.add('active');dialog.querySelector('.dialog-body').append($('metricasViewCadastros'));document.body.append(dialog);dialog.querySelector('.dialog-close').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{if(dialog.open)return;window.cancelAdEdit();window.cancelOutroEdit();window.cancelOpEdit();for(const id of ['adMsg','outroMsg','opMsg'])$(id).textContent='';});
  window.openExpenseDialog=()=>{if(!dialog.open)dialog.showModal();};
  const add=document.createElement('button');add.id='registerExpense';add.className='btn-primary';add.textContent='Registar gasto';add.onclick=()=>window.openExpenseEntry();$('metricasViewGastos').querySelector('.toolbar').append(add);
- const productsHeading=document.createElement('div');productsHeading.className='section-heading';productsHeading.innerHTML='<div><h2>Produtos</h2><p>Catálogo, custos e stock local. As ligações à Shopify mantêm o stock independente.</p></div>';$('secProdutos').prepend(productsHeading);
- $('summaryProducts').onclick=()=>window.switchMain('produtos');
+ const productsHeading=document.createElement('div');productsHeading.className='section-heading';productsHeading.innerHTML='<div><h2>Produtos</h2><p>Gere os custos e o stock da loja. O stock da Shopify é independente.</p></div>';$('secProdutos').prepend(productsHeading);
+ $('summaryProducts').onclick=()=>$('tabBtnProdutos').click();
 }

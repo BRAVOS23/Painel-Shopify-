@@ -7,11 +7,21 @@ with sync_playwright() as p:
     page=browser.new_page(viewport={'width':390,'height':844})
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.set_default_timeout(10000)
-    page.goto(fixture['url'])
+    page.context.grant_permissions(['clipboard-read','clipboard-write'])
+    page.goto(fixture['url'].rstrip('/'))
+    expect(page.locator('#login')).to_be_visible()
+    def check_uid(expected,code,button,status):
+        expect(page.locator(code)).to_be_visible()
+        expect(page.locator(code)).to_have_text(expected)
+        page.click(button)
+        expect(page.locator(status)).to_have_text('UID copiado.')
+        assert page.evaluate('navigator.clipboard.readText()')==expected
     def login(role):
         page.fill('#email',fixture[role])
         page.fill('#password',fixture['password'])
-        page.click('#login button')
+        with page.expect_response('**/api/account') as account:
+            page.click('#login button')
+        check_uid(account.value.json()['uid'],'#uid','#copyUid','#uidStatus')
     def fits():
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     def capture(name):
@@ -20,10 +30,15 @@ with sync_playwright() as p:
             page.screenshot(path=os.path.join(os.environ['TEAM_SCREENSHOTS'],name+'.png'),full_page=True)
     login('customer')
     expect(page.locator('#uid')).to_have_text(fixture['uid'])
+    expect(page.locator('#notice')).to_contain_text('não tem acesso')
+    expect(page.locator('#noPermission')).to_be_visible()
     expect(page.locator('#team')).to_be_hidden()
+    expect(page.locator('#simulate')).to_be_hidden()
     fits()
     page.click('#signOut')
+    expect(page.locator('#uid')).to_be_empty()
     login('support')
+    expect(page.locator('#noPermission')).to_be_hidden()
     expect(page.locator('#admin')).to_be_hidden()
     expect(page.locator('#simulate')).to_be_hidden()
     page.get_by_role('button',name='Diagnóstico técnico').click()
@@ -71,6 +86,31 @@ with sync_playwright() as p:
     expect(page.locator('#uid')).to_be_visible()
     expect(page.locator('#platformBusinesses')).to_be_empty()
     expect(page.locator('#platformAudit')).to_be_empty()
+    page.click('#signOut')
+    expect(page.locator('#login')).to_be_visible()
+    # O mesmo código fica acessível sem permissões especiais no Perfil.
+    page.goto(fixture['url'].removesuffix('equipa/'))
+    page.fill('#cloudEmail',fixture['customer'])
+    page.fill('#cloudPassword',fixture['password'])
+    page.click('#cloudLoginForm button[type=submit]')
+    page.click('#accountMenuButton')
+    check_uid(fixture['uid'],'#businessCode','#copyBusinessUid','#businessUidStatus')
+    page.evaluate("Object.defineProperty(navigator, 'clipboard', {value:undefined})")
+    page.click('#copyBusinessUid')
+    expect(page.locator('#businessUidStatus')).to_contain_text('manualmente')
+    assert page.evaluate('window.getSelection().toString()')==fixture['uid']
+    assert page.evaluate('Promise.race([navigator.serviceWorker.ready.then(()=>true),new Promise(resolve=>setTimeout(()=>resolve(false),10000))])')
+    page.goto(fixture['url'])
+    assert page.evaluate('!!navigator.serviceWorker.controller')
+    expect(page.locator('#notice')).to_contain_text('não tem acesso')
+    expect(page.locator('#team')).to_be_hidden()
+    # Com a interface da loja já em cache, a área interna continua independente.
+    page.context.set_offline(True)
+    for url in (fixture['url'].rstrip('/'),fixture['url']):
+        response=page.goto(url)
+        assert response.status==503
+        expect(page.locator('body')).to_contain_text('Área da equipa sem ligação')
+        expect(page.locator('#cloudLoginForm, #team, #accountMenuButton')).to_have_count(0)
     assert not errors,errors
     browser.close()
-    print('PASS: equipa, UID próprio, diagnóstico, administração, registo PayPal manual, auditoria e saída em 4 larguras.')
+    print('PASS: equipa, cópia do UID, diagnóstico, administração, registo PayPal manual, auditoria, saída e navegação offline em 4 larguras.')

@@ -572,20 +572,21 @@
     <div class="section-heading summary-heading">
       <h2>Visão geral</h2>
       <div class="summary-controls">
-        <label class="period-control" for="summaryMonth">Mês<input type="month" id="summaryMonth"></label>
+        <label class="period-control" for="summaryMonth"><span id="monthCaption"></span><input type="month" id="summaryMonth" aria-label="Mês do resumo"></label>
         <button type="button" class="btn-primary" id="summaryNewOrder"><span aria-hidden="true">＋</span> Novo pedido</button>
       </div>
     </div>
     <div class="summary-grid">
       <div class="summary-stat accent"><span class="stat-label">Pedidos em aberto</span><strong id="summaryOpen">0</strong><small>Pendentes e remarcados</small></div>
-      <div class="summary-stat"><span class="stat-label">Entregas concluídas</span><strong id="summaryDone">0</strong><small>No mês selecionado</small></div>
+      <div class="summary-stat"><span class="stat-label">Entregas concluídas</span><strong id="summaryDone">0</strong><small>No mês escolhido</small></div>
       <div class="summary-stat"><span class="stat-label">Receita de entregas</span><strong id="summaryRevenue">—</strong><small>Apenas pedidos concluídos</small></div>
-      <div class="summary-stat"><span class="stat-label">Lucro estimado</span><strong id="summaryProfit">—</strong><small>Após custos e gastos registados</small></div>
+      <div class="summary-stat"><span class="stat-label">Lucro estimado</span><strong id="summaryProfit">—</strong><small>Após custos e gastos</small></div>
     </div>
     <div id="summaryNotice" class="notice-inline" hidden></div>
     <div class="summary-columns">
-      <div class="panel summary-worklist"><h2>Próximas entregas</h2><div id="summaryOrders" class="summary-list"></div><p id="summaryMetricsNote" class="summary-note" role="status"></p></div>
-      <div class="panel summary-shortcuts"><h2>Ações rápidas</h2><button class="summary-action" id="summaryReschedule"><span>Organizar pedidos remarcados</span><span>→</span></button><button class="summary-action" id="summaryProducts"><span>Ver produtos e stock</span><span>→</span></button><button class="summary-action" id="summaryConnections"><span>Gerir Shopify e Meta Ads</span><span>→</span></button><p class="summary-note" id="summaryConnectionState"></p></div>
+      <div class="panel summary-worklist"><div class="agenda-title"><h2>Próximas entregas</h2><button id="monthList" type="button">Ver lista</button></div><div id="summaryOrders" class="summary-list"></div><p id="summaryMetricsNote" class="summary-note" role="status"></p></div>
+      <div class="panel summary-breakdown"><h2>Estado dos pedidos</h2><div id="summaryBreakdown"></div></div>
+      <div class="panel summary-shortcuts"><h2>Acções rápidas</h2><button class="summary-action" id="summaryReschedule"><span>Pedidos remarcados</span><span>→</span></button><button class="summary-action" id="summaryProducts"><span>Ver produtos e stock</span><span>→</span></button><button class="summary-action" id="summaryConnections"><span>Gerir Shopify e Meta Ads</span><span>→</span></button><p class="summary-note" id="summaryConnectionState"></p></div>
     </div>
   </section>
 
@@ -677,8 +678,8 @@
             <div id="dpVData"></div>
           </div>
           <div class="field">
-            <label for="vHorario">Horário ou preferência de entrega</label>
-            <input type="text" id="vHorario" maxlength="4000" placeholder="Ex.: 13h ou antes das 10">
+            <label for="vHorario">Hora de entrega</label>
+            <input type="text" id="vHorario" maxlength="4000" placeholder="Ex. 13h">
           </div>
           <div class="field span2">
             <label for="vFonte">Origem do pedido</label>
@@ -692,13 +693,13 @@
           </div>
           <div class="field span3">
             <label for="vContacto">Contacto (nome e número)</label>
-            <input type="text" id="vContacto" placeholder="Ex: Felizarda 865460006">
+            <input type="text" id="vContacto" placeholder="Ex. Felizarda 865460006">
           </div>
           <div class="field span2">
-            <label for="vLocal">Local da Entrega</label>
-            <input type="text" id="vLocal" placeholder="Ex: Belo Horizonte, Matola…">
+            <label for="vLocal">Local de entrega</label>
+            <input type="text" id="vLocal" placeholder="Ex. Fomento, Matola">
           </div>
-          <div class="field"><label for="vProvincia">Província</label><input type="text" id="vProvincia" placeholder="Ex: Maputo, Gaza, Sofala…">
+          <div class="field"><label for="vProvincia">Província</label><input type="text" id="vProvincia" placeholder="Ex. Maputo">
           </div>
           <div class="field span2">
             <label for="vDescricao">Nota</label>
@@ -706,7 +707,7 @@
           </div>
           <div class="field">
             <label for="vProduto">Produto</label>
-            <input type="text" id="vProduto" list="produtosExistentes" placeholder="Ex: SNAIL">
+            <input type="text" id="vProduto" list="produtosExistentes" placeholder="Ex. Mochila">
           </div>
           <div class="field">
             <label for="vQuantidade">Quantidade</label>
@@ -748,11 +749,15 @@
 
     <div id="vendasViewPedidos" class="subview active">
       <div class="panel panel-slim">
-        <h2>Agenda de entregas <span class="tag" id="mesVendasAtivoTag"></span></h2>
+        <h2>Agenda de entregas</h2>
         <div class="toolbar">
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <input type="month" id="mesVendasEditor" aria-label="Mês dos pedidos" onchange="definirMesVendas()" style="background:var(--ink-2); border:1px solid var(--panel-line); color:var(--sand); padding:8px 10px; border-radius:8px; font-size:13px;">
-            <button class="btn-ghost" onclick="iniciarNovoMesVendas()">Próximo mês →</button>
+          <div class="agenda-period">
+            <button class="btn-ghost" id="prevSalesMonth" aria-label="Mês anterior"></button>
+            <label class="period-control">
+              <span id="mesVendasAtivoTag"></span>
+              <input type="month" id="mesVendasEditor" aria-label="Mês dos pedidos" onchange="definirMesVendas()">
+            </label>
+            <button class="btn-ghost" id="nextSalesMonth" aria-label="Próximo mês" onclick="iniciarNovoMesVendas()"></button>
           </div>
         </div>
         <div class="subtabs" id="semanaTabs" role="group" aria-label="Grupos de entrega"></div>
@@ -768,7 +773,7 @@
             <span id="pedidosSelecaoCount" class="mono" style="font-size:12.5px; color:var(--sand-dim);"></span>
             <button type="button" class="btn-ghost" id="selectVisibleOrders" onclick="selecionarPedidosVisiveis()">Selecionar todos os visíveis</button>
             <button type="button" class="btn-primary" id="rescheduleSelectedOrders" onclick="reagendarPedidosSelecionados()">Reagendar selecionados</button>
-            <button type="button" class="btn-ghost" style="padding:8px 14px; font-size:12.5px;" onclick="exportarPDFSelecionados()">📄 Exportar em PDF</button>
+            <button type="button" class="btn-ghost" style="padding:8px 14px; font-size:12.5px;" onclick="exportarPDFSelecionados()">Exportar em PDF</button>
             <button type="button" class="btn-ghost" style="padding:8px 14px; font-size:12.5px;" onclick="cancelarModoSelecaoPedidos()">Cancelar</button>
           </div>
         </div>
@@ -827,7 +832,7 @@
               <option value="concluido">Concluído</option>
               <option value="cancelado">Cancelado</option><option value="verificar">A verificar na Shopify</option>
             </select>
-            <input type="text" id="vendaBusca" placeholder="Buscar contacto, local ou produto…" oninput="renderVendaTable()">
+            <input type="text" id="vendaBusca" placeholder="Pesquisar contacto, local ou produto" oninput="renderVendaTable()">
           </div>
           <button class="btn-ghost" onclick="exportVendasCSV()">Exportar lista (CSV)</button>
         </div>
@@ -848,7 +853,7 @@
         <div class="history-summary"><div class="ov-card"><span class="v" id="historyTotal">0</span><span class="k">Pedidos no histórico</span></div><div class="ov-card"><span class="v" id="historyOpen">0</span><span class="k">Entregas em aberto neste mês</span></div><div class="ov-card"><span class="v" id="historyRevenue">0,00 MT</span><span class="k">Receita concluída neste mês</span></div></div><p class="report-help" id="historyScope"></p>
         <div class="chart-card history-chart"><div class="chart-card-title">Receita ao longo do mês</div><div class="chart-canvas-wrap"><canvas id="historyRevenueChart" role="img" aria-label="Receita dos pedidos concluídos ao longo do mês"></canvas><p class="chart-empty" id="historyRevenueChartEmpty">Sem vendas concluídas para estes filtros.</p></div></div>
         <div class="toolbar">
-          <input type="text" id="histBusca" placeholder="Buscar contacto, local ou produto…" oninput="renderHistoricoMesTable()">
+          <input type="text" id="histBusca" placeholder="Pesquisar contacto, local ou produto" oninput="renderHistoricoMesTable()">
           <button class="btn-ghost" onclick="document.getElementById('histBusca').value='';document.getElementById('historyStatus').value='';selecionarSemanaHistorico('')">Limpar filtros</button><button class="btn-ghost" onclick="exportHistoricoMesCSV()">Exportar CSV</button>
         </div>
         <table class="responsive-table">
@@ -904,6 +909,7 @@
   <!-- ================= CPA / ROI / ROAS ================= -->
   <section id="secProdutos" class="section"></section>
   <section id="secMetricas" class="section">
+    <div class="section-heading"><h2>Resultados</h2></div>
 
     <div class="subnav">
       <button id="subnavMetResultados" class="active" onclick="switchMetricasView('resultados')">Resultados</button>
@@ -2106,7 +2112,7 @@ function toggleHistoryDetails(button){const row=button.closest('tr'),expanded=ro
 function exportHistoricoMesCSV(){
   const list = getHistoricoFiltrado();
   if(list.length===0){ alert('Não há dados para exportar.'); return; }
-  const header = ['Data','Horário','Fonte de Aquisição','Contacto','Local da Entrega','Província','Descrição','Produto','Quantidade','Valor do Pedido','Nome do Delivery','Pago ao entregador','Status'];
+  const header = ['Data','Horário','Fonte de Aquisição','Contacto','Local de entrega','Província','Descrição','Produto','Quantidade','Valor do Pedido','Nome do Delivery','Pago ao entregador','Status'];
   const deliveryFees=window.deliveryAllocations(vendasData);
   const rows = list.map(v=>[v.data, v.horario || v.horarioPreferencia || '', v.fonte, v.contacto, v.local, v.provincia||'', v.descricao, v.produto, v.quantidade, v.valor||0, v.delivery, deliveryFees.get(v.id)||0, STATUS_LABEL[v.status]]);
   downloadCSV(header, rows, 'pedidos-'+mesHistoricoSelecionado+(semanaHistoricoSelecionada?'-'+semanaHistoricoSelecionada:'')+'.csv');
@@ -2272,7 +2278,7 @@ function renderPedidos(){
       return `
       <div id="pedido_${v.id}" class="pedido-card${classeExtra}" onclick="${onclickCard}">
         <div class="pedido-card-top">
-          <span class="pedido-hora order-delivery-time">${v.horario ? '🕒 '+escapeHtml(v.horario) : v.horarioPreferencia ? escapeHtml(v.horarioPreferencia) : 'Sem horário'}</span>
+          <span class="pedido-hora order-delivery-time">${v.horario ? escapeHtml(v.horario) : v.horarioPreferencia ? escapeHtml(v.horarioPreferencia) : 'Sem horário'}</span>
           <span style="display:flex; align-items:center; gap:8px;">
             <span class="pill st-${v.status==='concluido'&&!window.completedSale(v)?'verificar':v.status}">${pedidosAAtualizar.has(v.shopifyOrderId)?'A atualizar…':v.status==='concluido'&&!window.completedSale(v)?'A verificar':STATUS_LABEL[v.status]}</span>
             ${modoSelecaoPedidos
@@ -2488,7 +2494,7 @@ function deleteVenda(id){
 function exportVendasCSV(){
   const list = getVendasFiltradas();
   if(list.length===0){ alert('Não há dados para exportar nesta semana.'); return; }
-  const header = ['Data','Horário','Fonte de Aquisição','Contacto','Local da Entrega','Província','Descrição','Produto','Quantidade','Valor do Pedido','Nome do Delivery','Pago ao entregador','Status'];
+  const header = ['Data','Horário','Fonte de Aquisição','Contacto','Local de entrega','Província','Descrição','Produto','Quantidade','Valor do Pedido','Nome do Delivery','Pago ao entregador','Status'];
   const deliveryFees=window.deliveryAllocations(vendasData);
   const rows = list.map(v=>[v.data, v.horario || v.horarioPreferencia || '', v.fonte, v.contacto, v.local, v.provincia||'', v.descricao, v.produto, v.quantidade, v.valor||0, v.delivery, deliveryFees.get(v.id)||0, STATUS_LABEL[v.status]]);
   downloadCSV(header, rows, 'pedidos-'+(drOverview?.getRange()?.join('_') || 'todos')+'.csv');
@@ -3840,7 +3846,7 @@ function renderProdutosView(){
       return `
       <div class="produto-card${expandido?' expanded':''}" onclick="toggleProdutoCard('${p.id}')">
         <div class="produto-card-top">
-          <div class="produto-card-foto">${p.foto ? `<img src="${p.foto}">` : '📦'}</div>
+          <div class="produto-card-foto">${p.foto ? `<img src="${p.foto}">` :  '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v4"/></svg>' }</div>
           <div class="produto-card-headinfo">
             <div class="produto-card-nome">${escapeHtml(p.nome)}</div>
             <div class="produto-card-stock${estoque===0?' zero':''}">${estoque} em stock</div>

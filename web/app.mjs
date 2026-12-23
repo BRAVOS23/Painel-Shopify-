@@ -25,7 +25,7 @@ let config=null;
 try{const response=await fetch('/api/config',{signal:AbortSignal.timeout(15000)});if(!response.ok)throw new Error('config');config=await response.json();if(!config.firebase?.projectId)config=null;}catch{}
 if(!config){startup.replaceChildren();const heading=document.createElement('h1');heading.textContent='Não foi possível abrir o painel';heading.style.fontSize='22px';const text=document.createElement('p');text.textContent='Verifica a ligação à internet e tenta novamente.';text.style.cssText='margin:16px 0;color:var(--sand-dim)';const retry=document.createElement('button');retry.type='button';retry.className='btn-primary';retry.textContent='Tentar novamente';retry.onclick=()=>location.reload();startup.append(heading,text,retry);}
 else{
-startup.remove();const auth=getAuth(initializeApp(config.firebase));
+const auth=getAuth(initializeApp(config.firebase));
 if(config.emulators)connectAuthEmulator(auth,`http://${location.hostname}:9099`,{disableWarnings:true});
 const groups=['fluxo','vendas','produtos','ads','operacional'];
 const clean=record=>Object.fromEntries(Object.entries(record).filter(([key])=>key!=='_revision'));
@@ -35,37 +35,76 @@ const style=document.createElement('style');style.textContent=`
 [hidden]{display:none!important}.cloud-login{max-width:440px;margin:8vh auto;padding:28px;background:var(--panel);border:1px solid var(--panel-line);border-radius:14px}.cloud-login h1{font-size:24px;margin-bottom:12px}.cloud-login p{line-height:1.5;color:var(--sand-dim);font-size:14px}.cloud-login form{display:flex;flex-direction:column;align-items:stretch;margin:20px 0}.cloud-login input{padding:12px;border-radius:8px;border:1px solid var(--panel-line);background:var(--ink-2);color:var(--sand)}.cloud-actions{display:flex;gap:8px;flex-wrap:wrap}.cloud-status{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px;padding:12px;border:1px solid var(--panel-line);border-radius:10px;font-size:12px}.cloud-status button{padding:6px 10px}.cloud-message{font-size:13px;line-height:1.5;margin-top:10px;color:var(--gold)}.cloud-help{font-size:13px;color:var(--sand-dim);line-height:1.6;margin-bottom:12px}.cloud-integration input,.cloud-integration select{padding:10px;background:var(--ink-2);color:var(--sand);border:1px solid var(--panel-line);border-radius:8px;max-width:100%}.cloud-integration .cloud-actions{margin-top:12px}
 `;document.head.append(style);
 const login=document.createElement('main');
+// Wait for Firebase to restore the session before accepting input.
+login.hidden=true;
 login.className='cloud-login commercial-entry';
+const entryIcons={
+ email:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 7 5a2 2 0 0 0 2 0l7-5"/>',
+ lock:'<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v1"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+ hidden:'<path d="m3 3 18 18M9 5.5C17 3 22 12 22 12s-.7 1.3-2 2.8M6 7c-2.5 2-4 5-4 5s5 9 13 6.5M10 10a3 3 0 0 0 4 4"/>',
+ arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M7 15h2m4 0h2"/>',
+ time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ done:'<path d="M21 11v1a9 9 0 1 1-5-8M8 11l4 4 9-10"/>',
+ again:'<path d="M3 5v5h5M4 10a8.5 8.5 0 1 1 .5 6M12 8v5l3 2"/>',
+ shop:'<path d="M5 8h14l2 13H3ZM9 9V6a3 3 0 1 1 6 0v3"/>',
+ ads:'<path d="M20 18c-4.5 0-8-12-12-12S2 12 2 15a3 3 0 0 0 3 3c4 0 7-12 12-12 3 0 5 6 5 9 0 2-1 3-2 3Z"/>'
+};
+const entryIcon=name=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${entryIcons[name]}</svg>`;
 login.innerHTML=`
   <section class="entry-access" aria-labelledby="entryTitle">
     <div class="entry-wordmark"><span class="business-mark" aria-hidden="true"><i></i><i></i><i></i></span> Painel do Negócio</div>
     <div class="entry-signin">
-      <h1 id="entryTitle">Acede ao teu painel</h1>
-      <p>Entra na tua conta para gerir o negócio.</p>
-      <form id="cloudLoginForm">
+      <h1 id="entryTitle">Entra no teu painel</h1>
+      <p id="entryHint">Usa os dados da tua conta para continuar.</p>
+      <form id="cloudLoginForm" aria-labelledby="entryTitle">
         <label for="cloudEmail">Email</label>
-        <input id="cloudEmail" type="email" autocomplete="username" required>
-        <div class="entry-password-label"><label for="cloudPassword">Palavra-passe</label><button type="button" id="cloudReset">Recuperar acesso</button></div>
-        <input id="cloudPassword" type="password" minlength="8" autocomplete="current-password" required>
-        <button class="btn-primary" type="submit">Entrar</button>
+        <div class="entry-field">${entryIcon('email')}
+          <input id="cloudEmail" type="email" autocomplete="username" placeholder="nome@exemplo.com" spellcheck="false" required>
+        </div>
+        <div class="entry-password-label">
+          <label for="cloudPassword">Palavra-passe</label>
+          <button type="button" id="cloudReset">Recuperar acesso</button>
+        </div>
+        <div class="entry-field">${entryIcon('lock')}
+          <input id="cloudPassword" type="password" minlength="8" autocomplete="current-password" placeholder="A tua palavra-passe" required>
+          <button id="entryReveal" type="button" aria-controls="cloudPassword" aria-label="Mostrar palavra-passe">${entryIcon('eye')}</button>
+        </div>
+        <button class="entry-submit" type="submit"><span>Entrar</span>${entryIcon('arrow')}</button>
       </form>
       <div id="cloudLoginMessage" class="cloud-message" role="status"></div>
-      <div class="entry-signup"><span>Ainda não tens conta?</span><button type="button" class="btn-ghost" id="cloudSignup">Criar conta</button></div>
+      <div class="entry-signup"><span>Ainda não tens conta?</span><button type="button" id="cloudSignup">Criar conta</button></div>
     </div>
   </section>
   <section class="entry-product" aria-labelledby="entryProductTitle">
-    <div>
-      <p class="entry-category">Para lojas com pagamento na entrega</p>
-      <h2 id="entryProductTitle">Do pedido à entrega.</h2>
-      <p class="entry-description">Organiza as entregas, acompanha o stock e vê quanto ganhas depois dos custos.</p>
+    <div class="entry-overview">
+      <p class="entry-category">Pagamento na entrega</p>
+      <h2 id="entryProductTitle">Do pedido<br><em>à entrega.</em></h2>
+      <svg class="entry-parcel" aria-hidden="true" viewBox="0 0 180 156" fill="none">
+        <path d="M8 124q13 12 54 10t14-14c-24-7-20 20 29 16s42-38 62-47" stroke="#95efd1" stroke-width="1.6" stroke-dasharray="5 5" stroke-linecap="round"/>
+        <circle cx="8" cy="124" r="4" stroke="#95efd1" stroke-width="2"/>
+        <path d="M167 90c-5-6-12-13-12-19a12 12 0 0 1 24 0c0 6-8 14-12 19Z" fill="#8ef4ce"/>
+        <circle cx="167" cy="71" r="4.5" fill="#0c4a3d"/>
+        <g class="entry-box" stroke-linejoin="round">
+          <path d="M39 37 90 12l51 25-51 26Z" fill="#ccffe5"/>
+          <path d="m39 37 51 26v54L39 90Z" fill="#66d7ac"/>
+          <path d="M141 37 90 63v54l51-27Z" fill="#26a783"/>
+          <path d="m59 27 11-5 51 25-11 6Z" fill="#8eeac2"/>
+          <path d="M110 53 121 47v21l-5-1-6 7Z" fill="#12816a"/>
+          <path d="m49 63 25 13v18L49 81Z" fill="#dcfff0"/>
+          <path d="m54 71 14 7m-14-2 9 5" stroke="#2b967a" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <p class="entry-description">Organiza os pedidos, acompanha o stock e vê quanto ganhas depois de pagar as despesas.</p>
     </div>
     <div class="entry-preview">
-      <div class="entry-preview-head"><strong>Agenda de entregas</strong><span>Exemplo</span></div>
-      <div class="entry-preview-row"><div><strong>Pedido #1042</strong><small>Maputo · 10:30</small></div><span class="entry-badge pending">Pendente</span></div>
-      <div class="entry-preview-row"><div><strong>Pedido #1038</strong><small>Matola · 14:00</small></div><span class="entry-badge completed">Concluído</span></div>
-      <div class="entry-preview-row"><div><strong>Pedido #1035</strong><small>Maputo · Amanhã</small></div><span class="entry-badge rescheduled">Remarcado</span></div>
+      <div class="entry-preview-head"><strong>${entryIcon('calendar')} Agenda de entregas</strong><span>Exemplo</span></div>
+      <div class="entry-preview-row">${entryIcon('time')}<div><strong>Pedido #1042</strong><small>Maputo · 10:30</small></div><span class="entry-badge pending">Pendente</span></div>
+      <div class="entry-preview-row">${entryIcon('done')}<div><strong>Pedido #1038</strong><small>Matola · 14:00</small></div><span class="entry-badge completed">Concluído</span></div>
+      <div class="entry-preview-row">${entryIcon('again')}<div><strong>Pedido #1035</strong><small>Maputo · Amanhã</small></div><span class="entry-badge rescheduled">Remarcado</span></div>
     </div>
-    <div class="entry-integrations" aria-label="Integrações disponíveis"><span>Shopify</span><span>Meta Ads</span></div>
+    <div class="entry-integrations">Integrações <span>${entryIcon('shop')} Shopify</span><span>${entryIcon('ads')} Meta Ads</span></div>
   </section>`;
 document.body.prepend(login);
 const sessionNotice=document.createElement('section');sessionNotice.className='cloud-login';sessionNotice.hidden=true;sessionNotice.innerHTML='<h1>A abrir a tua conta</h1><p id="sessionLoadMessage" role="status">A carregar os dados do negócio…</p><div class="cloud-actions"><button type="button" class="btn-primary" id="sessionLoadRetry" hidden>Tentar novamente</button><button type="button" class="btn-ghost" id="sessionSwitchAccount">Entrar noutra conta</button></div>';login.after(sessionNotice);
@@ -74,7 +113,7 @@ document.getElementById('sessionSwitchAccount').onclick=()=>signOut(auth);
 initAccountMenu();
 const status=text=>{const element=document.getElementById('cloudSaveStatus');element.textContent=text;element.dataset.state=text==='Dados guardados'?'saved':text==='A guardar…' || text==='A carregar…'?'saving':'error';const label=document.getElementById('accountSaveLabel');if(label)label.textContent=text==='Dados guardados'?'Guardado automaticamente':text;};
 function loginMessage(text){document.getElementById('cloudLoginMessage').textContent=text;}
-function authMessage(error){return ({'auth/invalid-credential':'Email ou palavra-passe incorretos.','auth/email-already-in-use':'Este email já tem uma conta.','auth/weak-password':'Use uma palavra-passe com pelo menos 8 caracteres.','auth/too-many-requests':'Aguarde alguns minutos antes de tentar novamente.','auth/network-request-failed':'Não foi possível contactar o serviço de login.'})[error.code] || 'Não foi possível entrar. Verifique os dados e a ligação.';}
+function authMessage(error){if(['auth/user-not-found','auth/wrong-password','auth/invalid-credential'].includes(error.code))return 'Email ou palavra-passe incorrectos.';return ({'auth/email-already-in-use':'Este email já tem uma conta.','auth/weak-password':'Usa uma palavra-passe com pelo menos 8 caracteres.','auth/too-many-requests':'Aguarda alguns minutos antes de tentares novamente.','auth/network-request-failed':'Não foi possível contactar o serviço de login.'})[error.code] || 'Não foi possível entrar. Verifica os dados e a ligação.';}
 async function api(path,options={}){
  if(!navigator.onLine)throw new Error('Sem ligação à internet. Volta a tentar quando a ligação regressar.');
  const token=await auth.currentUser?.getIdToken();if(!token)throw new Error('Entre novamente na sua conta.');
@@ -196,13 +235,66 @@ window.cloudBackend={
 };
 window.addEventListener('beforeunload',event=>{if(dirty()){event.preventDefault();event.returnValue='';}});
 document.getElementById('cloudRetry').onclick=()=>{failure=null;void flush();};
-document.getElementById('cloudLoginForm').onsubmit=async event=>{event.preventDefault();try{await signInWithEmailAndPassword(auth,document.getElementById('cloudEmail').value,document.getElementById('cloudPassword').value);}catch(error){loginMessage(authMessage(error));}};
-document.getElementById('cloudSignup').onclick=async()=>{
- const form=document.getElementById('cloudLoginForm');if(!form.reportValidity())return;
- try{const result=await createUserWithEmailAndPassword(auth,document.getElementById('cloudEmail').value,document.getElementById('cloudPassword').value);if(!config.emulators){await sendEmailVerification(result.user);loginMessage('Conta criada. Confirme o email recebido e entre novamente.');await signOut(auth);}}
+const entryForm=login.querySelector('form'),entryEmail=login.querySelector('#cloudEmail'),entryPassword=login.querySelector('#cloudPassword');
+const reveal=login.querySelector('#entryReveal'),entrySignup=login.querySelector('#cloudSignup'),entryRecovery=login.querySelector('#cloudReset');
+let registering=false;
+function setEntryVisibility(visible){
+ entryPassword.type=visible?'text':'password';
+ reveal.setAttribute('aria-label',visible?'Ocultar palavra-passe':'Mostrar palavra-passe');
+ reveal.innerHTML=entryIcon(visible?'hidden':'eye');
+}
+reveal.onclick=()=>setEntryVisibility(entryPassword.type==='password');
+function entryMode(create){
+ registering=create;
+ setEntryVisibility(false);
+ entryPassword.value='';
+ entryPassword.autocomplete=create?'new-password':'current-password';
+ entryPassword.placeholder=create?'Pelo menos 8 caracteres':'A tua palavra-passe';
+ login.querySelector('#entryTitle').textContent=create?'Cria a tua conta':'Entra no teu painel';
+ login.querySelector('#entryHint').textContent=create?'Indica o teu email e escolhe uma palavra-passe.':'Usa os dados da tua conta para continuar.';
+ login.querySelector('.entry-submit span').textContent=create?'Criar conta':'Entrar';
+ login.querySelector('.entry-signup span').textContent=create?'Já tens conta?':'Ainda não tens conta?';
+ entrySignup.textContent=create?'Entrar':'Criar conta';
+ entryRecovery.hidden=create;
+ loginMessage('');
+}
+entrySignup.onclick=()=>{entryMode(!registering);entryEmail.focus();};
+async function entryRequest(run){
+ if(entryForm.hasAttribute('aria-busy'))return;
+ loginMessage('');
+ entryForm.setAttribute('aria-busy','true');
+ const buttons=[entryRecovery,entrySignup,entryForm.querySelector('[type=submit]')];
+ buttons.forEach(button=>button.disabled=true);
+ entryPassword.readOnly=entryEmail.readOnly=true;
+ try{await run();}
  catch(error){loginMessage(authMessage(error));}
+ finally{
+  entryForm.removeAttribute('aria-busy');
+  buttons.forEach(button=>button.disabled=false);
+  entryPassword.readOnly=entryEmail.readOnly=false;
+ }
+}
+entryForm.onsubmit=event=>{
+ event.preventDefault();
+ void entryRequest(async()=>{
+  const email=entryEmail.value.trim(),password=entryPassword.value;
+  if(!registering){await signInWithEmailAndPassword(auth,email,password);return;}
+  const result=await createUserWithEmailAndPassword(auth,email,password);
+  if(!config.emulators){
+   await sendEmailVerification(result.user);
+   await signOut(auth);
+   entryMode(false);
+   loginMessage('Conta criada. Confirma o teu email antes de entrar.');
+  }
+ });
 };
-document.getElementById('cloudReset').onclick=async()=>{const email=document.getElementById('cloudEmail');if(!email.reportValidity() || !email.value)return;try{await sendPasswordResetEmail(auth,email.value);loginMessage('Se houver uma conta para este email, receberás instruções para recuperar o acesso.');}catch(error){loginMessage(authMessage(error));}};
+entryRecovery.onclick=()=>{
+ if(!entryEmail.reportValidity()){loginMessage('Indica o teu email para receberes as instruções de recuperação.');return;}
+ void entryRequest(async()=>{
+  await sendPasswordResetEmail(auth,entryEmail.value.trim());
+  loginMessage('Se houver uma conta com este email, vais receber instruções para recuperar o acesso.');
+ });
+};
 document.getElementById('cloudLogout').onclick=async()=>{if(dirty() || busy){status('Aguarde a gravação dos dados antes de sair.');return;}await signOut(auth);location.reload();};
 document.getElementById('cloudImport').onclick=()=>{
  if(groups.some(name=>desired[name].length)){status('A importação inicial só está disponível num negócio sem dados.');return;}
@@ -292,11 +384,12 @@ async function recoverClosure(current){
  }catch(error){message.textContent=error.message;}finally{retry.disabled=false;}
 }
 async function loadSession(current){
+ startup.remove();
  const changedOwner=user?.uid!==current?.uid;
  const activeSession=++session;if(changedOwner && loaded){window.resetBusinessWorkspace?.();metaAccountsLoaded=false;metaRateEditing=false;}user=current;
- document.getElementById('cloudPassword').value='';stateTag=null;shopifyConnectionKnown=null;shopifyAuditInfo=null;countAuditAutoTried=false;
+ entryPassword.value='';setEntryVisibility(false);stateTag=null;shopifyConnectionKnown=null;shopifyAuditInfo=null;countAuditAutoTried=false;
  document.getElementById('finishClosureForm')?.remove();
- if(!current){platformUi?.reset();sessionNotice.hidden=true;loginMessage('');document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());login.hidden=false;wrap.hidden=true;baseline={};desired={};failure=null;return;}
+ if(!current){platformUi?.reset();sessionNotice.hidden=true;entryMode(false);document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());login.hidden=false;wrap.hidden=true;baseline={};desired={};failure=null;return;}
  wrap.hidden=true;login.hidden=true;sessionNotice.hidden=false;document.getElementById('sessionLoadMessage').textContent='A carregar os dados do negócio…';document.getElementById('sessionLoadRetry').hidden=true;
  try{
   const account=await api('/account');if(activeSession!==session)return;

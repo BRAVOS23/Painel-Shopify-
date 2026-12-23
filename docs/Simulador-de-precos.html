@@ -6,106 +6,165 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Simulador de preços · Painel do Negócio</title>
 <style>
-*{box-sizing:border-box}body{--ink:#172841;--muted:#54667a;--mint:#abf0d8;--line:#dce5e7;--green:#0c745d;margin:0;color:var(--ink);background:#f3f7f7;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
-header{background:white;border-bottom:1px solid var(--line)}header>div,main{width:min(1100px,92%);margin:auto}header>div,.brand,.title,.summary,.legend>div,.field,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}header>div{padding:16px 0}
-.brand{font-size:17px;letter-spacing:-.4px;font-weight:750}button,input{font:inherit;color:inherit}button{width:auto;background:white;font-size:13px;font-weight:650;padding:9px 13px;border:1px solid #b6c9ce;border-radius:9px;cursor:pointer}button:hover{background:#eaf6f3}button:focus-visible,.field:focus-within{outline:3px solid #239780;outline-offset:2px}
-h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,38px);letter-spacing:-1.6px;line-height:1.15;margin-bottom:7px}h2{font-size:20px;letter-spacing:-.55px}.title{margin:30px 0 22px}.title p,small,footer{color:var(--muted)}small{display:block;font-size:12px;font-weight:450}
-.grid{display:grid;grid-template-columns:1fr 1.18fr;gap:20px}section{padding:24px 26px;background:#fff;border:1px solid var(--line);border-radius:19px;min-width:0}.params{display:grid;gap:14px;align-content:space-between}label{display:grid;grid-template-columns:1fr minmax(120px,35%);align-items:center;gap:12px;font-weight:600}.field{border:1px solid #b6c9ce;background:#fbfdfd;border-radius:10px;padding-right:10px;gap:4px;color:var(--muted);font-size:13px}input{border:0;outline:0;min-width:0;width:100%;text-align:right;font-size:16px;background:transparent;padding:10px 3px;color:var(--ink);font-weight:650;appearance:textfield}input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.results{color:white;background:#132d40;border-color:transparent;display:flex;flex-direction:column;gap:17px}.results h2{font-size:15px;color:#c9dbde;letter-spacing:0;font-weight:500}.results small{color:#c9dbde}.summary{flex-wrap:wrap;margin-top:3px}#gain{font-size:clamp(29px,3.4vw,42px);letter-spacing:-1.5px;color:var(--mint);line-height:1.2}.pill{background:#244959;color:#c3f3e0;font-size:14px;font-weight:650;padding:5px 10px;border-radius:20px}.negative,#gain.negative{color:#ffbfa3}.legend>div{font-size:14px;margin-bottom:6px}.legend>div:first-child{font-size:16px;font-weight:650;margin-bottom:12px}.legend i{display:inline-block;width:11px;height:11px;margin-right:8px;border-radius:3px;background:var(--c)}.bar{display:flex;height:12px;border-radius:5px;overflow:hidden;margin:10px 0 13px}.bar div{background:var(--c)}.targets{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid #ffffff36;padding-top:14px}.targets strong{display:block;font-size:21px;letter-spacing:-.6px;color:var(--mint)}.targets span{font-size:14px}
-#tip{background:#ffffff0f;border-radius:10px;font-size:14px;padding:12px 14px;color:#e0f0eb;line-height:1.55}#error{color:#ffdac8}
-.scenarios{margin:20px 0 16px}.scenarios p{color:var(--muted);margin-top:3px;font-size:14px}table{margin-top:14px;width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--muted);font-weight:600}th:first-child,td:first-child{text-align:left}tr[data-current]{background:#e3f6f0;color:#095a4d;font-weight:700}td.loss{color:#9d3c2e}td:first-child{font-weight:700}
-details{font-size:14px;line-height:1.65;color:var(--muted)}summary{font-weight:650;color:var(--ink);cursor:pointer}details p{max-width:84ch;margin:8px 0}footer{font-size:12px;margin:20px 0 32px} [hidden]{display:none!important}
-@media(max-width:900px){.grid{grid-template-columns:1fr}main,header>div{width:min(94%,630px)}label{grid-template-columns:1fr minmax(105px,32%)}.title{align-items:flex-start;flex-direction:column;margin:22px 0 15px}section{padding:19px 16px}.brand{font-size:15px}button{padding:9px}#print{display:none}.grid{gap:15px}.scenarios{margin-top:15px}}
-@media(max-width:620px){body{font-size:14px}thead{display:none}table,tbody{display:block}tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:12px 10px;border-top:1px solid var(--line)}td{display:block;border:0;text-align:left;padding:0}td:first-child{grid-column:1/-1}td:not(:first-child)::before{display:block;content:attr(data-label);font-size:12px;color:var(--muted);font-weight:450}td:first-child::after{content:' lojas'}td[data-one]::after{content:' loja'}tr[data-current] td:first-child::after{content:' lojas · actual'}tr[data-current] td[data-one]::after{content:' loja · actual'} .targets{grid-template-columns:1fr}.summary{flex-wrap:wrap}.legend>div{font-size:13px}}
-@media(max-width:365px){label{display:block}.field{margin-top:4px}.brand svg{display:none}button{font-size:12px}input{text-align:left;padding-left:10px}}
-@media print{*{print-color-adjust:exact}button,footer{display:none}header>div,main{width:100%}section{padding:12px}.grid{grid-template-columns:1fr 1fr}.scenarios{break-inside:avoid}body{font-size:12px}.title{margin:10px 0}h1{font-size:25px}}
-
-.plans{margin-bottom:20px;padding:20px 26px}
-.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
-.options{min-width:0;border:1px solid var(--line);border-radius:13px;padding:13px;background:#f9fbfb}
-.options:has(input:checked){background:#e7f7f4;border-color:#22836c}
-.options label{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;margin-bottom:4px}
-.options label:first-child{cursor:pointer;justify-content:flex-start;font-size:16px;gap:6px}
-input[type=radio]{width:19px;height:19px;margin:0;padding:0;appearance:auto;accent-color:var(--green);cursor:pointer}
-input[type=radio]:focus-visible{outline:2px solid var(--green)}
-.options .field{width:115px;max-width:100%;background:white}
-.options .field input{padding:6px}
-.options p,.options small{font-size:13px}
-.compare{padding:12px 15px;background:#fff5df;color:#804410;border-radius:10px;font-size:14px}
-.grid{align-items:start;margin-bottom:20px}
-.results{align-self:stretch;justify-content:space-between}
-.params{gap:15px}
-.terms{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.budget{font-size:13px;color:var(--muted);padding:9px 12px;background:#f4f8f9;border-radius:8px}
+*{box-sizing:border-box}
+body{margin:0;--ink:#102f3b;--muted:#506573;--green:#006f57;--line:#dbe7e8;color:var(--ink);background:#f2f7f7;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div,main{width:min(940px,92%);margin:auto}
+header>div,.brand,.actions,.terms,.field,.setting,.costs div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{padding:14px 0}.brand{font-size:17px;letter-spacing:-.5px;font-weight:750}.actions{gap:8px}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,34px);letter-spacing:-1.15px;line-height:1.15;margin:25px 0 6px}
+h2{font-size:21px;letter-spacing:-.55px}.note,small,footer{color:var(--muted)}small{display:block;font-size:13px;font-weight:450}
+button,input,select{font:inherit;color:inherit}
+button,select,.field{background:#fff;border:1px solid #bfd0d5;border-radius:10px}
+button{font-size:13px;font-weight:650;cursor:pointer;padding:10px 14px}
+button:hover{background:#f0fcf8}
+button:focus-visible,summary:focus-visible,select:focus-visible,.field:focus-within,input[type=radio]:focus-visible{outline:3px solid #2eb489;outline-offset:2px}
+.choices{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:white;margin-top:16px}
+.columns,.option{display:grid;grid-template-columns:1.05fr 1fr 1fr;align-items:center;padding:12px 26px;gap:12px}
+.columns{font-size:14px;background:#e5eeee;font-weight:650}
+.option{position:relative;border-top:1px solid var(--line);cursor:pointer}
+.option:hover{background:#f4faf8}.option:has(:checked){background:#e3f8ef;box-shadow:inset 4px 0 var(--green);color:#045a49}
+.option>span:first-child{display:flex;align-items:center;gap:12px}
+.option strong{display:block;font-size:18px;letter-spacing:-.3px}
+input[type=radio]{width:19px;height:19px;flex-shrink:0;margin:0;accent-color:var(--green);cursor:pointer}
+#compare,#dbResult.warn{color:#784313;background:#fff2da}
+#compare{display:flex;gap:10px;align-items:center;font-size:14px;padding:13px 22px;border-top:1px solid #eadfc9}
+#compare:before{content:"i";display:grid;place-items:center;flex:none;border:1.5px solid currentColor;font:bold 15px Georgia,serif;width:19px;height:19px;border-radius:50%}
+.results{background:#112f40;color:white;border-radius:18px;margin:18px 0;padding:20px 26px}
+.terms{flex-wrap:wrap}.setting{font-size:14px;font-weight:550}.setting .field{width:96px}
+.field{gap:5px;min-width:0;padding:0 10px;font-size:13px;color:var(--muted)}
+input[type=number]{border:0;outline:none;min-width:0;width:100%;height:40px;font-size:16px;background:none;color:var(--ink);font-weight:650}
+#cashflow{color:#cbdee5;font-size:14px;margin:5px 0 14px}
+.ledger{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;border-block:1px solid #ffffff36;padding:15px 0;margin:10px 0 14px}
+.ledger div{display:grid;gap:3px;align-content:start;min-width:0}
+.ledger div+div{border-left:1px solid #ffffff36;padding-left:18px}
+.ledger span{font-size:14px;color:#d0e4eb}
+.ledger strong{font-size:clamp(20px,3vw,29px);letter-spacing:-.7px;overflow-wrap:anywhere;line-height:1.3}
+#gain{color:#a7f5d6}#gain.negative,#error,#dbWarn{color:#ffd4b9}
+#tip{font-weight:650}#dbWarn{margin:8px 0}#assumptions{color:#cbdee5;font-size:13px;margin-top:5px}
+details{margin:10px 0;padding:0 22px;background:white;border:1px solid var(--line);border-radius:14px}
+details[open]{padding-bottom:18px}
+summary{font-size:16px;font-weight:650;padding:16px 0;cursor:pointer;letter-spacing:-.3px}
+details p{margin-top:6px;font-size:14px;color:var(--muted)}
+.details-grid,.datagrid,.pricegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;margin:16px 0}
+.pricegrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+details label{display:grid;grid-template-columns:1fr minmax(100px,36%);align-items:center;gap:12px;font-weight:600;font-size:14px}
+.pricegrid label{display:block}.pricegrid .field{margin-top:6px}
+input:invalid{color:#902f20}.field:has(input:invalid){border-color:#bd402e}
 #cheap{background:#e3f6f0;color:#095a4d;border-color:#94c5b6}
-#fire{margin-bottom:20px}
-.datagrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 30px;margin:15px 0}
-select{background:white;border:1px solid #b6c9ce;padding:10px;border-radius:10px;color:var(--ink);font:inherit;font-size:16px}
-.note{font-size:14px;color:var(--muted);margin-top:7px}
+.costs{margin:12px 0;display:grid;gap:5px;font-size:14px;max-width:500px}
+.costs div{border-bottom:1px solid var(--line);padding:5px 0}
+table{margin-top:14px;width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--muted);font-weight:600}th:first-child,td:first-child{text-align:left}tr[data-current]{background:#e3f6f0;color:#095a4d;font-weight:700}td.loss{color:#9d3c2e}td:first-child{font-weight:700}
+select{font-size:16px;padding:10px;width:min(100%,250px)}
 #dbResult{padding:14px;background:#e7f7f4;color:#095a4d;border-radius:10px}
-#dbResult.warn{background:#fff5df;color:#804410}
-a{color:#0b6b5e}
-#dbWarn{font-weight:600;font-size:13px;color:#ffcfab}
-.gainline{font-weight:bold;color:var(--green);margin:9px 0 3px}
-@media(max-width:900px){.choices,.datagrid{grid-template-columns:1fr}.plans{padding:16px}.options label{justify-content:flex-start;gap:12px}.options label:first-child{margin-bottom:6px}.options small{display:inline}.options .field{width:105px}.options p{display:inline}.options p::before{content:" · "}}
-@media print{.results{background:white;color:#172841;border:1px solid #dce5e7}.results h2,.results strong,#gain,.results small,#tip,#dbWarn{color:#172841}.plans,#fire{break-inside:avoid}.choices{grid-template-columns:repeat(3,1fr)}}
+a{color:#0b6b5e}footer{font-size:13px;margin:18px 0 30px}[hidden]{display:none!important}
+@media(max-width:740px){
+ .details-grid,.datagrid,.pricegrid{grid-template-columns:1fr;gap:12px}
+ .pricegrid label{display:grid}.columns,.option{gap:7px;padding:11px 14px}
+ .columns{font-size:13px}.option strong{font-size:16px}.option>span:first-child{gap:7px}
+ .results{padding:16px 18px}details{padding:0 16px}
+ .ledger div+div{padding-left:10px}.ledger span{font-size:13px}
+ .setting{flex:1 0 100%}#print{display:none}
+ thead{display:none}table,tbody{display:block}
+ tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:12px 10px;border-top:1px solid var(--line)}
+ td{display:block;border:0;text-align:left;padding:0}td:first-child{grid-column:1/-1}
+ td:not(:first-child)::before{display:block;content:attr(data-label);font-size:12px;color:var(--muted);font-weight:450}
+ td:first-child::after{content:' lojas'}td[data-one]::after{content:' loja'}
+}
+@media(max-width:540px){
+ body{font-size:14px}.brand{font-size:15px;gap:7px}.brand svg{width:29px}
+ header>div{padding:10px 0}button{padding:10px;font-size:12px}
+ h1{margin-top:19px}h2{font-size:19px}
+ .columns,.option{grid-template-columns:1.18fr 1fr 1fr;text-align:right;padding:11px 12px}
+ .columns{font-size:12px;line-height:1.3}.columns span:first-child,.option>span:first-child{text-align:left}
+ .option strong{font-size:14px;letter-spacing:-.25px}.option small{font-size:12px}
+ .option>span:first-child{gap:6px}.option input{width:16px;height:16px}
+ #compare{font-size:13px;padding:11px 13px;align-items:start}
+ .terms{gap:7px}
+ .ledger{display:grid;grid-template-columns:1fr;gap:5px;padding:12px 0;margin:10px 0}
+ .ledger div{display:flex;align-items:center;justify-content:space-between}
+ .ledger div+div{border:0;padding:0}.ledger strong{font-size:17px}.ledger div:last-child strong{font-size:21px}
+ #cashflow{font-size:13px;margin-bottom:10px}summary{font-size:15px}
+}
+@media(max-width:355px){.brand svg{display:none}.option,.columns{padding-inline:8px;gap:4px}.option strong{font-size:13px}.option small{font-size:11px}.option>span:first-child{gap:4px}.option input{width:14px;height:14px}}
+@media print{*{print-color-adjust:exact}header>div,main{width:100%}button,footer,details:not([open]){display:none}details,.results,.choices{break-inside:avoid}body{font-size:12px}.results{background:white;border:1px solid var(--line)}.results,.results *{color:var(--ink)!important}}
 </style>
 </head>
 <body>
 <header><div><div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#132d40"/><path d="M9 25V17M17 25V12M25 25V8" stroke="#abf0d8" stroke-width="4" stroke-linecap="round"/></svg>Painel do Negócio</div>
 <div class="actions"><button id="reset">Repor exemplo</button><button id="print">Imprimir / PDF</button></div></div></header>
 <main>
-<div class="title"><div><h1>Simulador de preços</h1><p>Quanto sobra por mês com as lojas que pagam pelo painel?</p></div><small>Valores de exemplo · Antes de impostos</small></div>
-<section class="plans">
-<h2>Escolhe a forma de cobrança</h2>
-<p class="note">Preços propostos em dólares americanos. Cada cenário pressupõe que todas as lojas escolhem o mesmo prazo. Podes alterar os preços.</p>
-<div class="choices">
-<div class="options">
-<label><input type="radio" name="period" value="0" checked>Mensal</label>
-<label><small>Por cobrança</small><span class="field"><input type="number" id="price0" aria-label="Preço mensal em USD" value="10" min="0" max="1000000" step=".01" required inputmode="decimal">USD</span></label>
-<small id="equiv0"></small><p class="gainline" id="profit0"></p>
-</div>
-<div class="options">
-<label><input type="radio" name="period" value="1" >Trimestral</label>
-<label><small>Por cobrança</small><span class="field"><input type="number" id="price1" aria-label="Preço trimestral em USD" value="24" min="0" max="1000000" step=".01" required inputmode="decimal">USD</span></label>
-<small id="equiv1"></small><p class="gainline" id="profit1"></p>
-</div>
-<div class="options">
-<label><input type="radio" name="period" value="2" >Anual</label>
-<label><small>Por cobrança</small><span class="field"><input type="number" id="price2" aria-label="Preço anual em USD" value="99" min="0" max="1000000" step=".01" required inputmode="decimal">USD</span></label>
-<small id="equiv2"></small><p class="gainline" id="profit2"></p>
-</div>
-</div>
-<p class="compare" id="compare"></p>
-<p class="note">O resultado por mês distribui o preço por 1, 3 ou 12 meses. O dinheiro entra no momento da cobrança. A estimativa não prevê reembolsos, atrasos nem cancelamentos.</p>
+<h1>Quanto paga cada loja?</h1>
+<p class="note">Escolhe um plano para veres quanto te sobra por mês. Os valores são exemplos.</p>
+<section class="choices" aria-label="Comparar planos por loja">
+<div class="columns"><span>Plano</span><span>Cada pagamento</span><span>Equivale por mês</span></div>
+<label class="option">
+ <span><input type="radio" name="period" value="0" checked><span><strong>Mensal</strong><small>1 mês</small></span></span>
+ <span><strong id="total0"></strong><small id="totalMT0"></small></span>
+ <span><strong id="equiv0"></strong><small id="equivMT0"></small></span>
+</label>
+<label class="option">
+ <span><input type="radio" name="period" value="1" ><span><strong>Trimestral</strong><small>3 meses</small></span></span>
+ <span><strong id="total1"></strong><small id="totalMT1"></small></span>
+ <span><strong id="equiv1"></strong><small id="equivMT1"></small></span>
+</label>
+<label class="option">
+ <span><input type="radio" name="period" value="2" ><span><strong>Anual</strong><small>12 meses</small></span></span>
+ <span><strong id="total2"></strong><small id="totalMT2"></small></span>
+ <span><strong id="equiv2"></strong><small id="equivMT2"></small></span>
+</label>
+<p id="compare"></p>
 </section>
-<div class="grid">
-<section class="params">
-<div class="terms"><h2>Custos e objectivos</h2><button id="cheap">Testar custos baixos</button></div>
-<p class="budget">O exemplo de custos baixos usa 1 800 MT fixos e 50 MT por loja. Substitui estes valores pelas tuas despesas reais.</p>
-<label><span>Lojas pagantes<small>Inclui as que já pagaram pelo período.</small></span><span class="field"><input type="number" id="stores" value="10" min="1" max="1000000" step="1" required inputmode="numeric"></span></label>
-<label><span>Câmbio em MT por dólar<small>Taxa hipotética. Evita contar a conversão duas vezes.</small></span><span class="field"><input type="number" id="exchange" value="64" min=".01" max="100000" step=".01" required inputmode="decimal">MT</span></label>
+<section class="results" aria-live="polite">
+<div class="terms"><h2>Quanto te sobra por mês?</h2>
+<label class="setting">Lojas que pagam<span class="field"><input type="number" id="stores" value="10" min="1" max="1000000" step="1" required inputmode="numeric"></span></label></div>
+<p id="error" hidden></p>
+<div id="summary">
+<p id="cashflow"></p>
+<div class="ledger">
+<div><span>Receita mensal</span><strong id="revenue"></strong></div>
+<div><span>Despesas mensais</span><strong id="expenses"></strong></div>
+<div><span id="gainTitle">Resultado antes de impostos</span><strong id="gain"></strong></div>
+</div>
+<p id="tip"></p>
+<p id="assumptions"></p>
+<p id="dbWarn" hidden></p>
+</div>
+</section>
+<details id="settings"><summary>Ajustar os preços e o câmbio</summary>
+<p>Escreve o total que cada loja paga de uma vez. Neste exemplo, todas as lojas escolhem o mesmo plano.</p>
+<div class="pricegrid">
+<label>Por 1 mês<span class="field"><input type="number" id="price0" aria-label="Preço mensal em USD" value="10" min="0" max="1000000" step=".01" required inputmode="decimal">USD</span></label>
+<label>Por 3 meses<span class="field"><input type="number" id="price1" aria-label="Preço trimestral em USD" value="24" min="0" max="1000000" step=".01" required inputmode="decimal">USD</span></label>
+<label>Por 12 meses<span class="field"><input type="number" id="price2" aria-label="Preço anual em USD" value="99" min="0" max="1000000" step=".01" required inputmode="decimal">USD</span></label>
+</div>
+<label><span>Câmbio em MT por dólar<small>Taxa hipotética. Evita contar a conversão duas vezes.</small></span><span class="field"><input type="number" id="exchange" value="64" min=".01" max="100000" step=".01" required inputmode="decimal">MT</span></label></details>
+<details id="costSettings"><summary>Ver e ajustar as despesas</summary>
+<div class="terms"><p>Despesas por mês, em meticais.</p><button id="cheap">Testar custos baixos</button></div>
+<p>O exemplo de custos baixos usa 1 800 MT fixos e 50 MT por loja.</p>
+<div class="details-grid">
 <label><span>Custos fixos<small>Manutenção, ferramentas de IA, alojamento e equipa fixa. Exclui as operações do Firestore simuladas abaixo.</small></span><span class="field"><input type="number" id="fixed" min="0" max="100000000" step=".01" value="6000" required inputmode="decimal">MT</span></label>
 <label><span>Custo adicional por loja<small>Apoio, utilização e custos por pagamento de valor fixo.</small></span><span class="field"><input type="number" id="variable" min="0" max="100000000" step=".01" value="150" required inputmode="decimal">MT</span></label>
 <label><span>Taxas e câmbio<small>Reserva sobre a receita. Ajusta às condições do teu fornecedor.</small></span><span class="field"><input type="number" id="fees" min="0" max="99.99" step=".01" value="8" required inputmode="decimal">%</span></label>
-<label><span>Margem desejada<small>Parte da receita que pretendes conservar depois dos custos.</small></span><span class="field"><input type="number" id="target" min="0" max="99.99" step=".01" value="40" required inputmode="decimal">%</span></label>
-<section class="results" aria-live="polite">
-<div><h2 id="outTitle">Resultado mensal estimado</h2><div class="summary"><strong id="gain"></strong><span class="pill" id="margin"></span></div></div>
-<p id="error" hidden></p>
-<div class="legend" id="legend"><div>Receita mensal <b id="revenue"></b></div>
-<div aria-hidden="true" class="bar" id="bar"></div>
-<div><span><i style="--c:#88bde3"></i>Custos fixos</span><b id="fixedOut"></b></div>
-<div><span><i style="--c:#d3bcf4"></i>Custos das lojas</span><b id="variableOut"></b></div>
-<div><span><i style="--c:#ffcc88"></i>Taxas e câmbio</span><b id="feeOut"></b></div>
-<div><span><i style="--c:#ffd8ce"></i>Firestore</span><b id="dbOut"></b></div>
-<div><span><i style="--c:#abf0d8"></i>Excedente</span><b id="surplus"></b></div>
 </div>
-<div class="targets" id="targets"><div><span>Mínimo mensal por loja</span><strong id="minPrice"></strong><small id="targetNote"></small></div><div><span>Ponto de equilíbrio</span><strong id="breakEven"></strong><small>Para cobrir os custos ao preço escolhido</small></div></div>
-<p id="dbWarn" hidden></p>
-<p id="tip"></p>
-</section></div>
-<section id="fire">
-<div class="terms"><h2>Consumo do Firestore</h2>
+<div id="costTotals" class="costs">
+<div>Despesas fixas <b id="fixedOut"></b></div>
+<div id="variableLine"><span id="variableLabel"></span><b id="variableOut"></b></div>
+<div>Taxas e câmbio <b id="feeOut"></b></div>
+<div>Base de dados <b id="dbOut"></b></div>
+<div><b>Total mensal</b><b id="expenseTotal"></b></div>
+</div>
+</details>
+<details><summary>Comparar resultados com mais lojas</summary>
+<label><span>Margem desejada<small>Parte da receita que pretendes conservar depois dos custos.</small></span><span class="field"><input type="number" id="target" min="0" max="99.99" step=".01" value="40" required inputmode="decimal">%</span></label>
+<div id="scenarios">
+<p>Com o preço escolhido, a tua margem é <strong id="margin"></strong>. <span id="targetNote"></span> <strong id="minPrice"></strong> por mês.</p>
+<table><thead><tr><th>Lojas</th><th>Receita</th><th>Resultado</th><th>Margem</th><th>Mínimo mensal por loja</th></tr></thead><tbody id="rows"></tbody></table><p>O consumo total da base de dados mantém-se igual neste exemplo. Se mudares o número de lojas, revê também o consumo previsto.</p>
+</div></details>
+<details id="fire"><summary>Estimar o custo da base de dados</summary>
+<div class="terms"><b>Plano do Firestore</b>
 <select id="plan" aria-label="Plano do Firestore"><option value="spark">Spark · gratuito</option><option value="blaze">Blaze · facturação por uso</option></select></div>
 <p class="note">Indica o total diário de documentos lidos e gravados em todas as lojas e tarefas automáticas do projecto. Usa dados da consola do Firebase, se disponíveis.</p>
 <div class="datagrid">
@@ -117,11 +176,7 @@ a{color:#0b6b5e}
 <p id="dbResult" aria-live="polite"></p>
 <p class="note">Simular o Blaze aqui não activa a facturação. Tarifas ilustrativas, sem confirmação para a tua região. Pressupõe uma única base de dados elegível para a franquia gratuita e 30 dias com o mesmo consumo. As franquias renovam-se diariamente. Um pico pode esgotar o limite mesmo que a média do mês seja baixa.</p>
 <p class="note">A estimativa abrange apenas leituras e gravações. Verifica também eliminações, armazenamento, tráfego, cópias de segurança e outros serviços. Consulta os <a href="https://firebase.google.com/docs/firestore/quotas" target="_blank" rel="noopener noreferrer">limites oficiais do Firebase</a> e as <a href="https://cloud.google.com/firestore/pricing" target="_blank" rel="noopener noreferrer">tarifas do Firestore por região</a>.</p>
-</section>
-<section id="scenarios" class="scenarios">
-<h2>Se o número de lojas mudar</h2><p>O preço e os custos por loja mantêm-se, tal como o uso total do Firestore. Revê o consumo abaixo se a actividade mudar. A linha destacada mostra o cenário escolhido.</p>
-<table><thead><tr><th>Lojas</th><th>Receita</th><th>Resultado</th><th>Margem</th><th>Mínimo mensal por loja</th></tr></thead><tbody id="rows"></tbody></table>
-</section>
+</details>
 <details><summary>Como são feitas as contas?</summary>
 <p>Multiplicamos as lojas pagantes pelo preço mensal equivalente em meticais para obter a receita. Subtraímos o Firestore no cenário Blaze, os custos fixos, os custos adicionais por loja e a reserva para taxas e câmbio. A margem é a percentagem da receita que sobra. Se a receita for zero, a margem fica em branco.</p>
 <p>Para o preço mínimo, dividimos os custos fixos e o consumo mensal adicional do Firestore pelas lojas, somamos o custo adicional por loja e dividimos pela parte da receita que sobra depois de descontar as percentagens de taxas e margem desejada. Arredondamos o mínimo para cima até ao metical inteiro. O ponto de equilíbrio também é arredondado para cima, até à loja inteira.</p>
@@ -148,12 +203,15 @@ function update(){
  let error='';
  if(fields.some(i=>!i.validity.valid)) error='Verifica os campos. Indica pelo menos uma loja, um câmbio positivo e contagens inteiras. Os restantes valores devem ser iguais ou superiores a zero.';
  else if(Math.round((fees+target)*100)>=10000) error='A soma das taxas e da margem desejada tem de ficar abaixo de 100%.';
- for(const id of ['legend','targets','tip','scenarios','compare'])byId(id).hidden=!!error;
+ for(const id of ['summary','scenarios','costTotals','compare'])byId(id).hidden=!!error;
  byId('error').hidden=!error;show('error',error);
- byId('dbWarn').hidden=true;
+ for(const el of document.querySelectorAll('details')){
+  const invalid=el.querySelector('input:invalid');
+  if(invalid)el.open=true;
+ }
  if(error){
-  show('gain','—');show('margin','Revê os valores');show('dbResult','Revê os valores para actualizar a simulação.');
-  months.forEach((_,i)=>{show('equiv'+i,'—');show('profit'+i,'')});
+  show('dbResult','Revê os valores para actualizar a simulação.');
+  months.forEach((_,i)=>{for(const id of ['total','totalMT','equiv','equivMT'])show(id+i,'—')});
   return;
  }
  const extraReads=Math.max(0,reads-50000),extraWrites=Math.max(0,writes-20000);
@@ -167,7 +225,7 @@ function update(){
  byId('dbResult').classList.toggle('warn',blocked);
  show('dbResult',!excess?'O consumo indicado está dentro da franquia diária. Não há custo adicional de leituras ou gravações neste exemplo.':detail+(blocked?'O Spark pode bloquear as operações que ultrapassem a quota até à renovação diária. Não há cobrança automática. ':'')+cost);
  byId('dbWarn').hidden=!blocked;
- show('dbWarn','Consumo acima do limite Spark. A operação pode parar. Os resultados financeiros supõem continuidade do serviço. Simula o Blaze abaixo para incluir o excesso nos custos.');
+ show('dbWarn','Consumo acima do limite Spark. A operação pode parar. Os resultados financeiros supõem continuidade do serviço. Consulta os custos da base de dados abaixo.');
  const price=prices[period]*exchange/months[period],overhead=fixed+dbCost;
  const unit=price*(1-fees/100)-variable;
  const equilibrium=unit>0?ceil(overhead/unit):unit===0&&overhead===0?0:null;
@@ -178,32 +236,30 @@ function update(){
   return {gross,profit,minimum,margin:gross?pct(profit/gross*100):'—'};
  };
  months.forEach((m,i)=>{
-  const equivalent=prices[i]/m;
-  const value=scenario(n,equivalent*exchange).profit;
-  show('equiv'+i,usd(equivalent)+' · '+mt(equivalent*exchange)+'/mês por loja');
-  show('profit'+i,'Resultado mensal de '+mt(value));
-  byId('profit'+i).style.color=value<0?'#9d3c2e':'';
+  show('total'+i,usd(prices[i]));
+  show('totalMT'+i,mt(prices[i]*exchange));
+  show('equiv'+i,usd(prices[i]/m));
+  show('equivMT'+i,mt(prices[i]*exchange/m));
  });
  const quarterly=prices[1]*4,annual=prices[2],delta=Math.round((annual-quarterly)*100)/100;
- show('compare','Quatro pagamentos trimestrais custam '+usd(quarterly)+' por ano. '+(delta===0?'O plano anual custa o mesmo.':'O plano anual de '+usd(annual)+' fica '+usd(Math.abs(delta))+(delta>0?' mais caro.':' mais barato.')));
+ show('compare','Quatro pagamentos de '+usd(prices[1])+' custam '+usd(quarterly)+' por ano. '+(delta===0?'O plano anual custa o mesmo.':'O plano anual de '+usd(annual)+' fica '+usd(Math.abs(delta))+(delta>0?' mais caro.':' mais barato.')));
  const {gross,profit,minimum,margin}=scenario(n);
  const expense=variable*n,commission=gross*fees/100;
- show('outTitle','Resultado mensal estimado · '+['Mensal','Trimestral','Anual'][period]);
+ const shops=k=>number(k)+(k===1?' loja':' lojas');
+ const interval=months[period];
+ show('cashflow',interval===1?shops(n)+' × '+mt(price)+' por mês.':shops(n)+' × '+mt(price*interval)+' = '+mt(gross*interval)+' a cada '+interval+' meses. Dividimos esse valor por '+interval+' para calcular a média mensal.');
  show('gain',mt(profit));byId('gain').classList.toggle('negative',profit<0);
- show('margin','Margem '+margin);
- show('revenue',mt(gross));show('fixedOut',mt(fixed));show('variableOut',mt(expense));show('feeOut',mt(commission));show('dbOut',mt(dbCost));
- show('surplus',mt(Math.max(0,profit)));
- const parts=[fixed,expense,commission,dbCost,Math.max(0,profit)];
- const total=parts.reduce((sum,x)=>sum+x,0);
- byId('bar').replaceChildren(...parts.map((part,i)=>{
-  const el=document.createElement('div');
-  el.style.backgroundColor=['#88bde3','#d3bcf4','#ffcc88','#ffd8ce','#abf0d8'][i];
-  el.style.width=(total?part/total*100:0)+'%';return el;
- }));
- show('minPrice',mt(minimum));show('targetNote','Para uma margem de '+number(target)+'%');
- show('breakEven',equilibrium===null?'Inviável':number(equilibrium)+(equilibrium===1?' loja':' lojas'));
- const reached=gross>0 && profit>=gross*target/100-1e-8;
- show('tip',equilibrium===null?'A receita de cada loja depois das taxas é insuficiente para cobrir os custos. Revê o preço ou os gastos antes de angariar mais lojas.':reached?'O preço escolhido permite atingir a margem desejada. Confirma os custos reais antes de lançar a oferta.':gross===0&&minimum===0?'Escolhe um preço acima de zero para calcular a margem.':'Para atingir a margem desejada, experimenta cobrar '+mt(minimum)+' por mês por loja ou reduzir os custos.');
+ show('gainTitle',profit<0?'Prejuízo mensal':profit===0?'Resultado mensal':'Sobra por mês');
+ show('revenue',mt(gross));
+ show('expenses',mt(overhead+expense+commission));show('expenseTotal',mt(overhead+expense+commission));
+ show('fixedOut',mt(fixed));show('variableLabel',shops(n)+' × '+mt(variable));show('variableOut',mt(expense));
+ show('feeOut',mt(commission));show('dbOut',mt(dbCost));
+ show('margin',margin);
+ show('minPrice',mt(minimum));
+ show('targetNote','Para uma margem de '+number(target)+'%, cada loja deve pagar pelo menos');
+ const conclusion=equilibrium===null?'Mesmo com mais lojas, este preço não cobre as despesas.':equilibrium===0?'Não há custos fixos a cobrir.':equilibrium>n?'Para cobrir as despesas, precisas de '+shops(equilibrium)+' no total.':'Com '+shops(equilibrium)+' já cobres as despesas.';
+ show('tip',conclusion);
+ show('assumptions','Exemplo antes de impostos. Câmbio de '+mt(exchange)+' por dólar, '+mt(fixed)+' fixos, '+mt(variable)+' por loja e '+pct(fees)+' para taxas.'+(dbCost?' A base de dados acrescenta '+mt(dbCost)+'.':''));
  const labels=['Lojas','Receita','Resultado','Margem','Mínimo mensal por loja'];
  byId('rows').replaceChildren(...[...new Set([5,10,20,30,50,n])].sort((a,b)=>a-b).map(k=>{
   const s=scenario(k),tr=document.createElement('tr');

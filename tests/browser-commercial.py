@@ -33,6 +33,7 @@ with sync_playwright() as p:
     admin.locator('form').filter(has=admin.locator('#businessName')).get_by_role('button').click()
     expect(admin.locator('#accountPaneConta')).to_contain_text('Nome guardado.')
     admin.click('#accountDialog [data-close]')
+    expect(admin.locator('.workspace-name')).to_have_text('Loja de Maputo')
     admin.click('[data-step=connect]')
     expect(admin.locator('#accountPaneIntegracoes')).to_be_visible()
     admin.click('#accountDialog [data-close]')

@@ -23,7 +23,13 @@
     <label>Palavra-passe<input type="password" id="password" required autocomplete="current-password"></label>
     <button class="btn-primary" type="submit">Entrar na área da equipa</button>
    </form>
-   <div hidden id="identifier"><p>O teu código de utilizador (UID)</p><code id="uid"></code><p>O responsável deve confirmar a tua identidade e autorizar este código no servidor.</p></div>
+   <div hidden id="identifier">
+    <strong>O teu UID (código de utilizador)</strong>
+    <code id="uid"></code>
+    <button id="copyUid" type="button">Copiar UID</button>
+    <span id="uidStatus" role="status"></span>
+   </div>
+   <p hidden id="noPermission">Se fazes parte da equipa, partilha o UID com o responsável. Ele deve confirmar a tua identidade e autorizar a conta no servidor. Nunca envies a tua palavra-passe.</p>
    <button id="retry" hidden>Tentar novamente</button>
    <a href="/">Voltar ao painel</a>
   </section>
@@ -31,7 +37,7 @@
    <div class="title"><div><p class="eyebrow">Área da equipa</p><h1 id="heading">Negócios e acessos</h1></div>
     <div class="cloud-actions"><button id="simulate" hidden>Simular preços</button><button id="openPlatformAdmin" hidden>Administração</button></div>
    </div>
-   <p id="supportNote" hidden>Pede ao cliente o código do negócio em Perfil. Podes consultar o estado da Shopify e do Meta Ads. Cada consulta fica registada.</p>
+   <p id="supportNote" hidden>Pede ao cliente o UID que aparece no Perfil. Podes consultar o estado da Shopify e do Meta Ads. Cada consulta fica registada.</p>
    <section class="platform-admin" id="admin" hidden></section>
   </section>
   <dialog id="simulation" aria-label="Simulador de preços">

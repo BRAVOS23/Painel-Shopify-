@@ -64,7 +64,7 @@ export function initStaffTools({request,reload,workspace=null}){
  const technical=document.createElement('dialog');
  technical.className='app-dialog';
  technical.innerHTML=`<div class="dialog-head"><h2>Diagnóstico técnico</h2><button class="dialog-close" aria-label="Fechar">×</button></div>
- <form id="supportForm" class="dialog-body"><label>Código do negócio indicado no Perfil<input required pattern="[a-zA-Z0-9_\\-]{1,128}" maxlength="128" autocomplete="off"></label>
+ <form id="supportForm" class="dialog-body"><label>UID do cliente indicado no Perfil<input required pattern="[a-zA-Z0-9_\\-]{1,128}" maxlength="128" autocomplete="off"></label>
  <button class="btn-primary">Consultar integrações</button><p id="diagnosis" role="status"></p></form>`;
  document.body.append(technical);
  technical.querySelector('button').onclick=()=>technical.close();

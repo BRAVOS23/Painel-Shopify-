@@ -1,10 +1,37 @@
 const $=id=>document.getElementById(id);
 
+export function enableUidCopy(code,button,message){
+ button.onclick=async()=>{
+  const uid=code.textContent;
+  if(!uid)return;
+  try{
+   await navigator.clipboard.writeText(uid);
+   if(code.textContent===uid)message.textContent='UID copiado.';
+  }catch{
+   if(code.textContent!==uid)return;
+   window.getSelection()?.selectAllChildren(code);
+   message.textContent='Selecciona e copia o UID manualmente.';
+  }
+ };
+ return uid=>{
+  if(code.textContent!==uid)message.textContent='';
+  code.textContent=uid;
+ };
+}
+
 export function initGuidance(request){
  const identity=document.querySelector('.account-identity');
- const code=document.createElement('small');
- code.id='businessCode';
- identity.append(code);
+ identity.insertAdjacentHTML('beforeend',`
+  <div class="business-card">
+   <strong>O teu UID (código de utilizador)</strong>
+   <code id="businessCode"></code>
+   <div class="cloud-actions">
+    <button type="button" id="copyBusinessUid" class="btn-ghost">Copiar UID</button>
+    <small id="businessUidStatus" role="status"></small>
+   </div>
+   <p class="muted">Este código identifica a tua conta. O plano da loja é independente das permissões da equipa.</p>
+  </div>`);
+ const showUid=enableUidCopy($('businessCode'),$('copyBusinessUid'),$('businessUidStatus'));
  const pane=$('accountPaneConta');
  pane.prepend(identity);
  const business=document.createElement('form');
@@ -24,6 +51,7 @@ export function initGuidance(request){
    const result=await request('/account/business',{method:'POST',body:JSON.stringify({name:name.value})});
    if(current!==owner)return;
    name.value=result.businessName;
+   window.dispatchEvent(new CustomEvent('business-renamed',{detail:result.businessName}));
    editing=false;
    message.textContent='Nome guardado.';
   }catch(error){if(current===owner)message.textContent=error.message;}
@@ -34,9 +62,9 @@ export function initGuidance(request){
  guide.id='firstSteps';
  guide.innerHTML=`<summary>Primeiros passos</summary>
  <ol>
- <li><button class="btn-ghost" data-step="setup">Configurar o negócio</button> Indica o nome da loja e define quanto pagas ao entregador por pedido concluído.</li>
- <li><button class="btn-ghost" data-step="connect">Ligar Shopify e Meta Ads</button> É opcional. Na Shopify, sincroniza os pedidos. No Meta Ads, escolhe a conta e confirma o câmbio para incluir os gastos.</li>
- <li><button class="btn-ghost" data-step="order">Criar pedido</button> Se já importaste o pedido, confirma-o em Pedidos para evitar duplicados.</li>
+ <li><button class="btn-ghost" data-step="setup">Configurar o negócio</button> Dá um nome à loja e indica quanto pagas por entrega.</li>
+ <li><button class="btn-ghost" data-step="connect">Ligar Shopify e Meta Ads</button> Opcional. Importa pedidos da Shopify e gastos do Meta Ads.</li>
+ <li><button class="btn-ghost" data-step="order">Criar pedido</button> Regista a primeira entrega ou consulta a lista de pedidos importados.</li>
  </ol><button class="btn-ghost" data-step="close">Já percebi</button>`;
  $('secResumo').prepend(guide);
  const settings=()=>{
@@ -69,7 +97,7 @@ export function initGuidance(request){
   if(owner!==account.uid){editing=false;owner=account.uid;message.textContent='';}
   if(!editing)name.value=account.businessName;
   name.disabled=save.disabled=!account.access.canWrite;
-  code.textContent='Código para apoio técnico · '+account.uid;
+  showUid(account.uid);
   const next=window.cloudBackend.preferenceKey('firstSteps');
   if(key!==next){
    key=next;

@@ -12,7 +12,15 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('fetch',event=>{
  const url=new URL(event.request.url);
- if(url.pathname==='/assets/team.js' || url.pathname.startsWith('/equipa/') || event.request.method!=='GET' || url.origin!==self.location.origin || /^\/(api|oauth|webhooks|cdn-cgi)(\/|$)/.test(url.pathname))return;
+ if(url.pathname==='/assets/team.js' || event.request.method!=='GET' || url.origin!==self.location.origin || /^\/(api|oauth|webhooks|cdn-cgi)(\/|$)/.test(url.pathname))return;
+ // A área da equipa precisa sempre de confirmar a sessão no servidor.
+ if(/^\/equipa(\/|$)/.test(url.pathname)){
+  if(event.request.mode==='navigate')event.respondWith(fetch(event.request,{cache:'no-store'}).catch(()=>new Response(
+   'Área da equipa sem ligação. Liga-te à internet e actualiza esta página para confirmar o acesso.',
+   {status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}}
+  )));
+  return;
+ }
  if(event.request.mode==='navigate'){
   event.respondWith((async()=>{try{return await fetch(event.request);}catch{return await caches.match('/') || new Response('Sem ligação. Ligue-se à internet para entrar e guardar dados.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});}})());return;
  }

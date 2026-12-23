@@ -15,6 +15,10 @@ h1,h2,h3,p{margin:0}
 h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.04em}
 .title,.dialog-head{justify-content:space-between}
 .eyebrow{font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#107459;font-size:12px}
+#identifier{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:16px 0;padding:12px 16px;background:#e4f3ef;border-radius:12px;font-size:14px}
+#uid{min-width:0;font-size:14px;user-select:all}
+#uidStatus{color:#09624e}
+#uidStatus:empty{display:none}
 p,.muted,small{color:#506578}
 .box,dialog,.staff-stats>div,#subscriptionForm,details,#platformBusinesses{background:white;border:1px solid #d9e4e5;border-radius:16px}
 .box,dialog{max-width:460px;width:94%;padding:28px;color:inherit}

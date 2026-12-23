@@ -31,6 +31,16 @@ export default {
    localOnly(env,request.url);const path=new URL(request.url).pathname;
    if(path.startsWith('/api/') || path.startsWith('/oauth/') || path.startsWith('/webhooks/'))return createRuntime(env).api.fetch(request);
    if(path==='/painel-negocio-3.html')return Response.redirect(new URL('/',request.url),302);
+   if(path==='/equipa'){
+    const url=new URL(request.url);
+    url.pathname='/equipa/';
+    return Response.redirect(url,307);
+   }
+   if(path.startsWith('/equipa/')){
+    const response=headers(await env.ASSETS.fetch(request));
+    response.headers.set('Cache-Control','no-store');
+    return response;
+   }
    return headers(await env.ASSETS.fetch(request));
   }catch{ return headers(Response.json({error:'Não foi possível iniciar o serviço. Verifique a configuração do servidor.'},{status:503})); }
  },
