@@ -1,3 +1,4 @@
+import simulator from '../docs/Simulador-de-precos.html';
 import {initializeApp} from 'firebase/app';
 import {getAuth,connectAuthEmulator,onAuthStateChanged,signInWithEmailAndPassword,signOut,setPersistence,browserSessionPersistence} from 'firebase/auth';
 import {initStaffTools} from './staff-tools.mjs';
@@ -25,7 +26,15 @@ async function start(){
   return body;
  }
  const tools=initStaffTools({request,workspace:$('admin')});
+ const simulation=$('simulation'),frame=simulation.querySelector('iframe');
+ $('simulate').onclick=()=>{
+  if($('simulate').hidden)return;
+  if(!frame.hasAttribute('srcdoc'))frame.srcdoc=simulator;
+  simulation.showModal();
+ };
+ $('closeSimulation').onclick=()=>simulation.close();
  function clear(){
+  simulation.close();frame.removeAttribute('srcdoc');$('simulate').hidden=true;
   tools.reset();
   $('team').hidden=true;$('access').hidden=false;
   $('identifier').hidden=true;$('uid').textContent='';
@@ -64,6 +73,7 @@ async function start(){
    $('role').textContent=account.admin?'Administração':'Apoio técnico';
    $('heading').textContent=account.admin?'Negócios e acessos':'Apoio às lojas';
    $('supportNote').hidden=account.admin;
+   $('simulate').hidden=!account.admin;
    tools.apply(account);
    $('access').hidden=true;$('team').hidden=false;
    if(account.admin)await tools.show();

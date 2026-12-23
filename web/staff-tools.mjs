@@ -31,6 +31,7 @@ export function initStaffTools({request,reload,workspace=null}){
     <label>Mostrar<select id="staffFilter"><option value="">Todas as contas</option><option value="request">Com pedido de acesso</option><option value="expired">Acesso expirado</option><option value="suspended">Suspensas</option></select></label>
     <button class="btn-ghost" id="reloadBusinesses">Actualizar lista</button>
    </div>
+   <p class="muted">Os registos indicam o volume de dados por negócio. As leituras facturadas são medidas separadamente no Firebase.</p>
    <div id="platformBusinesses"></div>
    <button class="btn-ghost" id="moreBusinesses" hidden>Mais negócios</button>
    <form id="subscriptionForm" hidden>
@@ -131,6 +132,18 @@ export function initStaffTools({request,reload,workspace=null}){
    badge.textContent=row.accountStatus?'Em encerramento':pending(row)?'Pedido de acesso':labels[row.access.status];
    badge.dataset.state=pending(row)?'pending':row.access.status;
    plan.textContent=(account.plans.find(p=>p.id===row.access.planId)?.name || 'Sem plano')+(row.access.expiresAt?' · '+date(row.access.expiresAt):'');
+   const usage=document.createElement('small');
+   const counts=row.usage?.counts;
+   const groups=['fluxo','vendas','produtos','ads','operacional'];
+   if(counts && groups.every(key=>Number.isSafeInteger(counts[key]) && counts[key]>=0)){
+    const total=groups.reduce((sum,key)=>sum+counts[key],0);
+    usage.textContent='Registos · '+total.toLocaleString('pt-MZ')+' / 10 000';
+    if(total>=8000){
+     usage.dataset.warning='true';
+     usage.textContent+=total>=10000?' · Rever capacidade':' · Perto do limite';
+    }
+   }else usage.textContent='Contagem indisponível';
+   contact.after(usage);
    const [grant,health]=item.querySelectorAll('button');
    grant.dataset.grant=health.dataset.health=row.uid;
    grant.disabled=Boolean(row.accountStatus);

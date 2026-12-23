@@ -8,6 +8,13 @@ import {createCatalog} from '../server/catalog.mjs';
 import {decrypt} from '../server/security.mjs';
 import {shopifyRecords,metaRecords} from '../server/model.mjs';
 export function createFreeSync(store,providers,config){
+ async function readProducts(uid){
+  const snapshot=await readAll(store.records(uid,'produtos'),{
+   select:['record.id','record.nome','record.aliases','record.custo','record.costConfigured'],
+   budget:{pages:0,maxPages:5}
+  });
+  return snapshot.docs.map(doc=>doc.data().record);
+ }
  async function run(uid,provider){
   const release=await store.claim(uid,provider);if(!release)return {busy:true};
   const ref=store.connection(uid,provider);let stage='PREPARE';
@@ -15,7 +22,6 @@ export function createFreeSync(store,providers,config){
    const snapshot=await ref.get();if(!snapshot.exists)throw Object.assign(new Error('Integração não conectada.'),{status:400});
    stage='READ_TOKEN';const connection=snapshot.data(),{token}=decrypt(connection.credentials,config.encryptionKey);
    const business=(await store.business(uid).get()).data();assertWritable(business,config);
-   stage='READ_CATALOG';const productSnapshot=await readAll(store.records(uid,'produtos'),{select:['record.id','record.nome','record.aliases','record.custo','record.costConfigured'],budget:{pages:0,maxPages:5}}),products=productSnapshot.docs.map(doc=>doc.data().record);
    const until=new Date().toISOString();
    const audit=provider==='shopify' && connection.salesPolicyVersion!==2;
    const progress=(!audit || connection.progress?.salesPolicyVersion===2?connection.progress:null) || {since:provider==='shopify'?(!audit && connection.lastSync?new Date(Date.parse(connection.lastSync)-5*60000).toISOString():new Date(Date.now()-59*86400000).toISOString()):new Date(Date.now()-30*86400000).toISOString().slice(0,10),until:provider==='shopify'?until:until.slice(0,10),after:null,offset:0,unmatched:[],salesPolicyVersion:2};
@@ -23,6 +29,7 @@ export function createFreeSync(store,providers,config){
    if(provider==='shopify'){
     const page=progress.orderId?{orders:[await providers.shopifyOrder(connection.shop,token,progress.orderId)],after:progress.orderNextAfter}:await providers.shopifyOrdersPage(connection.shop,token,progress.since,progress.until,progress.after);
     const order=page.orders[0];
+    const products=page.orders.some(item=>item?.line_items?.length)?await readProducts(uid):[];
     const records=page.orders.flatMap(order=>shopifyRecords(order,products,business.currency).map(record=>({record,sourceUpdatedAt:order.updated_at})));
     const start=progress.orderId && progress.orderUpdatedAt!==order?.updated_at?0:progress.offset;
     items=records.slice(start,start+5);offset=start+items.length;
@@ -31,7 +38,10 @@ export function createFreeSync(store,providers,config){
     if(!connection.accountId)throw Object.assign(new Error('Escolhe a conta de anúncios e toca em Usar esta conta antes de sincronizar.'),{status:400,diagnosticCode:'META_ACCOUNT_REQUIRED'});
     if(connection.currency!==business.currency && !(Number.isFinite(connection.conversionRate) && connection.conversionRate>0))throw Object.assign(new Error('Configura a taxa de câmbio da conta Meta e guarda com Usar esta conta.'),{status:400,diagnosticCode:'META_RATE_REQUIRED'});
     stage='FETCH';const page=await providers.metaInsightsPage(connection.accountId,token,progress.since,progress.until,progress.after);
-    const batch=metaBatch(page,progress);stage='NORMALIZE';
+    const batch=metaBatch(page,progress);
+    stage='READ_CATALOG';
+    const products=batch.rows.length?await readProducts(uid):[];
+    stage='NORMALIZE';
     const result=metaRecords(batch.rows,products,connection.accountId,connection.currency,business.currency,connection.conversionRate || 1);
     items=result.records.map(record=>({record}));nextAfter=batch.after;more=batch.more;offset=batch.offset;orderProgress={metaPageKey:batch.metaPageKey};unmatched=[...new Set([...unmatched,...result.unmatched])].slice(0,100);
    }
@@ -51,8 +61,9 @@ export function createFreeSync(store,providers,config){
    const connection=(await store.connection(value.ownerId,'shopify').get()).data();
    if(!connection || connection.shop!==value.shop){await job.ref.update({status:'ignored'});return {ignored:true};}
    const {token}=decrypt(connection.credentials,config.encryptionKey),order=await providers.shopifyOrder(connection.shop,token,value.orderId);
-   const business=(await store.business(value.ownerId).get()).data(),snapshot=await readAll(store.records(value.ownerId,'produtos'),{select:['record.id','record.nome','record.aliases','record.custo','record.costConfigured'],budget:{pages:0,maxPages:5}});
-   const records=shopifyRecords(order,snapshot.docs.map(doc=>doc.data().record),business.currency);
+   const business=(await store.business(value.ownerId).get()).data();
+   const products=order?.line_items?.length?await readProducts(value.ownerId):[];
+   const records=shopifyRecords(order,products,business.currency);
    const offset=value.sourceUpdatedAt===order.updated_at?(value.offset || 0):0,chunk=records.slice(offset,offset+5);
    await store.importedMany(value.ownerId,'vendas',chunk.map(record=>({record,sourceUpdatedAt:order.updated_at})));
    const complete=offset+chunk.length>=records.length;

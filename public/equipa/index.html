@@ -29,11 +29,15 @@
   </section>
   <section id="team" hidden>
    <div class="title"><div><p class="eyebrow">Área da equipa</p><h1 id="heading">Negócios e acessos</h1></div>
-    <div><button id="openPlatformAdmin" hidden>Administração</button></div>
+    <div class="cloud-actions"><button id="simulate" hidden>Simular preços</button><button id="openPlatformAdmin" hidden>Administração</button></div>
    </div>
    <p id="supportNote" hidden>Pede ao cliente o código do negócio em Perfil. Podes consultar o estado da Shopify e do Meta Ads. Cada consulta fica registada.</p>
    <section class="platform-admin" id="admin" hidden></section>
   </section>
+  <dialog id="simulation" aria-label="Simulador de preços">
+   <div class="dialog-head"><strong>Simulação sem alterar cobranças</strong><button id="closeSimulation">Fechar</button></div>
+   <iframe title="Simulador de preços" sandbox="allow-scripts allow-modals"></iframe>
+  </dialog>
  </main>
 </body>
 </html>

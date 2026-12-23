@@ -13,3 +13,17 @@ dist/
 .dev.vars.*
 backups/
 *.painel-backup.json
+
+# Credenciais e exportações privadas, inclusive dentro de subpastas.
+*firebase-adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
+*service_account*.json
+credentials.json
+application_default_credentials.json
+*.pem
+*.p12
+*.pfx
+*.key
+*.csv
+exports/

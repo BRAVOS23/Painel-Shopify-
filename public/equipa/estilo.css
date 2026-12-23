@@ -75,3 +75,10 @@ code,section,dialog{overflow-wrap:anywhere}
  #role{order:3;width:100%}
  .box,dialog{padding:18px}
 }
+
+#simulation{width:96vw;max-width:1260px;height:94vh;height:94dvh;max-height:96dvh;padding:0}
+#simulation[open]{display:flex;flex-direction:column}
+#simulation .dialog-head{padding:10px 15px;flex-wrap:nowrap;font-size:14px}
+#simulation iframe{flex:1;width:100%;border:0}
+#simulate{background:white;color:#096b57}
+.admin-business small[data-warning]{color:#8f3942;font-weight:600}
