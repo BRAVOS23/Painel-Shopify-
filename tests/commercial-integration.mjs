@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {initializeApp,deleteApp} from 'firebase-admin/app';
 import {getAuth} from 'firebase-admin/auth';
 import {getFirestore} from 'firebase-admin/firestore';
-import {randomBytes,createHmac} from 'node:crypto';
+import {randomBytes,createHmac,createHash} from 'node:crypto';
 import {createStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 import {LEGAL_VERSION} from '../server/access.mjs';
@@ -18,6 +18,8 @@ async function signup(){const response=await fetch('http://127.0.0.1:9099/identi
 async function call(user,path,body,method=body?'POST':'GET',headers={}){const response=await fetch(root+path,{method,headers:{'Content-Type':'application/json',...(user?{Authorization:'Bearer '+user.idToken}:{}),...headers},...(body?{body:JSON.stringify(body)}:{})});return {status:response.status,body:response.status===304?null:await response.json(),etag:response.headers.get('ETag')};}
 const pass=label=>{checks++;console.log('PASS: '+label);};
 const expiresOn=new Date(Date.now()+30*86400000).toISOString().slice(0,10);
+const paypalId='P'+randomBytes(8).toString('hex').toUpperCase();
+const receipt=db.doc('paymentReceipts/'+createHash('sha256').update('paypal:'+paypalId).digest('hex'));
 try{
  const admin=await signup(),customer=await signup(),closed=await signup();config.adminUids.push(admin.localId);
  for(const user of users)assert.equal((await call(user,'/api/account')).status,200);
@@ -35,6 +37,14 @@ try{
  assert.equal((await call(customer,'/api/account/business',{name:'Loja'})).status,200);
  assert.equal((await call(customer,'/api/account')).body.businessName,'Loja');
  assert.equal((await call(admin,'/api/account')).body.businessName,'');
+ let cursor=null,listed;
+ do{
+  const result=await call(admin,'/api/admin/businesses'+(cursor?'?after='+encodeURIComponent(cursor):''));
+  assert.equal(result.status,200);
+  listed=result.body.businesses.find(row=>row.uid===customer.localId);
+  cursor=result.body.after;
+ }while(!listed && cursor);
+ assert.equal(listed?.businessName,'Loja');
  const support=await signup();
  config.supportUids=[support.localId];
  const route='/api/admin/businesses/'+customer.localId;
@@ -52,6 +62,26 @@ try{
  assert((await call(admin,'/api/admin/audit')).body.events.some(event=>event.action==='integrations.checked' && event.actorId===support.localId && event.targetUid===customer.localId));
  assert.equal((await call(support,'/api/state')).body.vendas.length,0);
  pass('apoio técnico apenas consulta diagnóstico reduzido e auditado, sem pedidos de outro negócio');
+ const paypal={...grant,method:'paypal',requestId:'payment-'+paypalId,revision:1,amount:799.99,reference:' '+paypalId.toLowerCase()+' '};
+ const path=route+'/subscription';
+ assert.equal((await call(support,path,paypal)).status,403);
+ assert.equal((await call(admin,path,{...paypal,amount:0})).status,400);
+ assert(!(await receipt.get()).exists);
+ const recorded=await call(admin,path,paypal);
+ assert.equal(recorded.status,200);
+ assert.equal(recorded.body.subscription.reference,paypalId);
+ assert.equal(recorded.body.subscription.paymentVerification,'manual_by_admin');
+ assert.deepEqual((await receipt.get()).data(),{used:true});
+ assert((await call(admin,path,{...paypal,reference:paypalId})).body.replayed);
+ assert.equal((await call(admin,path,{...paypal,amount:100})).status,409);
+ const duplicate={...paypal,requestId:'duplicate-'+paypalId,reference:paypalId,revision:2};
+ assert.equal((await call(admin,path,duplicate)).status,409);
+ assert.equal((await call(admin,'/api/admin/businesses/'+closed.localId+'/subscription',{...duplicate,revision:0})).status,409);
+ assert.equal((await call(closed,'/api/account')).body.access.status,'pending');
+ assert.equal((await call(customer,'/api/account')).body.access.revision,2);
+ assert.equal((await call(admin,'/api/admin/audit')).body.events.filter(event=>event.next?.reference===paypalId).length,1);
+ assert.equal(remoteWrites,0);
+ pass('PayPal conferido manualmente não permite reutilizar a transacção nem entre negócios');
  const firstPage=(await call(admin,'/api/admin/businesses?limit=1')).body;assert(firstPage.after);const second=(await call(admin,'/api/admin/businesses?limit=1&after='+firstPage.after)).body;assert.notEqual(firstPage.businesses[0].uid,second.businesses[0].uid);pass('lista administrativa é paginada e não expõe credenciais');
  // 601 linhas comprovam a remoção da barreira de 500 no caminho real da API.
  for(let start=0;start<600;start+=300){const batch=db.batch();for(let index=start;index<start+300;index++){const record={...sale,id:'paged_'+String(index).padStart(4,'0')};batch.set(store.records(customer.localId,'vendas').doc(record.id),{record,revision:1});}await batch.commit();}
@@ -76,5 +106,6 @@ try{
  assert(closure.body.done);assert.equal((await store.business(closed.localId).get()).data().accountStatus,'closed');assert.equal((await store.records(closed.localId,'vendas').get()).size,0);assert(!(await db.doc('shopLinks/closure.myshopify.com').get()).exists);assert.equal((await store.records(customer.localId,'vendas').get()).size,603);pass('eliminação exige confirmação e sessão recente, é retomável e não toca noutro negócio');
  console.log(`${checks} verificações comerciais passaram; apenas emuladores foram alterados.`);
 }finally{
+ await receipt.delete();
  server.close();for(const user of users){for(const name of ['fluxo','vendas','produtos','ads','operacional','connections','leases']){const result=await store.business(user.localId).collection(name).get();for(let offset=0;offset<result.size;offset+=400){const batch=db.batch();for(const doc of result.docs.slice(offset,offset+400))batch.delete(doc.ref);await batch.commit();}}for(const name of ['oauthStates','webhookQueue','platformAudit']){const field=name==='platformAudit'?'targetUid':'ownerId';for(const doc of (await db.collection(name).where(field,'==',user.localId).get()).docs)await doc.ref.delete();}await store.business(user.localId).delete();await db.doc('accountClosures/'+user.localId).delete();await getAuth(firebase).deleteUser(user.localId);}await db.doc('shopLinks/closure.myshopify.com').delete();await deleteApp(firebase);
 }

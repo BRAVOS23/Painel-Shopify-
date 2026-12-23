@@ -32,7 +32,7 @@ export function installPlatformRoutes(app,{store,config}){
  app.get('/api/admin/businesses',admin,async(req,res)=>{
   const options=pageOptions({...req.query,limit:req.query.limit || 10});if(options.limit>10)throw Object.assign(new Error('Máximo de 10 negócios por página.'),{status:400});
   const result=await page(store.db.collection('businesses'),id=>store.business(id),options);
-  res.json({businesses:result.docs.map(doc=>{const value=doc.data();return {uid:doc.id,email:value.email || null,createdAt:value.createdAt || null,accountStatus:value.accountStatus || null,activationRequestStatus:value.activationRequestStatus || null,activationRequestedAt:value.activationRequestedAt || null,access:accountAccess(value,config),usage:value.usage || null};}),after:result.after});
+  res.json({businesses:result.docs.map(doc=>{const value=doc.data();return {uid:doc.id,businessName:value.businessName || '',email:value.email || null,createdAt:value.createdAt || null,accountStatus:value.accountStatus || null,activationRequestStatus:value.activationRequestStatus || null,activationRequestedAt:value.activationRequestedAt || null,access:accountAccess(value,config),usage:value.usage || null};}),after:result.after});
  });
  app.post('/api/admin/businesses/:uid/subscription',admin,async(req,res)=>{
   const target=uid(req.params.uid),change=subscriptionChange(req.body),at=new Date().toISOString(),hash=createHash('sha256').update(JSON.stringify(change)).digest('hex');
@@ -41,6 +41,13 @@ export function installPlatformRoutes(app,{store,config}){
    const previousLog=await tx.get(log);if(previousLog.exists){if(previousLog.data().requestHash!==hash || previousLog.data().targetUid!==target)throw Object.assign(new Error('Esta referência de operação já foi utilizada.'),{status:409});return {replayed:true};}
    const ref=store.business(target),snap=await tx.get(ref);if(!snap.exists)throw Object.assign(new Error('Negócio não encontrado.'),{status:404});if(snap.data().accountStatus)throw Object.assign(new Error('Não é possível ativar uma conta em encerramento.'),{status:409});
    const previous=snap.data().subscription || {};if((previous.revision || 0)!==req.body.revision)throw Object.assign(new Error('O plano mudou entretanto. Atualiza a lista antes de guardar.'),{status:409});
+   if(change.method==='paypal'){
+    // Uma transacção só pode activar um negócio. O índice global não guarda dados da conta.
+    const id=createHash('sha256').update('paypal:'+change.reference).digest('hex');
+    const receipt=store.db.doc('paymentReceipts/'+id);
+    if((await tx.get(receipt)).exists)throw Object.assign(new Error('Esta transacção PayPal já foi registada.'),{status:409});
+    tx.create(receipt,{used:true});
+   }
    const subscription={...change,revision:req.body.revision+1,updatedAt:at,updatedBy:req.user.uid,paymentVerification:'manual_by_admin'};
    tx.update(ref,{subscription,activationRequestStatus:'resolved'});tx.create(log,{action:'subscription.changed',actorId:req.user.uid,targetUid:target,at,requestHash:hash,previous:{planId:previous.planId || null,status:previous.status || null,expiresAt:previous.expiresAt || null},next:change});return {subscription};
   });res.json({ok:true,...result});

@@ -235,3 +235,10 @@ header.top .brand h1{margin:0;font-size:clamp(16px,2vw,23px);line-height:1.2}
 #businessCode,#diagnosis{overflow-wrap:anywhere;display:block}
 #supportForm input{width:100%;margin:10px 0}
 #businessName{display:block;width:100%;margin:8px 0}
+.platform-admin .staff-stats,.platform-admin .staff-filters{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.platform-admin .staff-stats>div{padding:10px;background:var(--panel);border-radius:10px;font-size:13px;flex:auto}
+.platform-admin .staff-stats strong{display:block;font-size:22px}
+.platform-admin .staff-filters label{flex:1 1 180px;margin:0}
+.platform-admin #paypalCheck:not([hidden]){display:block}
+.platform-admin #confirmedPaypal{width:auto;min-height:0}
+#accountPaneConta .cloud-actions a{color:var(--brand);padding:12px}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-MZ">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="robots" content="noindex,nofollow">
+ <title>Área da equipa · Painel do Negócio</title>
+ <link rel="stylesheet" href="/equipa/estilo.css">
+ <script type="module" src="/assets/team.js"></script>
+</head>
+<body>
+ <header><div class="bar">
+  <a href="/" class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#a9f3d5"/><path d="M10 23V16M17 23V11M24 23V7" stroke="#104b41" stroke-width="4" stroke-linecap="round"/></svg>Painel do Negócio</a>
+  <span id="role">Área da equipa</span><button hidden id="signOut">Sair</button>
+ </div></header>
+ <main>
+  <section id="access" class="box">
+   <p class="eyebrow">Acesso reservado</p>
+   <h1>Área da equipa</h1>
+   <p id="notice" role="status">A verificar a sessão…</p>
+   <form id="login" hidden>
+    <label>Email de trabalho<input type="email" id="email" required autocomplete="username"></label>
+    <label>Palavra-passe<input type="password" id="password" required autocomplete="current-password"></label>
+    <button class="btn-primary" type="submit">Entrar na área da equipa</button>
+   </form>
+   <div hidden id="identifier"><p>O teu código de utilizador (UID)</p><code id="uid"></code><p>O responsável deve confirmar a tua identidade e autorizar este código no servidor.</p></div>
+   <button id="retry" hidden>Tentar novamente</button>
+   <a href="/">Voltar ao painel</a>
+  </section>
+  <section id="team" hidden>
+   <div class="title"><div><p class="eyebrow">Área da equipa</p><h1 id="heading">Negócios e acessos</h1></div>
+    <div><button id="openPlatformAdmin" hidden>Administração</button></div>
+   </div>
+   <p id="supportNote" hidden>Pede ao cliente o código do negócio em Perfil. Podes consultar o estado da Shopify e do Meta Ads. Cada consulta fica registada.</p>
+   <section class="platform-admin" id="admin" hidden></section>
+  </section>
+ </main>
+</body>
+</html>

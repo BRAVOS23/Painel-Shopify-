@@ -1,6 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {accountAccess,assertWritable,subscriptionChange,expiryForDay,commercialConfig,LEGAL_VERSION} from '../server/access.mjs';
+test('PayPal requer transacção, montante em MT e acesso activo',()=>{
+ const now=Date.parse('2026-10-15');
+ const body={planId:'standard',status:'active',expiresOn:'2026-11-15',method:'paypal',revision:1,requestId:'test-paypal-001',reference:' 2gm82481dh863581d ',amount:450.01};
+ const result=subscriptionChange(body,now);
+ assert.equal(result.reference,'2GM82481DH863581D');
+ assert.equal(result.currency,'MZN');
+ assert.equal(result.amount,450.01);
+ assert.equal(subscriptionChange({...body,reference:'2gm82481dh863581d21',amount:0.01},now).reference,'2GM82481DH863581D21');
+ for(const reference of [undefined,123,'','2GM82481DH863581','2GM82481DH863581D2','2GM82481DH863581D212','2GM82481D 863581D','2GM82481D/863581D'])
+  assert.throws(()=>subscriptionChange({...body,reference},now),{status:400});
+ for(const amount of [undefined,0,-1,0.001,10.123,1000000.01,Infinity,'120'])
+  assert.throws(()=>subscriptionChange({...body,amount},now),{status:400});
+ for(const status of ['trial','suspended'])
+  assert.throws(()=>subscriptionChange({...body,status},now),{status:400});
+});
 test('modo piloto não bloqueia contas existentes; modo comercial expira no servidor',()=>{
  const now=Date.parse('2026-10-15T12:00:00Z'),business={subscription:{planId:'standard',status:'active',expiresAt:'2026-10-14T22:00:00Z'}};
  assert(accountAccess(business,{},now).canWrite);const expired=accountAccess(business,{requireSubscription:true},now);assert(!expired.canWrite);assert(expired.canExport);assert.equal(expired.status,'expired');assert.throws(()=>assertWritable(business,{requireSubscription:true}),error=>error.status===402);

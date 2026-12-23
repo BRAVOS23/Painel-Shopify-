@@ -20,6 +20,7 @@
     "test:worker:crypto": "node tests/worker-crypto.mjs",
     "test:commercial": "node tests/commercial-integration.mjs",
     "test:recovery": "node tests/recovery-integration.mjs",
+    "test:team": "npm run build && node tests/browser-team.mjs",
     "test:browser": "npm run build && node tests/browser-commercial.mjs",
     "test:delivery": "node tests/delivery-integration.mjs",
     "test:meta-sync": "node tests/meta-sync-integration.mjs",

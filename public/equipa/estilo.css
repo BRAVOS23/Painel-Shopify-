@@ -1,0 +1,77 @@
+@font-face{font-family:Inter;src:url('/vendor/fonts/inter-latin-400-normal.woff2')}
+@font-face{font-family:Inter;font-weight:600 800;src:url('/vendor/fonts/inter-latin-600-normal.woff2')}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f3f7f7;color:#172841;font:15px/1.55 Inter,system-ui,sans-serif}
+header{background:#112e3f;color:white}
+.bar,main{margin:auto;width:min(1080px,92%)}
+.bar,.brand,.title,.cloud-actions,.staff-filters,.dialog-head{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.bar{min-height:74px;padding:12px 0}
+.bar button{padding:7px 14px;min-height:38px;background:none;color:white;border-color:#547280}
+.brand{margin-right:auto;color:white;text-decoration:none;font-weight:700;font-size:17px}
+#role{color:#b6e8d8;font-size:14px}
+main{padding:36px 0 70px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.04em}
+.title,.dialog-head{justify-content:space-between}
+.eyebrow{font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#107459;font-size:12px}
+p,.muted,small{color:#506578}
+.box,dialog,.staff-stats>div,#subscriptionForm,details,#platformBusinesses{background:white;border:1px solid #d9e4e5;border-radius:16px}
+.box,dialog{max-width:460px;width:94%;padding:28px;color:inherit}
+.box{margin:5vh auto}
+.box p,.box form,#supportNote,.dialog-body p{margin:14px 0}
+a{color:#096452}
+dialog::backdrop{background:#112e3f70}
+input,select,button{border:1px solid #bfcfd4;background:white;min-height:44px;padding:10px 14px;font:inherit;border-radius:9px;color:inherit}
+button{font-weight:600;color:#175749;cursor:pointer;font-size:14px}
+button:hover{border-color:#138969;background:#ecfaf5}
+.btn-primary,.title button,[data-grant],#supportForm button{background:#096b57;color:white;border-color:#096b57}
+button:hover:is(.btn-primary,[data-grant],.title button){background:#075240}
+button:disabled{opacity:.5;cursor:default}
+label{display:block;font-size:14px;font-weight:600;margin:16px 0}
+input,select{display:block;width:100%;font-size:16px;font-weight:400;margin-top:6px}
+input[type=checkbox]{display:inline;width:auto;min-height:0}
+:focus-visible{outline:3px solid #22a97a;outline-offset:2px}
+.staff-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0 12px}
+.staff-stats>div{padding:18px 22px;color:#506578;font-size:14px}
+.staff-stats strong{display:block;font-size:30px;color:#172841}
+.staff-stats div:nth-child(2){background:#fff7e4;border-color:#f0deb6}
+.staff-stats div:last-child{background:#dcf6ec;border-color:#c1e7d8}
+.staff-filters{align-items:flex-end;margin:24px 0 16px}
+.staff-filters label{margin:0;flex:1}
+.staff-filters label:first-child{flex:2}
+#platformBusinesses:has(article){padding:0 22px}
+#platformBusinesses:not(:has(article)){padding:24px}
+.admin-business{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) auto;align-items:center;gap:14px;padding:18px 0}
+.admin-business+.admin-business{border-top:1px solid #dde6e8}
+.admin-business small{display:block;margin-top:3px}
+.admin-business p{grid-column:1/-1}
+.admin-business p:empty{display:none}
+b{border-radius:20px;padding:4px 10px;font-size:12px;background:#ecf0f5}
+b[data-state=active],b[data-state=trial]{color:#09624e;background:#dcf6ec}
+b[data-state=pending]{color:#81520d;background:#fff0cf}
+b[data-state=suspended],b[data-state=expired]{color:#8f3942;background:#ffebeb}
+#subscriptionForm,details{padding:22px;margin-top:18px}
+#subscriptionForm{scroll-margin:20px}
+summary{font-weight:600;cursor:pointer}
+details button,details p,#moreBusinesses,#platformAdminMessage:not(:empty){margin-top:16px}
+code,section,dialog{overflow-wrap:anywhere}
+@media(max-width:790px){
+ .admin-business{grid-template-columns:1fr 1fr}
+ .admin-business .cloud-actions{grid-column:1/-1}
+ .staff-filters label:first-child{flex-basis:100%}
+ .staff-stats{gap:8px}
+ .staff-stats>div{padding:12px;font-size:13px;display:flex;flex-direction:column;justify-content:space-between}
+ .staff-stats strong{font-size:24px}
+ .brand{font-size:15px}
+ main{padding-top:20px}
+}
+@media(max-width:500px){
+ .admin-business{grid-template-columns:1fr}
+ .cloud-actions button{flex:auto}
+ .staff-stats{grid-template-columns:1fr}
+ .staff-stats>div{flex-direction:row;align-items:center;padding:8px 16px}
+ .staff-filters label,.staff-filters button{flex-basis:100%}
+ #role{order:3;width:100%}
+ .box,dialog{padding:18px}
+}

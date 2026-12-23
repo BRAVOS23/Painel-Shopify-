@@ -12,7 +12,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('fetch',event=>{
  const url=new URL(event.request.url);
- if(event.request.method!=='GET' || url.origin!==self.location.origin || /^\/(api|oauth|webhooks|cdn-cgi)(\/|$)/.test(url.pathname))return;
+ if(url.pathname==='/assets/team.js' || url.pathname.startsWith('/equipa/') || event.request.method!=='GET' || url.origin!==self.location.origin || /^\/(api|oauth|webhooks|cdn-cgi)(\/|$)/.test(url.pathname))return;
  if(event.request.mode==='navigate'){
   event.respondWith((async()=>{try{return await fetch(event.request);}catch{return await caches.match('/') || new Response('Sem ligação. Ligue-se à internet para entrar e guardar dados.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});}})());return;
  }

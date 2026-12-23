@@ -13,10 +13,20 @@ export function assertWritable(business,config){if(!business)throw Object.assign
 export function expiryForDay(day){if(!validDay(day))throw Object.assign(new Error('Data de validade inválida.'),{status:400});return new Date(day+'T23:59:59.999+02:00').toISOString();}
 export function subscriptionChange(body,now=Date.now()){
  if(!body || Object.keys(body).some(key=>!['planId','status','expiresOn','method','reference','amount','revision','requestId'].includes(key)))throw Object.assign(new Error('Campos de ativação inválidos.'),{status:400});
- if(!PLAN_CATALOG.some(plan=>plan.id===body.planId) || !['active','trial','suspended'].includes(body.status) || !['manual','mpesa','emola','bank'].includes(body.method) || !Number.isInteger(body.revision) || body.revision<0 || !/^[A-Za-z0-9_-]{8,100}$/.test(body.requestId || ''))throw Object.assign(new Error('Plano, estado ou revisão inválidos.'),{status:400});
+ if(!PLAN_CATALOG.some(plan=>plan.id===body.planId) || !['active','trial','suspended'].includes(body.status) || !['manual','mpesa','emola','bank','paypal'].includes(body.method) || !Number.isInteger(body.revision) || body.revision<0 || !/^[A-Za-z0-9_-]{8,100}$/.test(body.requestId || ''))throw Object.assign(new Error('Plano, estado ou revisão inválidos.'),{status:400});
  const expiresAt=body.status==='suspended' && !body.expiresOn?null:expiryForDay(body.expiresOn);
  if(expiresAt && (Date.parse(expiresAt)<=now || Date.parse(expiresAt)>now+3*366*86400000))throw Object.assign(new Error('Escolhe uma validade futura até três anos.'),{status:400});
  if(body.reference!==undefined && (typeof body.reference!=='string' || body.reference.length>120))throw Object.assign(new Error('Referência inválida.'),{status:400});
  if(body.amount!==undefined && (!Number.isFinite(body.amount) || body.amount<0))throw Object.assign(new Error('Valor recebido inválido.'),{status:400});
- return {planId:body.planId,status:body.status,expiresAt,method:body.method,reference:body.reference || '',...(body.amount!==undefined?{amount:body.amount,currency:'MZN'}:{})};
+ let reference=body.reference || '';
+ if(body.method==='paypal'){
+  if(body.status!=='active')throw Object.assign(new Error('Selecciona Activo para registar o pagamento PayPal.'),{status:400});
+  reference=reference.trim();
+  if(!/^[a-zA-Z0-9]{17}([a-zA-Z0-9]{2})?$/.test(reference))
+   throw Object.assign(new Error('Indica o ID de transacção PayPal com 17 ou 19 letras e algarismos.'),{status:400});
+  reference=reference.toUpperCase();
+  if(!(body.amount>0 && body.amount<=1000000 && Math.round(body.amount*100)/100===body.amount))
+   throw Object.assign(new Error('Indica o equivalente entre 0,01 e 1 000 000 MT, com até duas casas decimais.'),{status:400});
+ }
+ return {planId:body.planId,status:body.status,expiresAt,method:body.method,reference,...(body.amount!==undefined?{amount:body.amount,currency:'MZN'}:{})};
 }
