@@ -50,10 +50,21 @@ with sync_playwright() as p:
     page.evaluate('(id)=>editVenda(id)',created['id']);page.select_option('#vDeliveryFeeMode','manual');page.fill('#vComissao','25');page.click('#vendaSubmitBtn');saved()
     page.evaluate('(id)=>editVenda(id)',created['id']);page.click('#clearOrderDeliveryFee');expect(page.locator('#vComissao')).to_have_value('0');page.click('#vendaSubmitBtn');saved()
     assert next(row for row in state() if row['id']==created['id'])['deliveryFee']==0
+    page.evaluate("openOrderNote('nav_current')")
+    page.fill('#orderNoteValue','Entregar depois das 14h')
+    page.click('#orderNoteSave');saved()
+    day=next(row['data'] for row in state() if row['id']=='nav_current')
+    target=day[:8]+('16' if day[-2:]!='16' else '17')
+    page.evaluate("day=>window.openSelectedReschedule(['nav_current','cancel_without_cost'],day,()=>{})",target)
+    expect(page.locator('#scheduleSelection input:checked')).to_have_count(2)
+    page.click('#scheduleSubmit');saved()
+    moved=[row for row in state() if row['id'] in ['nav_current','cancel_without_cost']]
+    assert len(moved)==2 and all(row['data']==target for row in moved)
+    assert next(row for row in moved if row['id']=='nav_current')['descricao']=='Entregar depois das 14h'
     # Cancelar pergunta sempre; voltar mantém o pedido e o gasto entra só após confirmação.
     page.evaluate('()=>{void markStatus("nav_current","cancelado");}')
     expect(page.locator('#cancellationCostDialog')).to_be_visible();page.locator('#cancellationCostDialog').screenshot(path='/tmp/painel-cancel-popup.png',animations='disabled');page.locator('#cancellationCostDialog .btn-ghost').click();page.wait_for_function('()=>!pedidosAAtualizar.has("nav_current")')
-    assert next(row for row in state() if row['id']=='nav_current')['status']=='pendente'
+    assert next(row for row in state() if row['id']=='nav_current')['status']=='remarcado'
     page.evaluate('()=>{void markStatus("nav_current","cancelado");}');page.select_option('#cancellationCostChoice','yes');page.fill('#cancellationCostAmount','40');page.locator('#cancellationCostDialog button[type=submit]').click()
     page.wait_for_function('()=>window.cloudBackend.read("vendas").some(row=>row.id==="nav_current" && row.status==="cancelado")');saved()
     page.click('#tabBtnMetricas');page.click('#subnavMetGastos');expect(page.locator('#gastosViewBody')).to_contain_text('Cancelamento')

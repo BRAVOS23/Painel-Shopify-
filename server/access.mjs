@@ -1,7 +1,7 @@
 export const LEGAL_VERSION='2026-10-15';
 import {validDay} from '../web/orders.mjs';
 export const PLAN_CATALOG=[{id:'pilot',name:'Piloto',price:null},{id:'standard',name:'Essencial',price:null},{id:'business',name:'Profissional',price:null}];
-export function commercialConfig(env){return {adminUids:String(env.PLATFORM_ADMIN_UIDS || '').split(',').map(id=>id.trim()).filter(Boolean),requireSubscription:env.SUBSCRIPTION_ENFORCEMENT==='true',operatorName:String(env.OPERATOR_NAME || '').slice(0,160),legalApproved:env.LEGAL_DOCUMENTS_APPROVED==='true' && Boolean(env.OPERATOR_NAME) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.SUPPORT_EMAIL || ''),supportEmail:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.SUPPORT_EMAIL || '')?env.SUPPORT_EMAIL:null};}
+export function commercialConfig(env){return {supportUids:String(env.PLATFORM_SUPPORT_UIDS || '').split(',').map(id=>id.trim()).filter(Boolean),adminUids:String(env.PLATFORM_ADMIN_UIDS || '').split(',').map(id=>id.trim()).filter(Boolean),requireSubscription:env.SUBSCRIPTION_ENFORCEMENT==='true',operatorName:String(env.OPERATOR_NAME || '').slice(0,160),legalApproved:env.LEGAL_DOCUMENTS_APPROVED==='true' && Boolean(env.OPERATOR_NAME) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.SUPPORT_EMAIL || ''),supportEmail:/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.SUPPORT_EMAIL || '')?env.SUPPORT_EMAIL:null};}
 export function accountAccess(business,config,now=Date.now()){
  const subscription=business.subscription || {},expiry=Date.parse(subscription.expiresAt || ''),enforced=config.requireSubscription===true;
  const status=!enforced?'pilot':!['active','trial','suspended'].includes(subscription.status)?'pending':subscription.status==='suspended'?'suspended':!Number.isFinite(expiry) || expiry<=now?'expired':subscription.status;

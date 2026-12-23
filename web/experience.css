@@ -223,3 +223,15 @@ header.top .brand h1{margin:0;font-size:clamp(16px,2vw,23px);line-height:1.2}
  #secResumo .summary-stat{padding:13px;gap:6px}
  #secVendas .orders-controls>.subnav{width:100%}
 }
+
+#accountMenuButton{width:auto;padding:0 10px;border-radius:14px;font-size:13px;font-weight:600}
+.area-guide{margin:0 0 10px;color:var(--brand);font-size:14px}
+.area-guide summary{cursor:pointer;font-weight:600;padding:10px 0}
+.area-guide[open]{background:var(--panel);padding:6px 16px 16px;border-radius:16px;border:1px solid var(--panel-line);color:var(--sand)}
+.area-guide[open] summary{color:var(--brand)}
+.area-guide ol{padding-left:20px}
+.area-guide li{margin-bottom:12px;line-height:1.7}
+.area-guide button{min-height:42px;margin:4px 4px 4px 0;white-space:normal}
+#businessCode,#diagnosis{overflow-wrap:anywhere;display:block}
+#supportForm input{width:100%;margin:10px 0}
+#businessName{display:block;width:100%;margin:8px 0}

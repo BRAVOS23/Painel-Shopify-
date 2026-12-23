@@ -31,6 +31,27 @@ try{
  assert.equal((await call(admin,'/api/admin/businesses/'+customer.localId+'/subscription',{...grant,amount:99})).status,409);assert.equal((await call(admin,'/api/admin/businesses/'+customer.localId+'/subscription',{...grant,requestId:'different-request-001'})).status,409);
  assert.equal((await call(customer,'/api/data/vendas',{changes:[{id:sale.id,revision:0,record:sale}]})).status,200);pass('ativação manual tem revisão, idempotência e registo administrativo sem cobrar');
  const audit=(await call(admin,'/api/admin/audit')).body;assert.equal(audit.events.length,1);assert.equal(audit.events[0].actorId,admin.localId);assert(!JSON.stringify(audit).includes(config.encryptionKey));
+ assert.equal((await call(customer,'/api/account/business',{name:'Loja',uid:admin.localId})).status,400);
+ assert.equal((await call(customer,'/api/account/business',{name:'Loja'})).status,200);
+ assert.equal((await call(customer,'/api/account')).body.businessName,'Loja');
+ assert.equal((await call(admin,'/api/account')).body.businessName,'');
+ const support=await signup();
+ config.supportUids=[support.localId];
+ const route='/api/admin/businesses/'+customer.localId;
+ assert.equal((await call(customer,route+'/health')).status,403);
+ for(const path of ['/api/admin/businesses','/api/admin/audit','/api/admin/health'])
+  assert.equal((await call(support,path)).status,403);
+ assert.equal((await call(support,route+'/subscription',grant)).status,403);
+ const link=store.connection(customer.localId,'meta');
+ await link.set({accountId:'private',lastError:'private',token:'private'});
+ const report=await call(support,route+'/health');
+ assert.equal(report.status,200);
+ assert.deepEqual(report.body.meta,{connected:true,lastSync:null,pending:false,failed:true});
+ assert(!JSON.stringify(report.body).includes('private'));
+ await link.delete();
+ assert((await call(admin,'/api/admin/audit')).body.events.some(event=>event.action==='integrations.checked' && event.actorId===support.localId && event.targetUid===customer.localId));
+ assert.equal((await call(support,'/api/state')).body.vendas.length,0);
+ pass('apoio técnico apenas consulta diagnóstico reduzido e auditado, sem pedidos de outro negócio');
  const firstPage=(await call(admin,'/api/admin/businesses?limit=1')).body;assert(firstPage.after);const second=(await call(admin,'/api/admin/businesses?limit=1&after='+firstPage.after)).body;assert.notEqual(firstPage.businesses[0].uid,second.businesses[0].uid);pass('lista administrativa é paginada e não expõe credenciais');
  // 601 linhas comprovam a remoção da barreira de 500 no caminho real da API.
  for(let start=0;start<600;start+=300){const batch=db.batch();for(let index=start;index<start+300;index++){const record={...sale,id:'paged_'+String(index).padStart(4,'0')};batch.set(store.records(customer.localId,'vendas').doc(record.id),{record,revision:1});}await batch.commit();}

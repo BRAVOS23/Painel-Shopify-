@@ -845,6 +845,13 @@ Quando autorizado o controlo comercial, pendente/suspenso/expirado fica em consu
 
 ### 20.2 Administração e recebimentos manuais
 
+Em **Resumo → Primeiros passos**, o cliente pode reabrir a orientação, configurar o negócio, ligar os serviços ou criar um pedido manualmente. A preferência de abertura fica no navegador por utilizador. O nome do negócio em **Perfil** pertence à conta autenticada e faz parte da exportação. A moeda é o metical e a hora é a de Maputo.
+
+Para apoio técnico, configurar no servidor ou Worker a variável `PLATFORM_SUPPORT_UIDS` com os identificadores Firebase da equipa separados por vírgulas. Usar contas individuais e retirar o identificador quando a pessoa sair da equipa. A lista vazia não concede acesso. Quem estiver também na lista de administradores mantém as permissões administrativas.
+
+Em **Perfil → Diagnóstico técnico**, introduzir o código indicado no Perfil do cliente. O apoio pode consultar se a integração está ligada, a última sincronização, a existência de falhas e a importação em curso. Cada consulta bem-sucedida grava `integrations.checked` com operador, negócio e data. A função de apoio não permite listar clientes, alterar planos, ler a auditoria ou abrir pedidos alheios. Nunca pedir a palavra-passe do cliente.
+
+
 Só UIDs em PLATFORM_ADMIN_UIDS recebem administração. A área lista negócios por páginas, permite gerir plano/estado/validade, mostra pedidos de ativação e diagnóstico sanitizado das ligações e consulta platformAudit. Não concede colaboradores acesso a dados de outra loja.
 
 A ativação recebe requestId, revision, planId, status, expiresOn, method e, opcionalmente, reference/amount. Status: active, trial ou suspended; method: manual, mpesa, emola ou bank. São registos administrativos de recebimento conferido fora do painel; escolher M-Pesa ou e-Mola não integra automaticamente esses serviços. Validade termina no fim do dia de Maputo e a API limita a três anos no futuro. Alterações obsoletas e reutilização incompatível de requestId falham com 409.

@@ -1,14 +1,31 @@
-import {createHash} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import {assertWritable,PLAN_CATALOG,accountAccess,subscriptionChange,LEGAL_VERSION} from './access.mjs';
-import {safeId,publicConnection} from './security.mjs';
+import {safeId} from './security.mjs';
 import {page,pageOptions} from './paging.mjs';
 const uid=value=>safeId(value);
 export function installPlatformRoutes(app,{store,config}){
  app.post('/api/delivery-policy',async(req,res)=>{assertWritable(req.business,config);const body=req.body;if(!body || typeof body!=='object' || Array.isArray(body) || Object.keys(body).some(key=>!['enabled','amount','revision'].includes(key)) || typeof body.enabled!=='boolean' || !Number.isFinite(body.amount) || body.amount<0 || body.amount>1000000 || Math.abs(body.amount*100-Math.round(body.amount*100))>0.000001 || (!Number.isSafeInteger(body.revision) || body.revision<0))throw Object.assign(new Error('Indica uma taxa válida em MT, com até duas casas decimais.'),{status:400});let policy;await store.db.runTransaction(async tx=>{const ref=store.business(req.user.uid),snap=await tx.get(ref);assertWritable(snap.data(),config);const old=snap.data().deliveryPolicy || {};if((old.revision || 0)!==body.revision)throw Object.assign(new Error('A taxa mudou noutro aparelho. Atualiza antes de guardar.'),{status:409});policy={enabled:body.enabled,amount:body.amount,revision:body.revision+1,updatedAt:new Date().toISOString()};tx.update(ref,{deliveryPolicy:policy,dataVersion:(snap.data().dataVersion || 0)+1});});res.json({policy});
  });
  const isAdmin=req=>(config.adminUids || []).includes(req.user.uid);
+ const canDiagnose=req=>isAdmin(req) || Boolean(config.supportUids?.includes(req.user.uid));
+ const diagnostics=(req,_res,next)=>{
+  if(!canDiagnose(req))throw Object.assign(new Error('Acesso reservado à equipa técnica.'),{status:403});
+  next();
+ };
  const admin=(req,_res,next)=>{if(!isAdmin(req))throw Object.assign(new Error('Acesso reservado à administração.'),{status:403});next();};
- app.get('/api/account',async(req,res)=>res.json({uid:req.user.uid,email:req.user.email,deliveryPolicy:req.business.deliveryPolicy || null,access:accountAccess(req.business,config),admin:isAdmin(req),plans:PLAN_CATALOG,pricingConfigured:false,supportEmail:config.supportEmail || null,legalApproved:config.legalApproved===true,legalVersion:LEGAL_VERSION,activationRequestedAt:req.business.activationRequestedAt || null,accountStatus:req.business.accountStatus || null}));
+ app.get('/api/account',async(req,res)=>res.json({uid:req.user.uid,email:req.user.email,businessName:req.business.businessName || '',deliveryPolicy:req.business.deliveryPolicy || null,access:accountAccess(req.business,config),admin:isAdmin(req),canDiagnose:canDiagnose(req),activationPending:req.business.activationRequestStatus==='pending',plans:PLAN_CATALOG,pricingConfigured:false,supportEmail:config.supportEmail || null,legalApproved:config.legalApproved===true,legalVersion:LEGAL_VERSION,activationRequestedAt:req.business.activationRequestedAt || null,accountStatus:req.business.accountStatus || null}));
+ app.post('/api/account/business',async(req,res)=>{
+  const name=req.body?.name;
+  if(typeof name!=='string' || !name.trim() || name.length>80 || Object.keys(req.body).length!==1)
+   throw Object.assign(new Error('Indica o nome do negócio, até 80 caracteres.'),{status:400});
+  const ref=store.business(req.user.uid);
+  await store.db.runTransaction(async tx=>{
+   const current=(await tx.get(ref)).data();
+   assertWritable(current,config);
+   tx.update(ref,{businessName:name.trim()});
+  });
+  res.json({businessName:name.trim()});
+ });
  app.post('/api/account/access-request',async(req,res)=>{
   await store.db.runTransaction(async tx=>{const ref=store.business(req.user.uid),snap=await tx.get(ref);if(snap.data().activationRequestStatus==='pending')return;tx.update(ref,{activationRequestedAt:new Date().toISOString(),activationRequestStatus:'pending'});});res.json({ok:true,message:'Pedido de ativação guardado para a administração. Não foi efetuada nenhuma cobrança.'});
  });
@@ -32,10 +49,19 @@ export function installPlatformRoutes(app,{store,config}){
   const result=await page(store.db.collection('platformAudit'),id=>store.db.doc('platformAudit/'+id),pageOptions({...req.query,limit:req.query.limit || 20}));
   res.json({events:result.docs.map(doc=>({id:doc.id,...doc.data()})),after:result.after});
  });
- app.get('/api/admin/businesses/:uid/health',admin,async(req,res)=>{
+ app.get('/api/admin/businesses/:uid/health',diagnostics,async(req,res)=>{
   const target=uid(req.params.uid),exists=await store.business(target).get();if(!exists.exists)throw Object.assign(new Error('Negócio não encontrado.'),{status:404});
   const [shop,meta]=await Promise.all(['shopify','meta'].map(provider=>store.connection(target,provider).get()));
-  res.json({access:accountAccess(exists.data(),config),shopify:publicConnection(shop.data()),meta:publicConnection(meta.data())});
+  // Apenas sinais operacionais. Erros dos fornecedores podem incluir dados privados.
+  function summary(doc){
+   const info=doc.data();
+   return {connected:doc.exists,lastSync:info?.lastSync || null,
+    pending:Boolean(info?.progress),failed:Boolean(info?.lastError || info?.catalogLastError)};
+  }
+  await store.db.doc('platformAudit/'+randomUUID()).create({
+   action:'integrations.checked',actorId:req.user.uid,targetUid:target,at:new Date().toISOString()
+  });
+  res.json({shopify:summary(shop),meta:summary(meta)});
  });
  app.get('/api/admin/health',admin,async(_req,res)=>res.json({mode:config.requireSubscription?'commercial':'pilot',billingAutomated:false,pricingConfigured:false,adminConfigured:Boolean(config.adminUids?.length),legalApproved:config.legalApproved===true,supportConfigured:Boolean(config.supportEmail),firebaseConfigured:Boolean(config.projectId),shopifyConfigured:Boolean(config.shopifyId && config.shopifySecret && config.encryptionKey),metaConfigured:Boolean(config.metaId && config.metaSecret && config.encryptionKey)}));
 }
