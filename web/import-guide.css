@@ -1,0 +1,21 @@
+#shopifyImportGuide{min-width:0;overflow-wrap:anywhere}
+#shopifyImportGuide h3{font-size:15px;line-height:1.4;margin:22px 0 10px;color:var(--sand)}
+#shopifyImportGuide p{font-size:13px;color:var(--sand-dim);line-height:1.6;margin:8px 0 12px}
+#shopifyImportGuide button{font-size:13px;min-height:44px;white-space:normal}
+#shopifyImportGuide #shopifyConnectHelp{font:inherit;font-weight:650;color:var(--brand);min-height:24px;padding:0;border:0;background:none;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#shopifyImportGuide label[for=shopifyNativeFile]{display:block;font-size:14px;font-weight:650;margin-top:16px}
+#shopifyImportGuide #shopifyNativeFile{padding:12px;cursor:pointer;overflow:hidden;text-overflow:ellipsis}
+#shopifyMapBox{display:grid}
+#shopifyMapBoxActions{display:flex;gap:8px;margin-top:12px}
+#shopifyMapBox .field small{font-size:12px;color:var(--sand-dim);line-height:1.5;overflow-wrap:anywhere}
+#shopifyImportGuide .import-preview{border-radius:14px;border:1px solid var(--panel-line);padding:12px;background:var(--ink-2)}
+#shopifyImportGuide .preview-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center;font-size:14px}
+#shopifyImportGuide .preview-toolbar button{font-size:22px;min-width:44px;padding:0}
+#shopifyValues{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);font-size:13px;line-height:1.45;gap:10px;margin-top:12px}
+#shopifyValues dt{color:var(--sand-dim)}
+#shopifyValues dd{font-weight:550}
+#shopifyImportGuide #shopifyCheck,#shopifyImportGuide #shopifyNativeMsg{font-weight:600;color:var(--sand)}
+#shopifyImportGuide [data-error="true"]{border-inline-start:3px solid var(--red);padding-inline-start:10px}
+#shopifyImportGuide p:empty{display:none}
+#shopifyImportGuide select{max-width:100%;text-overflow:ellipsis}
+#shopifyFormHelp{margin:12px 0 0}

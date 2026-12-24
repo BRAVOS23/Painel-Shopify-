@@ -27,7 +27,7 @@ async function work() {
         const {decrypt}=await import('./security.mjs'),{shopifyRecords}=await import('./model.mjs');
         const {token}=decrypt(connection.credentials,config.encryptionKey);
         const order=await providers.shopifyOrder(connection.shop,token,value.orderId),state=await store.state(value.ownerId);
-        for(const record of shopifyRecords(order,state.produtos)) await store.imported(value.ownerId,'vendas',record,order.updated_at);
+        for(const record of shopifyRecords(order,state.produtos,owner.currency,connection.checkoutMap)) await store.imported(value.ownerId,'vendas',record,order.updated_at);
         await job.ref.update({status:'done',completedAt:new Date().toISOString()});
         await store.connection(value.ownerId,'shopify').update({lastSync:new Date().toISOString(),lastError:null});
       } catch(error) {

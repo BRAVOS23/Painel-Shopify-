@@ -176,7 +176,7 @@ export function initWorkspace(){
  for(const id of ['produtosBusca','pedidosBusca']){
   const input=$(id);
   if(!input)continue;
-  input.placeholder=id==='produtosBusca'?'Pesquisar produto':'Pesquisar nome, telefone ou local';
+  input.placeholder=id==='produtosBusca'?'Pesquisar produto':'Pesquisar nome, telefone ou nota';
   const holder=document.createElement('div');
   holder.className='search-field';
   holder.innerHTML=icon('lupa');

@@ -4,9 +4,21 @@
 
 1. Usa uma conta individual no painel. Confirma o email. Se já tens conta, usa a mesma.
 2. No painel, abre **Perfil → Conta → Copiar UID**. Também podes entrar em `/equipa/` com o mesmo email e copiar o teu código, mesmo antes de receber autorização. Se só vires o plano Piloto, estás na área da loja. O plano da loja e a função na equipa são independentes. Na [consola Firebase](https://console.firebase.google.com/), o UID encontra-se em **Authentication → Users**, junto do email confirmado.
-3. Na Cloudflare, o responsável pela publicação deve confirmar o titular da conta, abrir **Workers & Pages → painel-shopify → Settings → Variables and Secrets** e definir o UID do dono em `PLATFORM_ADMIN_UIDS` como segredo. Preservar outros administradores autorizados. A configuração fica no servidor. A conta de cada técnico deve ter o seu próprio UID em `PLATFORM_SUPPORT_UIDS`. Separar vários códigos por vírgulas. Nunca usar o mesmo acesso para toda a equipa.
-4. Publicar a versão da aplicação e as definições do Worker. Entrar em **Perfil → Área da equipa** ou acrescentar `/equipa/` ao endereço do painel. Verificar que um cliente comum não entra e que o técnico vê apenas o diagnóstico. Se alguém deixar de trabalhar na equipa, retirar o seu código e revogar as sessões.
-5. O modo de cobrança e o acesso dos clientes continuam independentes das permissões da equipa. Manter o piloto até preparar as contas existentes. Consultar a secção 20 do [manual](MANUAL-TECNICO-E-FUNCIONAL.md) antes de activar o controlo comercial.
+3. A publicação de produção identifica a conta do proprietário pela impressão digital em `PLATFORM_OWNER_UID_SHA256` nas variáveis do Worker em `wrangler.jsonc`. O servidor calcula-a sobre o projecto e o UID da sessão verificada. O UID em texto fica fora do repositório. Para transferir a propriedade, confirma o novo titular, autoriza a nova conta, retira a impressão digital antiga da configuração e publica. Revoga a sessão anterior. O valor em `wrangler.jsonc` volta a ser aplicado na publicação seguinte, por isso uma mudança apenas na consola não basta.
+4. Para administradores adicionais usa o segredo `PLATFORM_ADMIN_UIDS` na Cloudflare em **Workers & Pages → painel-shopify → Settings → Variables and Secrets**. Preserva os administradores autorizados. Para diagnóstico sem acesso financeiro, usa `PLATFORM_SUPPORT_UIDS`. Separa códigos por vírgulas. Cada pessoa deve usar uma conta própria.
+5. Publicar a versão da aplicação e as definições do Worker. Entrar em **Perfil → Área da equipa** ou acrescentar `/equipa/` ao endereço do painel. Verificar que um cliente comum não entra e que o técnico vê apenas o diagnóstico. Se alguém deixar de trabalhar na equipa, retirar o seu código e revogar as sessões.
+6. O modo de cobrança e o acesso dos clientes continuam independentes das permissões da equipa. Manter o piloto até preparar as contas existentes. Consultar a secção 20 do [manual](MANUAL-TECNICO-E-FUNCIONAL.md) antes de activar o controlo comercial.
+
+## As seis áreas da administração
+
+- **Lojas** mostra as contas carregadas. Usa **Mais negócios** para alargar a pesquisa. **Suspender** bloqueia alterações e sincronizações, inclusive no piloto, mantendo a consulta e a exportação. **Reabrir** repõe as condições anteriores. Uma assinatura expirada ou suspensa no próprio plano requer uma nova validade em **Gerir acesso**.
+- **Recebimentos** soma as activações pagas que a equipa registou no mês de Maputo, depois dos descontos e antes das comissões. Não inclui as vendas das lojas nem os testes gratuitos. Se houver mais páginas, os totais são parciais até carregares o resto.
+- **Promoções** permite criar, pausar ou reactivar um cupão de 1 a 90%. Define o limite de lojas e o último dia. Partilha o código e confirma o preço com o cliente antes da cobrança. Depois de verificares o recebimento, escolhe o cupão em **Lojas → Gerir acesso**, indica o preço original e o valor efectivamente pago em MT. Cada loja pode usar o mesmo código uma vez. O servidor confere o valor e os limites ao gravar.
+- **Aparência** permite experimentar e publicar um símbolo e uma paleta para todas as lojas. O cliente vê a alteração ao voltar a entrar. A preferência individual de modo claro ou escuro continua disponível.
+- **Domínio e ligações** indica o endereço e os serviços configurados. Podes copiar os endereços de regresso e das notificações. A associação do domínio e o DNS continuam na Cloudflare. A configuração presente não garante uma sessão válida em cada loja. Para investigar uma loja, usa **Ver integrações**.
+- **Histórico** permite rever consultas técnicas, mudanças de acesso, cupões e publicação do tema. Os técnicos só têm acesso ao diagnóstico por UID. Usa o diagnóstico para orientar a loja sem pedir a sua palavra-passe.
+
+A [demonstração offline](Demonstracao-equipa.html) usa apenas dados inventados. Recria-a com `python3 scripts/demo-equipa.py` depois de alterar a interface ou o simulador.
 
 ## Recebimentos e renovação
 
@@ -23,6 +35,8 @@ Com Node 22 ou superior, Java 21, Python com Playwright e Chromium, instalar com
 ## Simular os preços de lançamento
 
 Em **Área da equipa → Simular preços**, a administração pode ensaiar as três propostas iniciais de 10 USD por mês, 24 USD por trimestre e 99 USD por ano. A [versão para descarregar](Simulador-de-precos.html) funciona offline. Os exemplos são ilustrativos e não dependem de uma conta. O simulador não consulta dados de lojas, não altera os preços cobrados e não altera o plano do Firebase. Os preços iniciais e os custos fictícios são visíveis no código da ferramenta. Não incluir dados privados no ficheiro.
+
+O simulador começa com valores hipotéticos. Se usas o endereço incluído da Cloudflare, o domínio próprio pode ficar a zero. Considera o custo adicional da IA, alojamento, impostos, apoio técnico, cópias de segurança, conversão cambial, contestações e reembolsos. A aplicação não envia cada pedido a uma IA. O campo Airtm simula as despesas que indicares e não confirma elegibilidade nem movimenta dinheiro. Verifica as rotas disponíveis na tua conta e o montante líquido no levantamento.
 
 Para estimar o custo do Firestore, consultar a utilização do projecto na [consola Firebase](https://console.firebase.google.com/) e substituir as tarifas pelas da região e edição aplicáveis na [tabela do Firestore](https://cloud.google.com/firestore/pricing). A franquia diária é partilhada pelo projecto elegível. Picos acima da franquia num dia não são compensados por dias mais calmos. No Spark, atingir a quota pode impedir operações. O Blaze pode gerar cobranças. Um alerta de orçamento avisa, mas não impõe um tecto.
 

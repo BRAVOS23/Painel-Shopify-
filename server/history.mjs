@@ -19,7 +19,7 @@ export function createHistoryImport(store,providers,config){
    if(!job)throw Object.assign(new Error('Não existe importação histórica pendente.'),{status:404});if(job.completedAt)return {partial:false,...summary(job)};
    const products=(await readAll(store.records(uid,'produtos'),{select:['record.id','record.nome','record.aliases','record.custo','record.costConfigured'],budget:{pages:0,maxPages:6}})).docs.map(doc=>doc.data().record);
    const page=job.orderId?{orders:[await providers.shopifyOrder(connection.shop,token,job.orderId)],after:job.orderNextAfter}:await providers.shopifyHistoryPage(connection.shop,token,job.since,job.until,job.after);
-   const order=page.orders[0],records=page.orders.flatMap(order=>shopifyRecords(order,products,business.currency).map(record=>({record,sourceUpdatedAt:order.updated_at})));
+   const order=page.orders[0],records=page.orders.flatMap(order=>shopifyRecords(order,products,business.currency,connection.checkoutMap).map(record=>({record,sourceUpdatedAt:order.updated_at})));
    const offset=job.orderId && job.orderUpdatedAt!==order?.updated_at?0:job.offset || 0,chunk=records.slice(offset,offset+5);await store.importedMany(uid,'vendas',chunk);
    const remaining=offset+chunk.length<records.length;
    job={...job,importedLines:job.importedLines+chunk.length,...(remaining?{offset:offset+chunk.length,orderId:String(order.id),orderUpdatedAt:order.updated_at,orderNextAfter:page.after}:{offset:0,orderId:null,orderUpdatedAt:null,orderNextAfter:null,after:page.after,checkedOrders:job.checkedOrders+page.orders.length})};

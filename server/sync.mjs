@@ -16,7 +16,7 @@ export function createSync(store,providers,config) {
       if(provider==='shopify') {
         const since=connection.salesPolicyVersion===2 && connection.lastSync ? new Date(Date.parse(connection.lastSync)-24*60*60*1000).toISOString() : new Date(Date.now()-59*24*60*60*1000).toISOString();
         const orders=await providers.shopifyOrders(connection.shop,auth.token,since);
-        for(const order of orders) for(const record of shopifyRecords(order,state.produtos,business.currency)) {
+        for(const order of orders) for(const record of shopifyRecords(order,state.produtos,business.currency,connection.checkoutMap)) {
           await store.imported(uid,'vendas',record,order.updated_at); count++;
         }
       } else {

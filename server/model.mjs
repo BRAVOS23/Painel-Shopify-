@@ -1,4 +1,5 @@
-import {shopifyDeliveryTime,appendAlternateContact,validDay} from '../web/orders.mjs';
+import {checkoutDetails} from '../web/checkout-map.mjs';
+import {validDay} from '../web/orders.mjs';
 import {deliveryAllocations,cancellationAllocations,cancellationRows} from '../web/delivery.mjs';
 import {csvOrderStatus,completedSale,countOrders,effectiveSales,saleCost,captureSaleCost} from '../web/sales.mjs';
 import {productResolver,metaProductResolver,effectiveExpenseProduct} from '../web/catalog.mjs';
@@ -8,25 +9,21 @@ export {validateRecord} from '../web/record-schema.mjs';
 export function weekFor(date) {
   return `semana${Math.min(4, Math.ceil(Number(date.slice(8,10))/7))}`;
 }
-export function shopifyRecords(order, products = [], currency = 'MZN') {
+export function shopifyRecords(order, products = [], currency = 'MZN', mapping) {
   if (order.currency !== currency) throw new Error(`A loja usa ${order.currency}; o negócio usa ${currency}. Configure a conversão antes de importar.`);
   const date = order.created_at.slice(0,10);
   const names = new Map(products.map(p => [normalName(p.nome), p.nome]));
   const financial=String(order.financial_status || '').toLowerCase(),fulfillment=String(order.fulfillment_status || 'unfulfilled').toLowerCase();
   const status=csvOrderStatus(financial,fulfillment,order.cancelled_at);
+  const {displayContact,local,provincia,horario,horarioPreferencia}=checkoutDetails(order,mapping);
   return (order.line_items || []).map(item => {
     const quantity = Number(item.quantity);
     const gross = Number(item.price) * quantity;
     const discounts = (item.discount_allocations || []).reduce((sum, d) => sum + Number(d.amount), 0);
     if (![gross,discounts,quantity].every(Number.isFinite)) throw new Error('Valores inválidos no pedido Shopify.');
-    const address = order.shipping_address || {};
-    const attributes=order.note_attributes || [];
-    const alternate=attributes.find(item=>['contacto alternativo','contato alternativo','telefone alternativo','numero alternativo','outro contacto'].includes(String(item.name || item.key || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase()))?.value;
-    const province=String(address.province || attributes.find(item=>['provincia','province','provincia do cliente','provincia de entrega'].includes(String(item.name || item.key || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase()))?.value || '').trim();
     return captureSaleCost({ id:`sh_${order.id}_${item.id}`, shopifyOrderId:String(order.id), ...(order.name?{shopifyOrderName:order.name}:{}), shopifyLineItemId:String(item.id),panelConfirmed:false,shopifyFinancialStatus:financial,shopifyFulfillmentStatus:fulfillment,
-      data:date, mes:date.slice(0,7), semana:weekFor(date), ...shopifyDeliveryTime(attributes), fonte:'04.SHOPIFY',
-      contacto:[address.name || [order.customer?.first_name,order.customer?.last_name].filter(Boolean).join(' '),appendAlternateContact(address.phone || order.phone,alternate)].filter(Boolean).join(' '),
-      provincia:province,local:[address.address1,address.city].filter(Boolean).join(', '), descricao:order.note || '',
+      data:date, mes:date.slice(0,7), semana:weekFor(date), horario,horarioPreferencia, fonte:'04.SHOPIFY',
+      contacto:displayContact,provincia,local, descricao:order.note || '',
       produto:productResolver(products)(item.title), quantidade:quantity,
       valor:Math.max(0,gross-discounts), delivery:'', comissao:0, status, sourceCurrency:currency,shopifyLineCount:order.line_items.length },products);
   });

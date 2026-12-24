@@ -1,3 +1,4 @@
+import {installCheckoutMap} from './checkout-map.mjs';
 import {createHistoryImport} from './history.mjs';
 import {installPrivacyRoutes,LEGAL_VERSION} from './privacy.mjs';
 import {accountAccess,assertWritable} from './access.mjs';
@@ -61,6 +62,7 @@ export function createApi({store,auth,providers,sync,config,framework,limits=new
   });
   installPlatformRoutes(app,{store,config});
   installPrivacyRoutes(app,{store,config});
+  installCheckoutMap(app,{store,providers,config});
   app.get('/api/state',async(req,res)=>{
     const tag='"'+req.user.uid+':'+(req.business.dataVersion || 0)+'"';
     res.set('ETag',tag);res.set('Cache-Control','private, no-cache');

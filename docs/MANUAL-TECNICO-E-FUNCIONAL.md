@@ -163,7 +163,9 @@ Cada produto local tem id próprio, nome, custo, fotografia, aliases e locais de
 
 Produtos vinculados têm nome gerido na Shopify; títulos antigos tornam-se aliases. Não são consultados nem escritos campos de inventário Shopify para este vínculo.
 
-O stock local é o total das quantidades introduzidas por local. Não existe um livro de movimentos de stock nem dedução automática garantida em Concluir. Não apresentar stock local como saldo reconciliado da Shopify.
+Em **Produtos → Editar**, cada loja pode activar **Descontar stock ao concluir pedidos** por produto. Regista as quantidades de partida nos locais. O saldo fica igual às quantidades de partida mais as reposições, menos as unidades concluídas desde a activação. O desconto começa no primeiro local e segue pela ordem indicada. O saldo não desce abaixo de zero e a falta fica indicada. Reabrir, cancelar ou remover o pedido desfaz o desconto enquanto o controlo estiver activo. A desactivação conserva o saldo disponível. Importações já concluídas na primeira leitura ficam de fora. Produtos ambíguos exigem revisão. O inventário da Shopify continua independente.
+
+O servidor atribui a versão inicial stockSince e a versão de conclusão stockVersion em transacção. O cálculo em web/stock.mjs evita contar novamente as linhas de um pedido já representado pela integração. Um restauro usa os saldos líquidos e começa uma nova contagem. Isto não substitui um registo contabilístico de movimentos de armazém.
 
 ## 4. Cálculos financeiros e gráficos
 
@@ -825,7 +827,7 @@ Os custos automáticos/específicos de um pedido são repartidos pelos produtos 
 - `server/store.mjs`: captura no servidor para alterações locais, conclusões Shopify e importações. A API devolve o registo canónico após gravar, para atualizar os gráficos locais com a taxa realmente guardada.
 - `web/delivery-settings.mjs`: configuração por negócio e escolha entre padrão, valor específico e valores legados no editor.
 - Restauros de registos concluídos sem modo de entrega conservam o legado. Novos registos manuais usam o modo auto explicitamente; snapshots já exportados são preservados, sem criar uma taxa nova ao restaurar.
-- Métricas, gráficos diários, totais por entregador e exportações CSV usam o mesmo rateio. Não há desconto automático de stock.
+- Métricas, gráficos diários, totais por entregador e exportações CSV usam o mesmo rateio. O desconto automático de stock é opcional por produto, como descrito na secção 3.
 
 ### Backup e testes
 
@@ -854,7 +856,7 @@ Em **Perfil → Diagnóstico técnico**, introduzir o código indicado no Perfil
 
 A entrada da equipa está em `/equipa/`. O formulário pede as credenciais Firebase normais. Em produção o email deve estar verificado. Um utilizador sem função de equipa vê o seu próprio UID e não recebe a lista de negócios. É possível obter o mesmo UID em Firebase Authentication → Users. O proprietário deve confirmar o email e a identidade do titular antes de configurar cada UID. A página de entrada é pública e o servidor valida cada pedido privado. A equipa também pode usar Perfil → Área da equipa. Sem sessão anterior, o início de sessão nessa página usa a persistência da sessão do navegador.
 
-Só UIDs em PLATFORM_ADMIN_UIDS recebem administração. A área lista negócios por páginas, permite gerir plano/estado/validade, mostra pedidos de ativação e diagnóstico sanitizado das ligações e consulta platformAudit. Não concede colaboradores acesso a dados de outra loja.
+O dono configurado por PLATFORM_OWNER_UID_SHA256 e os utilizadores em PLATFORM_ADMIN_UIDS recebem administração. Ver [gestão e revogação de permissões](AREA-DA-EQUIPA.md). A área lista negócios por páginas, permite gerir plano/estado/validade, mostra pedidos de ativação e diagnóstico sanitizado das ligações e consulta platformAudit. Não concede colaboradores acesso a dados de outra loja.
 
 A ativação recebe requestId, revision, planId, status, expiresOn, method e, opcionalmente, reference/amount. Status: active, trial ou suspended; method: manual, paypal, mpesa, emola ou bank. São registos administrativos de recebimento conferido fora do painel; escolher M-Pesa ou e-Mola não integra automaticamente esses serviços. Validade termina no fim do dia de Maputo e a API limita a três anos no futuro. Alterações obsoletas e reutilização incompatível de requestId falham com 409.
 
@@ -873,7 +875,7 @@ Não ativar acesso pago com base apenas numa captura de ecrã de um pagamento. C
 5. Ativar previamente contas existentes que devam continuar a editar, com validade futura, e testar criação de conta, autorização das plataformas, importação e uso completo com uma conta externa autorizada.
 6. Apenas quando o proprietário decidir, ativar SUBSCRIPTION_ENFORCEMENT=true e conferir renovação/expiração. Fazer abertura limitada com medição de quotas e suporte próximo antes de ampliar a base.
 
-Voltar a SUBSCRIPTION_ENFORCEMENT=false libera novamente edição às contas verificadas; não é um mecanismo de renovação individual. Para transferir administração, adicionar o novo UID, testar a sessão e só depois retirar o anterior. Não reconfigurar Secrets ou faturação de infraestrutura como atalho de diagnóstico.
+Voltar a SUBSCRIPTION_ENFORCEMENT=false libera novamente edição às contas verificadas sem suspensão explícita; não é um mecanismo de renovação individual. Para transferir administração, adicionar o novo UID, testar a sessão e só depois retirar o anterior. Não reconfigurar Secrets ou faturação de infraestrutura como atalho de diagnóstico.
 
 ### 20.4 Pendências externas e capacidade
 
@@ -928,3 +930,12 @@ python scripts/export-docs.py docs/MANUAL-TECNICO-E-FUNCIONAL.md
 ```
 
 Verificar sumário, caracteres, tabelas, páginas partidas e links do ficheiro final antes de publicar. Após alterar regras relevantes, atualizar as secções correspondentes, a data e o commit de referência, e regenerar o PDF. Manter uma cópia datada para identificar o download sem ambiguidade de cache. Nunca inserir dados reais de clientes, tokens ou Secrets em nenhum dos formatos.
+
+
+## Configurar o formulário e rever importações
+
+Em **Perfil → Integrações → Shopify → Configurar campos do formulário**, liga primeiro a loja e faz uma encomenda de teste. **Ler formulário da loja** usa até cinco pedidos recentes para apresentar os campos. Confere os dois contactos, local, província e horário antes de guardar. A configuração é da loja e aplica-se às próximas sincronizações. Só guarda as correspondências dos nomes dos campos. A aplicação não muda o formulário na Shopify.
+
+Em **Perfil → Dados → Importar pedidos e outros dados**, experimenta o exemplo ou escolhe um CSV. Revê a prévia e os avisos de repetição, dados em falta e produtos desconhecidos. A correspondência de CSV fica neste navegador, separada por utilizador. Confirma os pedidos válidos e espera por **Dados guardados**. Se o ficheiro ou os dados da loja mudarem, confere a prévia novamente.
+
+As notas de entrega são editáveis na Lista e em Entregas. Usa **Ctrl + Enter** para guardar. O texto acompanha as exportações CSV e PDF. Evita inserir informações que não devam ser partilhadas com o entregador.

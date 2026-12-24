@@ -1,3 +1,4 @@
+import {captureStock} from './stock.mjs';
 import {captureDelivery} from '../web/delivery.mjs';
 import {readAll,page as readPage,pageOptions} from './paging.mjs';
 import { collections, validateRecord } from './model.mjs';
@@ -48,7 +49,9 @@ export function createStore(db,{stateCache=null}={}) {
     }
     return db.runTransaction(async tx => {
       const refs=changes.map(c => records(uid,name).doc(c.id));
-      const owner=await tx.get(business(uid));if(owner.data()?.accountStatus)throw Object.assign(new Error('A conta está em encerramento.'),{status:423});
+      const owner=await tx.get(business(uid));
+      if(owner.data()?.accessPaused)throw Object.assign(new Error('As alterações desta loja estão suspensas.'),{status:402,diagnosticCode:'SUBSCRIPTION_REQUIRED'});
+      if(owner.data()?.accountStatus)throw Object.assign(new Error('A conta está em encerramento.'),{status:423});
       const snapshots=await tx.getAll(...refs);
       for (let i=0;i<changes.length;i++) {
         const actual=snapshots[i].exists ? snapshots[i].data().revision : 0;
@@ -57,7 +60,16 @@ export function createStore(db,{stateCache=null}={}) {
       const usage=owner.data()?.usage;if(usage?.counts){const delta=changes.reduce((sum,change,index)=>sum+(change.record===null?(snapshots[index].exists?-1:0):snapshots[index].exists?0:1),0);const counts={...usage.counts,[name]:Math.max(0,(usage.counts[name] || 0)+delta)};if(Object.values(counts).reduce((sum,value)=>sum+value,0)>10000)throw Object.assign(new Error('Esta instalação suporta até 10.000 registos por negócio. Exporta os dados e contacta o suporte antes de ampliar.'),{status:422,diagnosticCode:'PROCESSING_LIMIT'});tx.update(business(uid),{usage:{counts,updatedAt:new Date().toISOString()},dataVersion:(owner.data()?.dataVersion || 0)+1});}else tx.update(business(uid),{dataVersion:(owner.data()?.dataVersion || 0)+1});
       return changes.map((change,index) => {
         if (change.record === null) tx.delete(refs[index]);
-        else {const record=name==='vendas' && (snapshots[index].exists || change.record.deliveryFeeMode!==undefined)?captureDelivery(change.record,owner.data().deliveryPolicy,snapshots[index].data()?.record):change.record;validateRecord(name,record);tx.set(refs[index],{record,revision:change.revision+1,updatedAt:new Date().toISOString()});return {id:change.id,revision:change.revision+1,...(name==='vendas'?{record}:{})};}
+        else {
+          const previous=snapshots[index].data();
+          const delivery=name==='vendas' && (previous || change.record.deliveryFeeMode!==undefined)
+            ?captureDelivery(change.record,owner.data().deliveryPolicy,previous?.record):change.record;
+          const record=captureStock(name,delivery,previous?.record,(owner.data().dataVersion || 0)+1);
+          validateRecord(name,record);
+          tx.set(refs[index],{record,revision:change.revision+1,updatedAt:new Date().toISOString(),
+            ...(previous?.sourceUpdatedAt?{sourceUpdatedAt:previous.sourceUpdatedAt}:{})});
+          return {id:change.id,revision:change.revision+1,...(name==='vendas' || record.stockSince?{record}:{})};
+        }
         return {id:change.id, revision:change.revision+1};
       });
     });
@@ -68,14 +80,20 @@ export function createStore(db,{stateCache=null}={}) {
     if(!incoming.length)return;
     if(new Set(incoming.map(item=>item.record.id)).size!==incoming.length)throw new Error('IDs repetidos no lote de importação.');
     return db.runTransaction(async tx=>{
-      const owner=await tx.get(business(uid));if(owner.data()?.accountStatus)throw Object.assign(new Error('A conta está em encerramento.'),{status:423});
+      const owner=await tx.get(business(uid));
+      if(owner.data()?.accessPaused)throw Object.assign(new Error('As alterações desta loja estão suspensas.'),{status:402,diagnosticCode:'SUBSCRIPTION_REQUIRED'});
+      if(owner.data()?.accountStatus)throw Object.assign(new Error('A conta está em encerramento.'),{status:423});
       const refs=incoming.map(item=>records(uid,name).doc(safeId(item.record.id)));
       const snapshots=await tx.getAll(...refs);let changed=false;const updated=snapshots.map(snap=>snap.exists?{...snap.data().record,_revision:snap.data().revision}:null);
       for(let i=0;i<incoming.length;i++){
         const {record:source,sourceUpdatedAt,statusOnly}=incoming[i],old=snapshots[i].data();
         if(sourceUpdatedAt && old?.sourceUpdatedAt && sourceUpdatedAt<old.sourceUpdatedAt)continue;
         let record=statusOnly && old?{...old.record,status:source.status,panelConfirmed:source.panelConfirmed===true,...(!old.record.horario && !old.record.horarioPreferencia && !old.record.reagendamentos?.length && (source.horario || source.horarioPreferencia)?{horario:source.horario || '',horarioPreferencia:source.horarioPreferencia || ''}:{}),...Object.fromEntries(['shopifyFinancialStatus','shopifyFulfillmentStatus','shopifyOrderName','unitCost','costCapturedAt'].filter(key=>source[key]!==undefined).map(key=>[key,source[key]]))}:name==='vendas' && old ? {...source,...(!source.shopifyOrderName && old.record.shopifyOrderName?{shopifyOrderName:old.record.shopifyOrderName}:{}),...(!source.provincia && old.record.provincia?{provincia:old.record.provincia}:{}),...(old.record.horario || old.record.horarioPreferencia || old.record.reagendamentos?.length?{horario:old.record.horario || '',horarioPreferencia:old.record.horarioPreferencia || ''}:{}),...Object.fromEntries(['cancellationCost','cancellationCostDate','deliveryFee','deliveryFeeMode','deliveryFeeCapturedAt','unitCost','costCapturedAt','delivery','comissao','semana','mes','descricao','noteEdited','data','dataPedido','reagendamentos'].filter(key=>old.record[key]!==undefined && (key!=='descricao' || old.record.noteEdited || old.record.descricao?.trim())).map(key=>[key,old.record[key]])),panelConfirmed:source.status==='cancelado'?false:old.record.panelConfirmed===true,status:source.status==='pendente'?(old.record.panelConfirmed===true?'concluido':old.record.status==='remarcado'?'remarcado':'pendente'):source.status} : source;
+        if(name==='vendas' && old && !statusOnly){
+          for(const key of ['contacto','local'])if(!record[key]?.trim() && old.record[key])record[key]=old.record[key];
+        }
         if(name==='vendas')record=captureDelivery(record,owner.data().deliveryPolicy,old?.record);
+        record=captureStock(name,record,old?.record,(owner.data().dataVersion || 0)+1);
         validateRecord(name,record);
         if(old && recordEqual(old.record,record) && (!sourceUpdatedAt || sourceUpdatedAt===old.sourceUpdatedAt))continue;
         updated[i]={...record,_revision:(old?.revision || 0)+1};

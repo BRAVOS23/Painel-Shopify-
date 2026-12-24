@@ -30,7 +30,7 @@ export function createFreeSync(store,providers,config){
     const page=progress.orderId?{orders:[await providers.shopifyOrder(connection.shop,token,progress.orderId)],after:progress.orderNextAfter}:await providers.shopifyOrdersPage(connection.shop,token,progress.since,progress.until,progress.after);
     const order=page.orders[0];
     const products=page.orders.some(item=>item?.line_items?.length)?await readProducts(uid):[];
-    const records=page.orders.flatMap(order=>shopifyRecords(order,products,business.currency).map(record=>({record,sourceUpdatedAt:order.updated_at})));
+    const records=page.orders.flatMap(order=>shopifyRecords(order,products,business.currency,connection.checkoutMap).map(record=>({record,sourceUpdatedAt:order.updated_at})));
     const start=progress.orderId && progress.orderUpdatedAt!==order?.updated_at?0:progress.offset;
     items=records.slice(start,start+5);offset=start+items.length;
     if(offset<records.length){nextAfter=progress.after;more=true;orderProgress={orderId:String(order.id),orderUpdatedAt:order.updated_at,orderNextAfter:page.after};}else{nextAfter=page.after;offset=0;more=Boolean(nextAfter);orderProgress={orderId:null,orderUpdatedAt:null,orderNextAfter:null};}
@@ -63,7 +63,7 @@ export function createFreeSync(store,providers,config){
    const {token}=decrypt(connection.credentials,config.encryptionKey),order=await providers.shopifyOrder(connection.shop,token,value.orderId);
    const business=(await store.business(value.ownerId).get()).data();
    const products=order?.line_items?.length?await readProducts(value.ownerId):[];
-   const records=shopifyRecords(order,products,business.currency);
+   const records=shopifyRecords(order,products,business.currency,connection.checkoutMap);
    const offset=value.sourceUpdatedAt===order.updated_at?(value.offset || 0):0,chunk=records.slice(offset,offset+5);
    await store.importedMany(value.ownerId,'vendas',chunk.map(record=>({record,sourceUpdatedAt:order.updated_at})));
    const complete=offset+chunk.length>=records.length;

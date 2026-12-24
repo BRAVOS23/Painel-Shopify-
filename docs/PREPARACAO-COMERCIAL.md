@@ -18,14 +18,14 @@ Atualização: 15/10/2026. Complementa o manual técnico com a preparação para
 ## Ativação, com o proprietário
 
 1. Exportar a conta e testar recuperação nos emuladores. Confirmar relatórios reais com Shopify e Meta, datas/câmbio/custos e pedidos com vários itens.
-2. Obter no Firebase Authentication o UID da conta administradora e configurar `PLATFORM_ADMIN_UIDS` (lista separada por vírgula) no Worker. UID não é uma chave, mas não deve ser inventado. Manter o controlo comercial desligado enquanto se preparam acessos existentes.
+2. Consultar a [configuração do proprietário](AREA-DA-EQUIPA.md) em PLATFORM_OWNER_UID_SHA256. Para administradores adicionais, obter o UID no Firebase Authentication e configurar `PLATFORM_ADMIN_UIDS` (lista separada por vírgula) no Worker. UID não é uma chave, mas não deve ser inventado. Manter o controlo comercial desligado enquanto se preparam acessos existentes.
 3. Definir preços, periodicidade, teste, renovação, política de cancelamento/reembolso e suporte. Definir também identidade do vendedor, impostos/recibos e os meios de recebimento com o proprietário.
 4. Em Conta → Administração, ativar a conta do proprietário e cada cliente piloto que deva continuar a editar, com validade futura no fuso Africa/Maputo. Em piloto estas ativações podem ser preparadas sem bloquear ninguém.
 5. Rever minutas, retenção, contactos, responsabilidades e requisitos locais. Definir `OPERATOR_NAME` e `SUPPORT_EMAIL`. Só após aprovação expressa definir `LEGAL_DOCUMENTS_APPROVED=true`; as contas terão de aceitar a versão publicada para voltar a editar.
 6. Depois de verificar acessos, definir `SUBSCRIPTION_ENFORCEMENT=true`. Contas sem ativação passam a consulta. A variável ausente ou false conserva a experiência piloto atual.
 7. Testar uma conta externa autorizada nas duas plataformas. Fazer uma abertura comercial limitada, com apoio próximo; ampliar só com medição de utilização e capacidade.
 
-Reverter `SUBSCRIPTION_ENFORCEMENT=false` volta ao piloto com edição para todas as contas verificadas; **não é uma política de renovação** e não deve ser usado como rotina. Para transferir administração, adicionar o novo UID, verificar a sessão e só depois remover o antigo. A conta de administrador não pode autoeliminar-se antes de transferir o papel.
+Reverter `SUBSCRIPTION_ENFORCEMENT=false` volta ao piloto com edição para as contas verificadas sem suspensão explícita; **não é uma política de renovação** e não deve ser usado como rotina. Para transferir administração, adicionar o novo UID, verificar a sessão e só depois remover o antigo. A conta de administrador não pode autoeliminar-se antes de transferir o papel.
 
 Variáveis seguras de exemplo constam de `.env.example` e `config/production.env.example`. Segredos de integração continuam no gestor de Secrets, nunca no Git nem em mensagens. A chave `INTEGRATION_ENCRYPTION_KEY` é necessária para recuperar ligações existentes; não a substituir sem um plano de recifragem/reautorização.
 

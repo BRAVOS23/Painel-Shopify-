@@ -45,6 +45,11 @@ export function initStaffTools({request,reload,workspace=null}){
      <option value="mpesa">M-Pesa</option><option value="emola">e-Mola</option><option value="bank">Transferência</option>
     </select></label>
     <label>Referência da transacção<input id="subscriptionReference" maxlength="120"></label>
+    <div id="grantOffer" hidden>
+     <label>Cupão de desconto<select id="grantCoupon"><option value="">Sem cupão</option></select></label>
+     <label hidden>Preço antes do desconto (MT)<input id="grantGross" type="number" min="0.01" max="1000000" step=".01"></label>
+     <p id="grantQuote" role="status"></p>
+    </div>
     <label>Valor recebido ou equivalente em MT<input id="subscriptionAmount" type="number" min="0" step="0.01"></label>
     <p class="muted">Confirma o recebimento na conta do vendedor antes de activar um acesso pago. Este formulário não cobra o cliente.</p>
     <label id="paypalCheck" hidden><input type="checkbox" id="confirmedPaypal"> Confirmei que o pagamento foi concluído na minha conta PayPal e conferi o valor e o cliente.</label>
@@ -72,12 +77,12 @@ export function initStaffTools({request,reload,workspace=null}){
  technical.onclose=()=>{$('supportForm').reset();$('diagnosis').textContent='';};
  async function diagnose(uid){
   const health=await request('/admin/businesses/'+encodeURIComponent(uid)+'/health');
-  return ['shopify','meta'].map(key=>{
+  return 'Acesso da loja · '+(labels[health.access] || 'Consultar estado')+' \n'+['shopify','meta'].map(key=>{
    const item=health[key];
    const state=!item.connected?'sem ligação':item.failed?'falha na sincronização':item.pending?'importação em curso':'ligada';
    const last=item.lastSync?new Date(item.lastSync).toLocaleString('pt-MZ',{timeZone:'Africa/Maputo'}):'sem sincronização registada';
-   return (key==='shopify'?'Shopify':'Meta Ads')+' · '+state+' · '+last;
-  }).join(' | ');
+   return (key==='shopify'?'Shopify':'Meta Ads')+' · '+state+' · '+last+'\n'+(!item.connected?'Confirma a autorização em Perfil → Integrações.':item.failed?'Confirma as permissões e pede à loja para voltar a sincronizar.':item.pending?'Aguarda o fim da importação antes de repetir.':'Ligação disponível.');
+  }).join('\n');
  }
  $('supportForm').onsubmit=async event=>{
   event.preventDefault();
@@ -89,30 +94,70 @@ export function initStaffTools({request,reload,workspace=null}){
  };
  technical.querySelector('input').oninput=()=>{$('diagnosis').textContent='';};
 
+ let offers=[],offerRequest=0;
+ const coupon=$('grantCoupon'),gross=$('grantGross'),quote=$('grantQuote'),amount=$('subscriptionAmount');
+ function updateQuote(){
+  const offer=offers.find(item=>item.code===coupon.value);
+  gross.parentElement.hidden=!offer;
+  gross.required=!!offer;
+  quote.textContent='';
+  if(offer){
+   const expected=Math.round(Math.round(Number(gross.value)*100)*(100-offer.percent)/100)/100;
+   if(expected>0)quote.textContent='Confirma o recebimento de '+expected.toFixed(2).replace('.',',')+' MT. O cupão só é usado quando guardas o acesso.';
+   amount.setCustomValidity(expected>0 && Number(amount.value)===expected?'':'Confirma o valor com o desconto aplicado.');
+  }else amount.setCustomValidity('');
+ }
+ async function getOffers(){
+  const current=++offerRequest;
+  offers=[];coupon.replaceChildren(new Option('Sem cupão',''));updateQuote();
+  try{
+   let after=null;
+   do{
+    const response=await request('/admin/promotions'+(after?'?after='+encodeURIComponent(after):''));
+    if(current!==offerRequest)return;
+    offers.push(...response.offers.filter(item=>item.enabled && item.used<item.limit && Date.parse(item.expiresAt)>Date.now()));
+    after=response.after;
+   }while(after && offers.length<1000);
+   for(const item of offers)coupon.add(new Option(item.code+' · '+item.percent+'%',item.code));
+  }catch{if(current===offerRequest)quote.textContent='Não foi possível carregar os cupões.';}
+ }
+ coupon.onchange=gross.oninput=amount.oninput=updateQuote;
  function updateMethod(){
   const paypal=$('subscriptionMethod').value==='paypal';
+  const allow=$('subscriptionStatus').value==='active' && $('subscriptionMethod').value!=='manual';
+  $('grantOffer').hidden=!allow;
+  if(!allow)coupon.value='';
+  updateQuote();
   $('paypalCheck').hidden=!paypal;
   $('confirmedPaypal').checked=false;
-  $('confirmedPaypal').required=$('subscriptionReference').required=$('subscriptionAmount').required=paypal;
-  $('subscriptionAmount').min=paypal?'0.01':'0';
+  $('confirmedPaypal').required=$('subscriptionReference').required=paypal;
+  amount.required=allow;
+  amount.min=allow?'0.01':'0';
+  $('subscriptionMethod').disabled=$('subscriptionStatus').value!=='active';
+  for(const input of [amount,$('subscriptionReference')]){
+   input.parentElement.hidden=!allow;
+   if(!allow)input.value='';
+  }
+  $('subscriptionExpiry').required=$('subscriptionStatus').value!=='suspended';
   $('subscriptionReference').placeholder=paypal?'ID PayPal de 17 ou 19 caracteres':'Opcional';
  }
  function edit(row){
-  form.reset();updateMethod();
+  form.reset();void getOffers();
   form.hidden=false;
   form.dataset.revision=String(row.access.revision);
   $('grantTitle').textContent='Gerir acesso · '+(row.businessName || row.email || row.uid);
   $('subscriptionUid').value=row.uid;
   $('subscriptionPlan').replaceChildren(...account.plans.map(plan=>new Option(plan.name,plan.id)));
   $('subscriptionPlan').value=row.access.planId;
-  $('subscriptionStatus').value=['active','trial','suspended'].includes(row.access.status)?row.access.status:'active';
-  $('subscriptionExpiry').value=row.access.expiresAt?isoDay(row.access.expiresAt):'';
-  message.textContent='';
+  $('subscriptionStatus').value=row.access.status==='trial'?'trial':'active';
+  $('subscriptionExpiry').value=Date.parse(row.access.expiresAt)>Date.now()?isoDay(row.access.expiresAt):'';
+  updateMethod();message.textContent='';
   form.scrollIntoView({block:'start'});
  }
  function draw(){
   const pending=row=>row.activationRequestStatus==='pending';
   const search=$('staffSearch').value.trim().toLowerCase(),filter=$('staffFilter').value;
+  panel.dispatchEvent(new CustomEvent('business-list',{detail:{rows,after}}));
   $('staffTotal').textContent=rows.length;
   $('staffRequests').textContent=rows.filter(pending).length;
   $('staffActive').textContent=rows.filter(row=>['active','trial'].includes(row.access.status)).length;
@@ -129,8 +174,8 @@ export function initStaffTools({request,reload,workspace=null}){
    const [contact,plan]=item.querySelectorAll('small');
    contact.textContent=row.businessName && row.email?row.email:row.uid;
    const badge=item.querySelector('b');
-   badge.textContent=row.accountStatus?'Em encerramento':pending(row)?'Pedido de acesso':labels[row.access.status];
-   badge.dataset.state=pending(row)?'pending':row.access.status;
+   badge.textContent=row.accountStatus?'Em encerramento':row.paused?'Suspenso':pending(row)?'Pedido de acesso':labels[row.access.status];
+   badge.dataset.state=row.paused?'suspended':pending(row)?'pending':row.access.status;
    plan.textContent=(account.plans.find(p=>p.id===row.access.planId)?.name || 'Sem plano')+(row.access.expiresAt?' · '+date(row.access.expiresAt):'');
    const usage=document.createElement('small');
    const counts=row.usage?.counts;
@@ -154,6 +199,12 @@ export function initStaffTools({request,reload,workspace=null}){
     try{note.textContent=await diagnose(row.uid);}catch(error){note.textContent=error.message;}
     finally{health.disabled=false;}
    };
+   if(!embedded && !row.protected && !row.accountStatus){
+    const action=document.createElement('button');
+    action.type='button';action.className='toggle-pause';action.textContent=row.paused?'Reabrir':'Suspender';
+    action.onclick=()=>row.requiresNewPlan?edit(row):panel.dispatchEvent(new CustomEvent('change-access',{detail:row}));
+    grant.parentElement.append(action);
+   }
    list.append(item);
   }
   if(!list.children.length)list.textContent='Nenhuma conta encontrada nesta lista.';
@@ -180,6 +231,7 @@ export function initStaffTools({request,reload,workspace=null}){
   try{
    const health=await request('/admin/health');
    if(current!==session)return;
+   panel.dispatchEvent(new CustomEvent('platform-health',{detail:health}));
    $('platformHealth').textContent=(health.mode==='pilot'?'Modo piloto':'Modo comercial')+' · Cobrança manual · Documentos legais '+(health.legalApproved?'publicados':'por validar');
    await businesses();
   }catch(error){if(current===session)message.textContent=error.message;}
@@ -191,6 +243,13 @@ export function initStaffTools({request,reload,workspace=null}){
  $('moreBusinesses').onclick=()=>businesses(false);
  $('cancelGrant').onclick=()=>{form.hidden=true;form.reset();message.textContent='';};
  $('subscriptionMethod').onchange=updateMethod;
+ $('subscriptionStatus').onchange=()=>{
+  if($('subscriptionStatus').value!=='active'){
+   $('subscriptionMethod').value='manual';amount.value=$('subscriptionReference').value='';
+   if($('subscriptionStatus').value==='suspended')$('subscriptionExpiry').value='';
+  }
+  updateMethod();
+ };
  form.onsubmit=async event=>{
   event.preventDefault();
   if(!form.reportValidity() || !account?.admin)return;
@@ -198,6 +257,7 @@ export function initStaffTools({request,reload,workspace=null}){
   const uid=$('subscriptionUid').value;
   const body={requestId:crypto.randomUUID(),revision:Number(form.dataset.revision),planId:$('subscriptionPlan').value,
    status:$('subscriptionStatus').value,expiresOn:$('subscriptionExpiry').value,method:$('subscriptionMethod').value,
+   ...(coupon.value?{coupon:coupon.value,grossAmount:Number(gross.value)}:{}),
    reference:$('subscriptionReference').value.trim(),...($('subscriptionAmount').value?{amount:Number($('subscriptionAmount').value)}:{})};
   button.disabled=true;
   try{
@@ -220,8 +280,8 @@ export function initStaffTools({request,reload,workspace=null}){
    auditAfter=result.after;$('moreEvents').hidden=!auditAfter;
    for(const event of result.events){
     const p=document.createElement('p');
-    const action=event.action==='integrations.checked'?'Consulta de integrações':event.action==='subscription.changed'?'Alteração de acesso':event.action;
-    p.textContent=[new Date(event.at).toLocaleString('pt-MZ',{timeZone:'Africa/Maputo'}),action,'Equipa '+event.actorId,'Negócio '+event.targetUid,labels[event.next?.status],event.next?.method==='paypal'?'PayPal confirmado manualmente · '+event.next.amount+' MT · '+event.next.reference:''].filter(Boolean).join(' · ');
+    const action=({'integrations.checked':'Consulta de integrações','subscription.changed':'Alteração de acesso','access.paused':'Loja suspensa','access.resumed':'Loja reaberta','promotion.created':'Criação de cupão','promotion.changed':'Alteração de cupão','appearance.changed':'Alteração do tema'})[event.action] || event.action;
+    p.textContent=[new Date(event.at).toLocaleString('pt-MZ',{timeZone:'Africa/Maputo'}),action,'Equipa '+event.actorId,event.targetUid?'Negócio '+event.targetUid:'',event.reason,event.next?.code,event.next?.coupon,event.next?.palette,labels[event.next?.status],event.next?.method==='paypal'?'PayPal confirmado manualmente · '+event.next.amount+' MT · '+event.next.reference:''].filter(Boolean).join(' · ');
     log.append(p);
    }
    if(!log.children.length)log.textContent='Sem registos.';
@@ -230,7 +290,7 @@ export function initStaffTools({request,reload,workspace=null}){
  $('loadPlatformAudit').onclick=()=>audit();
  $('moreEvents').onclick=()=>audit(true);
  function reset(){
-  session++;listRequest++;account=null;rows=[];after=auditAfter=null;
+  session++;listRequest++;offerRequest++;offers=[];coupon.replaceChildren(new Option('Sem cupão',''));updateQuote();account=null;rows=[];after=auditAfter=null;
   technical.close();support.hidden=launch.hidden=true;
   if(embedded)panel.close();else panel.hidden=true;
   $('staffSearch').value=$('staffFilter').value='';
@@ -240,7 +300,7 @@ export function initStaffTools({request,reload,workspace=null}){
   $('moreBusinesses').hidden=$('moreEvents').hidden=true;
   panel.querySelector('details').open=false;
  }
- return {reset,show,apply(value){
+ return {reset,show,refresh:businesses,apply(value){
   if(account && (account.uid!==value.uid || account.admin!==value.admin || account.canDiagnose!==value.canDiagnose))reset();
   account=value;
   launch.hidden=!embedded || !account.admin;

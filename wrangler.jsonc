@@ -15,6 +15,7 @@
   "triggers": { "crons": ["* * * * *"] },
   "vars": {
     "USE_FIREBASE_EMULATORS": "false",
+    "PLATFORM_OWNER_UID_SHA256": "48a1f23bf87fc85ef8f7792b6e4678cbb332823ce83a1a97e8b5c6a35c7e1c78",
     "FIREBASE_PROJECT_ID": "painel-cash-on-delivery",
     "FIREBASE_WEB_API_KEY": "AIzaSyC8vdVHyNgk4IDWNvwoMqzspCEvp-Mz5Mg",
     "FIREBASE_AUTH_DOMAIN": "painel-cash-on-delivery.firebaseapp.com",

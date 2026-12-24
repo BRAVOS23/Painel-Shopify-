@@ -7,8 +7,8 @@ export function validateRecord(collection, record) {
   if (Object.keys(record).some(key => ['__proto__', 'constructor', 'prototype'].includes(key))) throw new Error('Campo inválido.');
   const known = {
     fluxo: ['id','data','tipo','valor','descricao','observacao'],
-    vendas: ['cancellationCost','cancellationCostDate','deliveryFeeCapturedAt','id','data','horario','horarioPreferencia','fonte','deliveryFee','deliveryFeeMode','contacto','local','provincia','descricao','noteEdited','produto','quantidade','valor','delivery','comissao','status','semana','mes','shopifyOrderId','shopifyOrderName','shopifyLineItemId','sourceCurrency','dataPedido','reagendamentos','panelConfirmed','shopifyFinancialStatus','shopifyFulfillmentStatus','shopifyLineCount','unitCost','costCapturedAt'],
-    produtos: ['id','nome','custo','foto','locais','aliases','shopifyProductId','shopifyShop','costConfigured'],
+    vendas: ['stockVersion','cancellationCost','cancellationCostDate','deliveryFeeCapturedAt','id','data','horario','horarioPreferencia','fonte','deliveryFee','deliveryFeeMode','contacto','local','provincia','descricao','noteEdited','produto','quantidade','valor','delivery','comissao','status','semana','mes','shopifyOrderId','shopifyOrderName','shopifyLineItemId','sourceCurrency','dataPedido','reagendamentos','panelConfirmed','shopifyFinancialStatus','shopifyFulfillmentStatus','shopifyLineCount','unitCost','costCapturedAt'],
+    produtos: ['stockSince','id','nome','custo','foto','locais','aliases','shopifyProductId','shopifyShop','costConfigured'],
     ads: ['id','data','dataFim','nome','tipo','produto','valor','source','campaignId','campaignName','accountId','sourceCurrency','sourceValue','conversionRate','unitCost','shopifyLineCount'],
     operacional: ['id','nome','valor','data','recorrente']
   }[collection];
@@ -28,6 +28,10 @@ export function validateRecord(collection, record) {
   if (record.foto && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(record.foto)) throw new Error('Fotografia inválida.');
   for (const [key,value] of Object.entries(record)) {
     if (['cancellationCost','deliveryFee','valor','custo','comissao','quantidade','sourceValue','conversionRate','unitCost','shopifyLineCount'].includes(key)) continue;
+    if(key==='stockSince' || key==='stockVersion'){
+      if(!Number.isSafeInteger(value) || value<0)throw new Error('Versão de stock inválida.');
+      continue;
+    }
     if(key==='reagendamentos'){
       if(collection!=='vendas' || !Array.isArray(value) || value.length>20)throw new Error('Histórico de reagendamentos inválido.');
       for(const item of value){

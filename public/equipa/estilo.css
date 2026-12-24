@@ -86,3 +86,128 @@ code,section,dialog{overflow-wrap:anywhere}
 #simulation iframe{flex:1;width:100%;border:0}
 #simulate{background:white;color:#096b57}
 .admin-business small[data-warning]{color:#8f3942;font-weight:600}
+
+/* Centro de operações */
+body{--accent:#007657;--text:#162f36;--muted:#53686e;--line:#dee7e9;background:#f4f7f8;color:var(--text);font-size:14px}
+header{background:linear-gradient(110deg,#0e3c35,#0c282b 75%)}
+.bar,main{width:min(1200px,94%)}
+.bar{min-height:65px}
+.bar button{padding-inline:18px;border-color:#ffffff38}
+.bar button:hover{background:#ffffff17;color:white}
+main{padding-top:26px}
+#team{display:flex;flex-direction:column}
+#team .title{order:-2}
+#identifier{border-radius:12px;border:1px solid #dde8ea;background:white;gap:6px 14px;margin:14px 0 18px;padding:7px 12px}
+#team #identifier{order:3;margin:25px 0 0}
+#team #identifier strong{font-weight:500;color:var(--muted)}
+#identifier #uid{font-size:13px;overflow-wrap:anywhere}
+#access #identifier{background:#e8f7f1}
+#copyUid{min-height:38px;padding:6px 12px}
+#access h1,#team h1{font-size:clamp(24px,2.6vw,32px);line-height:1.23;color:var(--text)}
+#team .title{gap:16px}
+#team .title .cloud-actions{gap:9px}
+#team .title button{font-size:13px}
+#team #simulate{background:white;color:var(--accent);border-color:var(--line)}
+#team :is(button,input,select),#access :is(button,input),dialog :is(button,input,select){font-family:inherit;border-radius:10px;transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease,transform .18s ease}
+#team :is(input,select),#access input,#pauseShop input{border:1px solid #cbd9dc;min-width:0;font-size:14px}
+#team :is(input,select):focus,#access input:focus,dialog :is(input,select):focus{outline:0;box-shadow:0 0 0 3px #00895a21;border-color:var(--accent)}
+#team button:enabled:active,dialog button:enabled:active{transform:scale(.98)}
+#team button:disabled{cursor:default}
+#team button{font-size:13px}
+#admin{margin-top:22px}
+.ops-tabs{display:flex;flex-wrap:wrap;border:1px solid var(--line);background:white;border-radius:15px;gap:5px;padding:6px;box-shadow:0 3px 8px #132b2e04;margin-bottom:21px}
+.ops-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:1 1 auto;min-height:46px;border:0;color:var(--muted);white-space:nowrap;background:transparent}
+.ops-tabs button[aria-pressed=true]{background:#104038;color:white;box-shadow:0 2px 6px #14352912}
+.ops-tabs button[aria-pressed=true] svg{color:#9df1ce}
+.ops-tabs button:hover:not([aria-pressed=true]){background:#edf8f4}
+#platformHealth,.staff-body>.muted{font-size:13px}
+#platformHealth{display:flex;align-items:center;gap:9px}
+#platformHealth::before{content:'';flex:none;width:7px;height:7px;background:#13a37c;border-radius:50%;box-shadow:0 0 0 4px #d6f2e9;margin-left:3px}
+.staff-stats{gap:14px;margin:16px 0}
+.staff-stats>div,.ops-box,#platformBusinesses,#subscriptionForm,details,.box{background:white;box-shadow:0 2px 6px #0b383405;border-radius:16px;border:1px solid var(--line);min-width:0}
+.staff-stats>div{padding:16px 20px;font-weight:500;font-size:13px;letter-spacing:-.01em}
+.staff-stats strong{font-size:25px;letter-spacing:-.04em;line-height:1.3;margin-top:5px;overflow-wrap:anywhere}
+.staff-stats>div:first-child{background:linear-gradient(118deg,#10443c,#05785b);color:#d8fff3;border-color:transparent}
+.staff-stats>div:first-child strong{color:white}
+.staff-stats>div:nth-child(2),.staff-stats>div:last-child{background:white;border-color:var(--line)}
+.staff-stats>div:nth-child(2) strong{color:#9c6212}
+.staff-stats>div:last-child strong{color:var(--accent)}
+.staff-filters{gap:12px;margin-bottom:10px}
+.staff-filters label{font-size:13px}
+#platformBusinesses{margin-top:15px}
+.admin-business{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto;padding:15px 0;gap:14px}
+.admin-business .cloud-actions{gap:7px}
+.admin-business .cloud-actions button{padding:9px 12px}
+.admin-business small,.ops-row small{font-size:12px;color:var(--muted)}
+.admin-business .access-state small{margin-top:7px}
+.admin-business b{display:inline-block}
+.admin-business p:not(:empty),#diagnosis:not(:empty){background:#f2f7f7;padding:14px;white-space:pre-line;border-radius:12px;line-height:1.8}
+.admin-business .toggle-pause{border-color:transparent;color:#844529;background:#fff6ed}
+#platformAdminMessage:not(:empty),#opsFeedback:not(:empty){background:#e6f3ef;border-radius:12px;padding:12px;color:#165647;margin-top:16px}
+[data-view]{animation:ops-in .22s ease-out}
+@keyframes ops-in{from{opacity:.15;transform:translateY(5px)}}
+#admin h2{font-size:18px;letter-spacing:-.03em;line-height:1.4;margin:0 0 12px}
+#admin h3{font-size:17px}
+#subscriptionForm[hidden],.staff-body.audit-only>:not(details){display:none!important}
+#subscriptionForm:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#subscriptionForm label{margin:0}
+#subscriptionForm :is(h3,p,.cloud-actions,#paypalCheck,#grantOffer){grid-column:1/-1}
+#subscriptionForm #grantOffer:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;background:#f3f8f7;border-radius:12px}
+#platformAudit>p{padding-top:12px;border-top:1px solid var(--line)}
+.ops-box{margin-top:18px;padding:22px}
+.ops-box>p{margin:8px 0}
+.ops-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ops-fields label{margin:0 0 16px}
+#offerCode{text-transform:uppercase}
+.ops-heading,.ops-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ops-heading label{margin:0;min-width:170px}
+.ops-row{padding:12px 0}
+.ops-row+.ops-row{border-top:1px solid var(--line)}
+.ops-row>div{min-width:0;overflow-wrap:anywhere}
+.ops-row small{display:block}
+.ops-row>:last-child{flex-shrink:0}
+#payments .ops-row>strong{color:var(--accent)}
+#baseAddress{font-size:18px;color:var(--accent);font-weight:600;overflow-wrap:anywhere}
+#moreOffers,#nextPayments{margin-top:14px}
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.brand-preview{padding:clamp(20px,3vw,32px);display:flex;flex-direction:column;justify-content:center;align-items:start;gap:18px;background:#123731;color:white;border-radius:18px;margin-top:18px;--mark:#a4efd1}
+.brand-preview[data-palette=ocean]{background:#153657;--mark:#a5e5ff}
+.brand-preview[data-palette=plum]{background:#372750;--mark:#e4d2ff}
+.brand-preview div{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600}
+.brand-preview i,.brand-preview span{background:var(--mark);color:#102d30;border-radius:10px;font-weight:600;display:inline-flex;align-items:center;padding:9px}
+.brand-preview span{padding:11px 20px}
+.brand-preview small{color:var(--mark);text-transform:uppercase;letter-spacing:.1em}
+.brand-preview strong{font-size:25px;letter-spacing:-.04em}
+dialog{border:1px solid var(--line);box-shadow:0 24px 75px #112e3f2b}
+dialog::backdrop{background:#071f24a1;backdrop-filter:blur(4px)}
+#pauseError{color:#913336;margin:8px 0}
+@media(max-width:940px){
+ .ops-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ops-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-business{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+ .admin-business .cloud-actions{grid-column:1/-1}
+ .staff-filters label:first-child{flex-basis:100%}
+}
+@media(max-width:680px){
+ main{padding-top:18px}
+ #team .title{gap:12px}
+ #team .title .cloud-actions{width:100%}
+ #team .title button{flex:auto}
+ #team :is(input,select),dialog input,#access input{font-size:16px}
+ .ops-tabs{gap:3px;padding:4px}
+ .ops-tabs button{flex-direction:column;gap:4px;padding:7px 2px;white-space:normal;line-height:1.3}
+ #team .ops-tabs button{font-size:12px}
+ #team .admin-business button{flex:auto;min-height:44px;padding-inline:9px;font-size:12px}
+ .staff-stats{display:grid;grid-template-columns:1fr;gap:7px}
+ .staff-stats>div{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:10px}
+ .staff-stats strong{margin:0;font-size:20px}
+ #platformBusinesses:has(article){padding-inline:14px}
+ .ops-heading,.ops-row{flex-wrap:wrap}
+ .ops-heading label{width:100%}
+ .ops-fields,.design-grid,#subscriptionForm:not([hidden]),#subscriptionForm #grantOffer:not([hidden]){grid-template-columns:1fr}
+ .design-grid{gap:0}
+ .ops-box,#subscriptionForm,details{padding:16px}
+ .ops-row small{overflow-wrap:anywhere}
+}
+@media(max-width:400px){.admin-business{grid-template-columns:1fr}.ops-tabs svg{width:17px;height:17px}#team .ops-tabs button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#team *{transition:none!important;animation:none!important}}

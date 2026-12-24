@@ -1,3 +1,4 @@
+import {isPlatformAdmin} from './roles.mjs';
 import {LEGAL_VERSION} from './access.mjs';
 import {collections} from './model.mjs';
 import {publicConnection} from './security.mjs';
@@ -8,7 +9,7 @@ export function createPrivacy(store,config){
   const businessRef=store.business(uid),jobRef=store.db.doc('accountClosures/'+uid);
   if(body.action==='start'){
    if(body.confirmation!=='ELIMINAR' || !recent(user))throw Object.assign(new Error('Confirma ELIMINAR e autentica-te novamente antes de eliminar a conta.'),{status:401,diagnosticCode:'RECENT_LOGIN_REQUIRED'});
-   if((config.adminUids || []).includes(uid))throw Object.assign(new Error('Transfere a administração para outra conta antes de eliminar esta conta administrativa.'),{status:409});
+   if(isPlatformAdmin(config,uid))throw Object.assign(new Error('Transfere a administração para outra conta antes de eliminar esta conta administrativa.'),{status:409});
    await store.db.runTransaction(async tx=>{const [business,job]=await tx.getAll(businessRef,jobRef);if(job.exists)return;if(business.data()?.accountStatus==='closed')return;tx.create(jobRef,{uid,status:'pending',stage:0,deleted:0,startedAt:new Date().toISOString()});tx.update(businessRef,{accountStatus:'deleting',dataVersion:(business.data().dataVersion || 0)+1});});
   }else if(body.action!=='step')throw Object.assign(new Error('Ação de encerramento inválida.'),{status:400});
   return step(uid);

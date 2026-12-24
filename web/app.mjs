@@ -1,3 +1,8 @@
+import {symbol} from './brand.mjs';
+import {initImportGuide} from './import-guide.mjs';
+import {stockCatalog,stockBalance,restoreStock} from './stock.mjs';
+window.stockCatalog=stockCatalog;
+window.stockBalance=stockBalance;
 import {orderKey,deliveryGroup,deliveryTimeFields,shopifyDeliveryTime,appendAlternateContact} from './orders.mjs';
 window.orderKey=orderKey;
 window.deliveryGroup=deliveryGroup;
@@ -54,7 +59,7 @@ const entryIcons={
 const entryIcon=name=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${entryIcons[name]}</svg>`;
 login.innerHTML=`
   <section class="entry-access" aria-labelledby="entryTitle">
-    <div class="entry-wordmark"><span class="business-mark" aria-hidden="true"><i></i><i></i><i></i></span> Painel do Negócio</div>
+    <div class="entry-wordmark"><span class="business-mark" aria-hidden="true">${symbol()}</span> Painel do Negócio</div>
     <div class="entry-signin">
       <h1 id="entryTitle">Entra no teu painel</h1>
       <p id="entryHint">Usa os dados da tua conta para continuar.</p>
@@ -320,6 +325,7 @@ async function importBackup(file){
  })]));
  if(groups.some(name=>new Set(prepared[name].map(record=>record.id)).size!==prepared[name].length))throw new Error('O backup contém registos repetidos.');
  if(!confirm('Importar este backup para a conta atual? Confirme que pertence ao seu negócio.'))return;
+ prepared.produtos=restoreStock(prepared.produtos,prepared.vendas);
  for(const name of groups)window.cloudBackend.save(name,prepared[name]);window.applyCloudState(desired);
 }
 window.cloudBackend.importBackup=importBackup;
@@ -396,7 +402,7 @@ async function loadSession(current){
   if(account.accountStatus){document.getElementById('sessionLoadMessage').textContent='A conta está em encerramento.';await recoverClosure(current);return;}
   document.getElementById('sessionLoadRetry').textContent='Tentar novamente';document.getElementById('sessionLoadRetry').onclick=()=>void loadSession(auth.currentUser);
   const snapshot=await loadSnapshot();if(activeSession!==session)return;if(!snapshot)throw new Error('Não foi possível obter o estado inicial.');adopt(snapshot);
-  if(!loaded){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/assets/dashboard.js?v='+(document.querySelector('meta[name="painel-build"]')?.content || '');script.onload=resolve;script.onerror=reject;document.body.append(script);});setupIntegrations();initExperience();platformUi=initBusinessTools({request:api,refresh,exportSnapshot:async()=>{if(dirty() || busy)throw new Error('Aguarda a gravação antes de exportar.');const value=await loadSnapshot() || clone(baseline);return Object.fromEntries(groups.map(name=>[name,value[name].map(clean)]));},authenticate:async password=>reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(auth.currentUser.email,password)),deleteLogin:async password=>{try{await deleteUser(auth.currentUser);}catch(error){if(error.code!=='auth/requires-recent-login')throw error;await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(auth.currentUser.email,password));await deleteUser(auth.currentUser);}}});loaded=true;}
+  if(!loaded){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/assets/dashboard.js?v='+(document.querySelector('meta[name="painel-build"]')?.content || '');script.onload=resolve;script.onerror=reject;document.body.append(script);});setupIntegrations();initExperience();initImportGuide(api);platformUi=initBusinessTools({request:api,refresh,exportSnapshot:async()=>{if(dirty() || busy)throw new Error('Aguarda a gravação antes de exportar.');const value=await loadSnapshot() || clone(baseline);return Object.fromEntries(groups.map(name=>[name,value[name].map(clean)]));},authenticate:async password=>reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(auth.currentUser.email,password)),deleteLogin:async password=>{try{await deleteUser(auth.currentUser);}catch(error){if(error.code!=='auth/requires-recent-login')throw error;await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(auth.currentUser.email,password));await deleteUser(auth.currentUser);}}});loaded=true;}
   else window.applyCloudState(desired);
   platformUi?.apply(account);
   document.getElementById('cloudIdentity').textContent=current.email+(config.emulators?' · Desenvolvimento local':'');

@@ -1,3 +1,4 @@
+import {initConsole} from './console.mjs';
 import simulator from '../docs/Simulador-de-precos.html';
 import {initializeApp} from 'firebase/app';
 import {getAuth,connectAuthEmulator,onAuthStateChanged,signInWithEmailAndPassword,signOut,setPersistence,browserSessionPersistence} from 'firebase/auth';
@@ -29,6 +30,7 @@ async function start(){
   return body;
  }
  const tools=initStaffTools({request,workspace:$('admin')});
+ const operations=initConsole({request,tools});
  const simulation=$('simulation'),frame=simulation.querySelector('iframe');
  $('simulate').onclick=()=>{
   if($('simulate').hidden)return;
@@ -38,7 +40,7 @@ async function start(){
  $('closeSimulation').onclick=()=>simulation.close();
  function clear(user=auth.currentUser){
   simulation.close();frame.removeAttribute('srcdoc');$('simulate').hidden=true;
-  tools.reset();
+  tools.reset();operations.reset();
   $('team').hidden=true;$('access').hidden=false;
   $('noPermission').hidden=true;
   notice.after(identifier);

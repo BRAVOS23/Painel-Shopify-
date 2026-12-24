@@ -411,9 +411,6 @@
   .order-number{ color:var(--brand); font-weight:700; }
   .order-note-button{ display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:6px 12px; margin:5px 0; border:1px solid var(--panel-line); border-radius:9px; background:var(--panel); color:var(--sand); font:600 13px var(--font-body); cursor:pointer; }
   .order-note-button.has-note{ border-color:var(--gold); }
-  .order-note-dot{ width:8px; height:8px; border-radius:50%; background:var(--gold); flex:none; }
-  .order-note-text{ display:none; color:var(--sand); white-space:pre-wrap; }
-  .pedido-card.expanded .order-note-text,tr.history-row-expanded .order-note-text{ display:block; }
   #orderNoteDialog{ max-height:calc(var(--order-note-viewport, 100dvh) - 24px); }
   #orderNoteForm{ display:flex; flex-direction:column; align-items:stretch; gap:8px; }
   #orderNoteForm .schedule-actions{ flex-wrap:wrap; margin-top:8px; }
@@ -703,7 +700,7 @@
           </div>
           <div class="field span2">
             <label for="vDescricao">Nota</label>
-            <input type="text" id="vDescricao" placeholder="Ex: Vai ligar quando chegar, sem troco…">
+            <textarea id="vDescricao" rows="2" maxlength="4000" placeholder="Ex. Ligar antes de chegar"></textarea>
           </div>
           <div class="field">
             <label for="vProduto">Produto</label>
@@ -832,13 +829,13 @@
               <option value="concluido">Concluído</option>
               <option value="cancelado">Cancelado</option><option value="verificar">A verificar na Shopify</option>
             </select>
-            <input type="text" id="vendaBusca" placeholder="Pesquisar contacto, local ou produto" oninput="renderVendaTable()">
+            <input type="text" id="vendaBusca" placeholder="Pesquisar contacto, local, produto ou nota" aria-label="Pesquisar na lista de pedidos" oninput="renderVendaTable()">
           </div>
           <button class="btn-ghost" onclick="exportVendasCSV()">Exportar lista (CSV)</button>
         </div>
         <table class="responsive-table">
           <thead><tr>
-            <th>Data</th><th>Fonte</th><th>Contacto</th><th>Local</th><th>Produto</th><th>Qtd</th><th>Valor</th><th>Entregador</th><th>Estado</th><th>Ações</th>
+            <th>Data</th><th>Contacto</th><th>Local</th><th>Produto</th><th>Valor</th><th>Estado</th><th>Ações</th>
           </tr></thead>
           <tbody id="vendaTableBody"></tbody>
         </table>
@@ -880,28 +877,41 @@
 
       <div class="panel panel-slim" id="cloudIntegrationsShopify"><h2>Shopify</h2><p>Ligue a sua loja para importar pedidos automaticamente.</p></div>
 
-      <div class="panel panel-slim">
-        <h2>Importar exportação nativa da Shopify <span class="tag">CSV de pedidos</span></h2>
-        <p style="font-size:13px; color:var(--sand-dim); margin-bottom:14px; line-height:1.5;">
-          No admin da Shopify: <strong>Pedidos → Exportar → Todos os pedidos → CSV para o Excel, Numbers, etc.</strong> O painel lê o estado de pagamento e processamento. Um pedido pago e processado conta como concluído; cancelados mantêm esse estado. Reimportar atualiza os estados e preenche horários em falta, sem duplicar pedidos.
-        </p>
-        <div class="toolbar">
-          <input type="file" id="shopifyNativeFile" style="flex:1; min-width:220px; color:var(--sand); font-size:13px;" onchange="onShopifyFileEscolhido(this)">
-          <button class="btn-ghost" id="shopifyNativeImportBtn" onclick="importarCSVShopifyNativo()">Importar exportação da Shopify</button>
+      <div class="panel panel-slim" id="shopifyImportGuide">
+        <h2>Pedidos da Shopify</h2>
+        <p>Confirma onde ficam o contacto, a morada e o horário de cada cliente. Podes experimentar com dados fictícios antes de usares os teus.</p>
+        <h3>1. Escolhe de onde vêm os pedidos</h3>
+        <div class="cloud-actions">
+          <button type="button" class="btn-ghost" id="shopifyDemo">Ver exemplo</button>
+          <button type="button" class="btn-ghost" id="shopifyDiscover">Ler formulário da loja</button>
         </div>
-        <div style="font-size:12px; color:var(--sand-dimmer); margin-top:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span>Campos do checkout: <span id="shopifyMapResumo" class="mono"></span></span>
-          <button type="button" class="btn-ghost" style="padding:4px 10px; font-size:11.5px;" onclick="abrirMapeamentoShopify()">Alterar mapeamento</button>
+        <p>Liga a tua loja em <button type="button" id="shopifyConnectHelp">Integrações</button>. Depois, consulta até cinco pedidos recentes para identificar os campos do formulário.</p>
+        <label for="shopifyNativeFile">Ou escolhe um ficheiro CSV</label>
+        <p>Na Shopify, abre <strong>Pedidos → Exportar</strong>, selecciona o período e descarrega o CSV de pedidos da tua loja. Usa o ficheiro original.</p>
+        <input type="file" id="shopifyNativeFile" accept=".csv,text/csv">
+        <div id="shopifyMapSection" hidden>
+          <h3>2. Liga os campos do teu formulário</h3>
+          <p id="shopifyMapResumo"></p>
+          <p id="shopifyMapAviso"></p>
+          <button type="button" class="btn-ghost" id="editShopifyFields">Alterar mapeamento</button>
+          <div id="shopifyMapBox"></div>
+          <h3>3. Confirma a prévia</h3>
+          <div class="import-preview">
+            <div class="preview-toolbar">
+              <button type="button" class="btn-ghost" id="shopifyPrevious" aria-label="Pedido anterior">‹</button>
+              <strong id="shopifyPage"></strong>
+              <button type="button" class="btn-ghost" id="shopifyNext" aria-label="Pedido seguinte">›</button>
+            </div>
+            <dl id="shopifyValues"></dl>
+          </div>
+          <p id="shopifyCheck" role="status"></p>
+          <p id="shopifyAdvice"></p>
+          <div id="shopifyMapBoxActions">
+            <button type="button" class="btn-primary" id="shopifyNativeImportBtn">Guardar mapeamento e importar</button>
+            <button type="button" class="btn-ghost" id="shopifyClear">Cancelar</button>
+          </div>
         </div>
-        <div id="shopifyMapAviso" class="metricas-aviso" style="display:none; margin-top:12px;">
-          Escolhe o campo do checkout que corresponde a cada informação do painel. Nos campos opcionais, podes selecionar “não usar”.
-        </div>
-        <div id="shopifyMapBox" style="display:none;"></div>
-        <div id="shopifyMapBoxActions" style="display:none; gap:10px; margin-top:12px;">
-          <button type="button" class="btn-primary" onclick="guardarMapeamentoShopify(true)">Guardar mapeamento e importar</button>
-          <button type="button" class="btn-ghost" onclick="cancelarMapeamentoShopify()">Cancelar</button>
-        </div>
-        <div id="shopifyNativeMsg" style="font-size:12px; color:var(--gold); margin-top:8px; min-height:14px;"></div>
+        <p id="shopifyNativeMsg" role="status"></p>
       </div>
     </div>
   </section>
@@ -1132,12 +1142,15 @@
           </div>
         </div>
         <div class="field" style="grid-column:1/-1;">
-          <label>Stock por local <span style="text-transform:none; opacity:.7;">(um produto pode ter unidades em mais de um lugar)</span></label>
+          <label class="chart-mode"><input type="checkbox" id="pStockAutomatico" onchange="atualizarProdutoLocaisTotal()"> Descontar stock ao concluir pedidos</label>
+          <small class="muted" id="pStockAjuda">Em modo manual, actualiza tu as quantidades de cada local.</small>
+          <label id="pStockLabel">Stock por local</label>
           <div id="produtoLocaisRows"></div>
           <div style="display:flex; align-items:center; gap:12px; margin-top:6px; flex-wrap:wrap;">
             <button type="button" class="btn-ghost" onclick="adicionarLinhaLocalProduto()">+ Adicionar local</button>
-            <span style="font-size:12.5px; color:var(--sand-dim);">Total em stock: <span id="produtoLocaisTotal" class="mono">0</span> un.</span>
+            <span style="font-size:12.5px; color:var(--sand-dim);">Disponível: <span id="produtoLocaisTotal" class="mono">0</span> un.</span>
           </div>
+          <small id="pStockResumo" role="status"></small>
         </div>
         <div class="field" style="grid-column:1/-1; flex-direction:row; align-items:center; gap:10px;">
           <button type="submit" class="btn-primary" id="produtoSubmitBtn">Guardar</button>
@@ -1171,8 +1184,15 @@
 <dialog id="orderNoteDialog" class="app-dialog" aria-labelledby="orderNoteTitle">
   <div class="dialog-head"><h2 id="orderNoteTitle">Nota do pedido</h2><button class="dialog-close" type="button" aria-label="Fechar" autofocus onclick="this.closest('dialog').close()">×</button></div>
   <form class="dialog-body" id="orderNoteForm" onsubmit="saveOrderNote(event)">
-    <label for="orderNoteValue">Nota</label>
-    <textarea id="orderNoteValue" maxlength="4000" rows="4"></textarea>
+    <p id="orderNoteContact"></p>
+    <label for="orderNoteValue">Instruções de entrega</label>
+    <textarea id="orderNoteValue" maxlength="4000" rows="5" placeholder="Ex. Ligar antes de chegar ou levar troco de 500 MT." aria-describedby="orderNoteHelp"></textarea>
+    <div id="orderNoteTools">
+      <button type="button" id="clearOrderNote">Limpar texto</button>
+      <span id="orderNoteLength"></span>
+    </div>
+    <p id="orderNoteHelp">A nota aparece no PDF e no CSV. As alterações ficam no painel e não são enviadas à Shopify.</p>
+    <p id="orderNoteError" role="alert" hidden></p>
     <div class="schedule-actions">
       <button class="btn-ghost" type="button" onclick="this.closest('dialog').close()">Fechar</button>
       <button class="btn-primary" id="orderNoteSave" type="submit">Guardar nota</button>
@@ -1296,10 +1316,14 @@ function contactoComAcoes(contacto, idEstado){
     const classe = ativo ? 'tel-ativo'+(pulsar?' tel-pulso':'') : 'tel-inativo';
     return `<span class="${classe}">${m}</span>`;
   });
+  const actionIcon=path=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+  const call='M6 3H4a2 2 0 0 0-2 2c1 9 8 16 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a18 18 0 0 1-7-7l2-2-2-5z';
+  const sms='M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-5 3zM7 9h10M7 13h7';
+  const whatsapp='M3 21l1.2-4.2A9.5 9.5 0 1 1 7.5 20L3 21ZM8 8c0 4 4 8 8 8l1-2-2-1-1 1a9 9 0 0 1-4-4l1-1-1-2z';
   let html = `<span class="contacto-acoes" onclick="event.stopPropagation()">`
-    + `<a href="tel:+${intl}" title="Ligar para ${tel}">📞</a>`
-    + `<a href="sms:+${intl}" title="Enviar SMS para ${tel}">💬</a>`
-    + `<a href="https://wa.me/${intl}" target="_blank" rel="noopener" title="Abrir WhatsApp com ${tel}">🟢</a>`;
+    + `<a href="tel:+${intl}" title="Ligar para ${tel}">${actionIcon(call)}</a>`
+    + `<a href="sms:+${intl}" title="Enviar SMS para ${tel}">${actionIcon(sms)}</a>`
+    + `<a href="https://wa.me/${intl}" target="_blank" rel="noopener" title="Abrir WhatsApp com ${tel}">${actionIcon(whatsapp)}</a>`;
   if(tels.length>1){
     html += `<button type="button" class="contacto-alternar" title="Este contacto tem ${tels.length} números — trocar (mostrando ${tel})" onclick="alternarTelefoneContacto('${chave}')">`
       + `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>`
@@ -1632,170 +1656,6 @@ function loadVendas(){
 }
 function saveVendas(){ window.cloudBackend.save('vendas', vendasData); }
 
-function parseCSV(text){
-  const rows = [];
-  let row = [], cell = '', inQuotes = false;
-  for(let i=0;i<text.length;i++){
-    const c = text[i], next = text[i+1];
-    if(inQuotes){
-      if(c==='"' && next==='"'){ cell+='"'; i++; }
-      else if(c==='"'){ inQuotes=false; }
-      else cell+=c;
-    } else {
-      if(c==='"') inQuotes=true;
-      else if(c===','){ row.push(cell); cell=''; }
-      else if(c==='\n' || c==='\r'){
-        if(c==='\r' && next==='\n') i++;
-        row.push(cell); cell='';
-        if(row.length>1 || row[0]!=='') rows.push(row);
-        row = [];
-      } else cell+=c;
-    }
-  }
-  if(cell!=='' || row.length){ row.push(cell); rows.push(row); }
-  return rows;
-}
-
-function showShopifyMsg(t, isError){
-  const el = document.getElementById('shopifyMsg');
-  el.textContent = t;
-  el.style.color = isError ? 'var(--red)' : 'var(--gold)';
-}
-
-/* ---- Importar a exportação NATIVA de pedidos da Shopify (Pedidos → Exportar → CSV) ----
-   Este ficheiro já vem com o status real de cada pedido — Financial Status ("paid"/"voided"/...) e
-   Cancelled at — então os pedidos entram já como Concluído/Cancelado. Também dá pra reimportar
-   um ficheiro mais recente: em vez de só adicionar linhas novas, atualiza o status dos pedidos
-   já conhecidos (identificados pelo "Id" da Shopify), então "pendente" vira "concluído"/"cancelado"
-   assim que o pedido for resolvido, sem duplicar nada. */
-function showShopifyNativeMsg(t, isError){
-  const el = document.getElementById('shopifyNativeMsg');
-  el.textContent = t;
-  el.style.color = isError ? 'var(--red)' : 'var(--gold)';
-}
-
-// as respostas do seu formulário de checkout ficam nas "Note Attributes" da Shopify, uma por
-// linha em "Chave: valor" — mais confiável do que os campos padrão de envio, que às vezes vêm
-// com endereço incompleto/genérico
-function parseNoteAttributes(raw){
-  const mapa = {};
-  String(raw||'').split('\n').forEach(linha=>{
-    const i = linha.indexOf(':');
-    if(i===-1) return;
-    const chave = linha.slice(0,i).trim().toLowerCase();
-    const valor = linha.slice(i+1).trim();
-    if(chave) mapa[chave] = valor;
-  });
-  return mapa;
-}
-
-/* ============ MAPEAMENTO DE CAMPOS DO CHECKOUT (Shopify) ============ */
-// cada loja desenha o seu próprio formulário de checkout, então os nomes dos campos dentro de
-// "Note Attributes" mudam de loja pra loja (uma pode chamar "Contacto", outra "WhatsApp"). Em vez
-// de adivinhar às cegas, o painel descobre quais campos existem no ficheiro escolhido e deixa a
-// própria loja dizer, uma vez, qual é qual — depois disso fica guardado e nunca mais pergunta,
-// a não ser que o ficheiro mude (aí sim, é hora de perguntar de novo) ou a loja peça pra alterar.
-const SHOPIFY_MAP_KEY = 'lobo_shopify_field_map_v1';
-const SHOPIFY_MAP_CAMPOS = [
-  {key:'nome', label:'Nome do cliente'},
-  {key:'contacto', label:'Contacto principal'},
-  {key:'alternativo', label:'Contacto alternativo (opcional)'},
-  {key:'local', label:'Local de entrega'},
-  {key:'provincia', label:'Província'},
-  {key:'horario', label:'Horário de entrega'}
-];
-const SHOPIFY_MAP_SUGESTOES = {
-  nome: ['nome','nome completo','cliente','nome do cliente'],
-  contacto: ['contacto','contato','telefone','whatsapp','celular','número','numero'],
-  alternativo: ['contacto alternativo','contato alternativo','telefone alternativo','numero alternativo','número alternativo','outro contacto'],
-  local: ['local de entrega','endereço de entrega','endereço','endereco','morada','bairro','local'],
-  provincia: ['província','provincia','cidade'],
-  horario: ['hora da entrega','horário da entrega','horário','horario','hora preferida','hora']
-};
-// mapeamento que já reflete exatamente como o painel lia esses campos antes desta funcionalidade
-// existir — garante que quem já usa o painel hoje não perde nada nem precisa configurar nada
-function shopifyMapPadrao(){
-  return {nome:'nome', contacto:'contacto', alternativo:'contacto alternativo', local:'local de entrega', provincia:'província', horario:'hora da entrega'};
-}
-function loadShopifyFieldMap(){
-  try{ return {...shopifyMapPadrao(), ...(JSON.parse(localStorage.getItem(window.cloudBackend.preferenceKey(SHOPIFY_MAP_KEY)))||{})}; }
-  catch(e){ return shopifyMapPadrao(); }
-}
-function saveShopifyFieldMap(mapa){ localStorage.setItem(window.cloudBackend.preferenceKey(SHOPIFY_MAP_KEY), JSON.stringify(mapa)); }
-function sugerirChaveShopify(campo, chavesDisponiveis){
-  for(const s of (SHOPIFY_MAP_SUGESTOES[campo]||[])){ if(chavesDisponiveis.includes(s)) return s; }
-  return '';
-}
-// olha todas as linhas do ficheiro (não só a primeira) porque um pedido antigo pode não ter
-// preenchido todos os campos do formulário — a união de todas garante achar tudo que existe
-function descobrirChavesNotas(textoCSV){
-  const linhas = parseCSV(textoCSV).filter(r=>r.some(c=>String(c).trim()!==''));
-  if(linhas.length<2) return [];
-  const iNotas = linhas[0].indexOf('Note Attributes');
-  if(iNotas===-1) return [];
-  const chaves = new Set();
-  for(let i=1;i<linhas.length;i++){
-    Object.keys(parseNoteAttributes(linhas[i][iNotas])).forEach(k=>chaves.add(k));
-  }
-  return [...chaves].sort();
-}
-function mapeamentoCompativel(mapa, chavesDisponiveis){
-  return SHOPIFY_MAP_CAMPOS.filter(c=>c.key!=='alternativo').every(c => !mapa[c.key] || chavesDisponiveis.includes(mapa[c.key]));
-}
-function renderShopifyMapResumo(){
-  const mapa = loadShopifyFieldMap();
-  const total=SHOPIFY_MAP_CAMPOS.filter(c=>mapa[c.key]).length;
-  document.getElementById('shopifyMapResumo').textContent = total ? total+' campos configurados' : 'nenhum campo configurado';
-}
-
-let shopifyChavesDescobertas = [];
-function onShopifyFileEscolhido(input){
-  const file = input.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e){
-    shopifyChavesDescobertas = descobrirChavesNotas(e.target.result);
-    if(shopifyChavesDescobertas.length && !mapeamentoCompativel(loadShopifyFieldMap(), shopifyChavesDescobertas)){
-      abrirMapeamentoShopify();
-    }
-  };
-  reader.readAsText(file, 'UTF-8');
-}
-function abrirMapeamentoShopify(){
-  if(shopifyChavesDescobertas.length===0){
-    showShopifyNativeMsg('Escolha primeiro o ficheiro CSV exportado da Shopify, pra eu conseguir mostrar os campos que ele tem.', true);
-    return;
-  }
-  const mapaAtual = loadShopifyFieldMap();
-  const box = document.getElementById('shopifyMapBox');
-  box.innerHTML = SHOPIFY_MAP_CAMPOS.map(c=>{
-    const valorAtual = shopifyChavesDescobertas.includes(mapaAtual[c.key]) ? mapaAtual[c.key] : sugerirChaveShopify(c.key, shopifyChavesDescobertas);
-    const opcoes = ['<option value="">(não usar)</option>']
-      .concat(shopifyChavesDescobertas.map(k=>`<option value="${escapeHtml(k)}"${k===valorAtual?' selected':''}>${escapeHtml(k)}</option>`));
-    return `<div class="field"><label for="shopifyMap_${c.key}">${c.label}</label><select id="shopifyMap_${c.key}">${opcoes.join('')}</select></div>`;
-  }).join('');
-  box.style.display = 'grid';
-  document.getElementById('shopifyMapBoxActions').style.display = 'flex';
-  document.getElementById('shopifyMapAviso').style.display = 'block';
-  box.scrollIntoView({block:'nearest',behavior:'smooth'});
-}
-function guardarMapeamentoShopify(eImportarDepois){
-  const mapa = {};
-  SHOPIFY_MAP_CAMPOS.forEach(c=>{ mapa[c.key] = document.getElementById('shopifyMap_'+c.key).value; });
-  saveShopifyFieldMap(mapa);
-  document.getElementById('shopifyMapBox').style.display = 'none';
-  document.getElementById('shopifyMapBoxActions').style.display = 'none';
-  document.getElementById('shopifyMapAviso').style.display = 'none';
-  renderShopifyMapResumo();
-  showShopifyNativeMsg('Mapeamento guardado.');
-  if(eImportarDepois) importarCSVShopifyNativo();
-}
-function cancelarMapeamentoShopify(){
-  document.getElementById('shopifyMapBox').style.display = 'none';
-  document.getElementById('shopifyMapBoxActions').style.display = 'none';
-  document.getElementById('shopifyMapAviso').style.display = 'none';
-}
-
 // Semana 1-4 é um agrupamento manual dentro do mês (não ligado a datas reais) — como um pedido
 // histórico não tem essa informação, cai numa semana por padrão a partir do dia do mês; dá pra
 // mover manualmente depois ("Mover para...") se não bater com o seu jeito de organizar
@@ -1805,127 +1665,6 @@ function semanaPorDia(dataISO){
   if(dia<=14) return 'semana2';
   if(dia<=21) return 'semana3';
   return 'semana4';
-}
-
-function importarCSVShopifyNativo(){
-  const input = document.getElementById('shopifyNativeFile');
-  const file = input.files[0];
-  if(!file){ showShopifyNativeMsg('Escolha o ficheiro exportado da Shopify primeiro.', true); return; }
-  showShopifyNativeMsg('A ler o ficheiro…');
-
-  const reader = new FileReader();
-  reader.onload = function(e){
-    try{
-      const linhas = parseCSV(e.target.result).filter(r=>r.some(c=>String(c).trim()!==''));
-      if(linhas.length<2){ showShopifyNativeMsg('Ficheiro vazio ou sem pedidos.', true); return; }
-      const header = linhas[0];
-      const col = (nome) => header.indexOf(nome);
-      const iId=col('Id'), iFin=col('Financial Status'), iFulfillment=col('Fulfillment Status'), iCancel=col('Cancelled at'), iCreated=col('Created at'),
-            iNotas=col('Note Attributes'), iNote=col('Notes'), iName=col('Name'), iShipName=col('Shipping Name'), iShipPhone=col('Shipping Phone'),
-            iSubtotal=col('Subtotal'), iQtd=col('Lineitem quantity'), iProduto=col('Lineitem name');
-      if(iId===-1 || iFin===-1 || iCreated===-1){
-        showShopifyNativeMsg('Este ficheiro não parece ser uma exportação de pedidos da Shopify (faltam colunas esperadas).', true);
-        return;
-      }
-
-      const nomeCanonicoPorProduto = {};
-      produtosData.forEach(p=>{ nomeCanonicoPorProduto[normalizarNomeProduto(p.nome)] = p.nome; });
-
-      // qual atributo do Note Attributes corresponde a cada campo — configurável por loja, porque
-      // o formulário de checkout de cada uma usa nomes diferentes (ver "Alterar mapeamento" acima)
-      const mapaCampos = loadShopifyFieldMap();
-      const campoMapeado = (notas, campo) => mapaCampos[campo] ? String(notas[mapaCampos[campo]]||'').trim() : '';
-
-      let novos = 0, atualizados = 0;
-      const naoReconhecidos = new Set();
-
-      for(let i=1;i<linhas.length;i++){
-        const cols = linhas[i];
-        const shopifyOrderId = String(cols[iId]||'').trim();
-        if(!shopifyOrderId) continue;
-        const shopifyOrderName = String(cols[iName] || '').trim();
-        const descricao = String(cols[iNote] || '').trim();
-
-        const finStatus = String(cols[iFin]||'').trim().toLowerCase();
-        const cancelledAt = String(cols[iCancel]||'').trim();
-        const status=window.csvOrderStatus(finStatus,iFulfillment>=0?cols[iFulfillment]:'',cancelledAt);
-
-        const notas = parseNoteAttributes(cols[iNotas]);
-        const provinciaCSV=String(cols[col('Shipping Province Name')] || campoMapeado(notas,'provincia') || cols[col('Shipping Province')] || '').trim();
-        const alternativoCSV=campoMapeado(notas,'alternativo');
-        const mappedTime=campoMapeado(notas,'horario');
-        const horarioCSV=mappedTime?window.deliveryTimeFields(mappedTime):window.shopifyDeliveryTime(Object.entries(notas).map(([key,value])=>({key,value})));
-        const existenteIdx = vendasData.findIndex(v=>v.shopifyOrderId===shopifyOrderId);
-        if(existenteIdx>-1){
-          for(const existenteIdx of vendasData.map((row,index)=>row.shopifyOrderId===shopifyOrderId?index:-1).filter(index=>index>=0)){
-          const old=vendasData[existenteIdx],fulfillment=String(iFulfillment>=0?cols[iFulfillment]:'').trim().toLowerCase();
-          const contactoCSV=window.appendAlternateContact(old.contacto,alternativoCSV);
-          const nextStatus=status==='pendente'?(old.panelConfirmed?'concluido':old.status==='remarcado'?'remarcado':'pendente'):status;
-          const fillTime=!old.horario && !old.horarioPreferencia && !old.reagendamentos?.length && (horarioCSV.horario || horarioCSV.horarioPreferencia);
-          const details={...(fillTime?horarioCSV:{}),...(shopifyOrderName?{shopifyOrderName}:{}),...(!old.noteEdited && !old.descricao?.trim() && descricao?{descricao}:{})};
-          if(Object.entries(details).some(([key,value])=>old[key]!==value) || old.contacto!==contactoCSV || old.status!==nextStatus || old.shopifyFinancialStatus!==finStatus || old.shopifyFulfillmentStatus!==fulfillment || (provinciaCSV && old.provincia!==provinciaCSV)){
-            vendasData[existenteIdx]={...old,...details,contacto:contactoCSV,...(provinciaCSV?{provincia:provinciaCSV}:{}),status:nextStatus,panelConfirmed:status==='cancelado'?false:old.panelConfirmed===true,shopifyFinancialStatus:finStatus,shopifyFulfillmentStatus:fulfillment};atualizados++;
-          }
-          }
-          continue;
-        }
-
-        const nome = campoMapeado(notas,'nome') || String(cols[iShipName]||'').replace(/\s*-\s*$/,'').trim();
-        // muitos pedidos têm DOIS números diferentes: o que o cliente escreveu no formulário do
-        // checkout (campo mapeado como "contacto") e o número da própria conta/entrega da Shopify —
-        // quando divergem, guarda os dois (separados por "/") em vez de descartar um deles, senão
-        // um contacto de entrega válido acaba perdido silenciosamente
-        const telContacto = campoMapeado(notas,'contacto');
-        const telShip = String(cols[iShipPhone]||'').trim();
-        const so9digitos = s => s.replace(/\D/g,'').slice(-9);
-        let telefone = telContacto || telShip;
-        if(telContacto && telShip && so9digitos(telContacto)!==so9digitos(telShip)){
-          telefone = telContacto + ' / ' + telShip;
-        }
-        telefone=window.appendAlternateContact(telefone,campoMapeado(notas,'alternativo'));
-        const provincia = provinciaCSV;
-        const localBase = campoMapeado(notas,'local');
-        const local = localBase;
-
-        const createdRaw = String(cols[iCreated]||'').trim();
-        const data = createdRaw ? createdRaw.slice(0,10) : drISO(new Date());
-        const mes = data.slice(0,7);
-
-        const produtoCru = String(cols[iProduto]||'').trim();
-        const chave = normalizarNomeProduto(produtoCru);
-        const produto = produtoCru ? (nomeCanonicoPorProduto[chave] || produtoCru) : '';
-        if(produtoCru && !nomeCanonicoPorProduto[chave]) naoReconhecidos.add(produtoCru);
-
-        const quantidade = parseInt(cols[iQtd],10) || 1;
-        const valor = parseFloat(cols[iSubtotal]) || 0;
-
-        vendasData.push({
-          id: uid(), semana: semanaPorDia(data), mes,
-          data, ...horarioCSV, fonte: '04.SHOPIFY',
-          contacto: (nome + ' ' + telefone).trim(),
-          local, provincia, descricao, produto, quantidade, valor,
-          ...(shopifyOrderName?{shopifyOrderName}:{}),
-          delivery: '', comissao: 0, status, shopifyOrderId,shopifyFinancialStatus:finStatus,shopifyFulfillmentStatus:String(iFulfillment>=0?cols[iFulfillment]:'').trim().toLowerCase()
-        });
-        novos++;
-      }
-
-      saveVendas();
-      let msg = novos + (novos===1 ? ' pedido novo importado' : ' pedidos novos importados');
-      if(atualizados>0) msg += ', ' + atualizados + (atualizados===1 ? ' registo atualizado' : ' registos atualizados');
-      msg += '.';
-      if(naoReconhecidos.size){
-        msg += ' Atenção: produto(s) sem cadastro em "Produtos" — ' + [...naoReconhecidos].join(', ') + '. O custo de aquisição desses não entra no ROI até você cadastrar.';
-      }
-      showShopifyNativeMsg(msg, naoReconhecidos.size>0);
-      input.value = '';
-      renderVendasAll();
-    } catch(err){
-      showShopifyNativeMsg('Não consegui ler esse ficheiro. Confirme que é a exportação de pedidos da Shopify (Pedidos → Exportar).', true);
-    }
-  };
-  reader.onerror = function(){ showShopifyNativeMsg('Erro ao ler o ficheiro.', true); };
-  reader.readAsText(file, 'UTF-8');
 }
 
 /* ---- Sincronização direta com a Shopify (via Apps Script) ---- */
@@ -1964,7 +1703,7 @@ document.getElementById('vendaForm').addEventListener('submit', async function(e
 
   if(vendaEditId){
     const idx = vendasData.findIndex(v=>v.id===vendaEditId);
-    if(idx>-1) vendasData[idx] = window.captureSaleCost({...vendasData[idx], data, ...deliveryTime, fonte, contacto, local, provincia, descricao, produto, quantidade, valor, delivery, comissao, status, semana: vendasData[idx].semana, mes: data.slice(0,7)},produtosData,{force:vendasData[idx].produto!==produto});
+    if(idx>-1) vendasData[idx] = window.captureSaleCost({...vendasData[idx], data, ...deliveryTime, fonte, contacto, local, provincia, descricao, ...(descricao!==(vendasData[idx].descricao || '').trim()?{noteEdited:true}:{}), produto, quantidade, valor, delivery, comissao, status, semana: vendasData[idx].semana, mes: data.slice(0,7)},produtosData,{force:vendasData[idx].produto!==produto});
   } else {
     vendasData.push(window.captureSaleCost({id:uid(), semana:document.getElementById('vGrupo').value || semanaPorDia(data), mes:data.slice(0,7), data, ...deliveryTime, fonte, contacto, local, provincia, descricao, produto, quantidade, valor, delivery, comissao, status},produtosData));
   }
@@ -2033,7 +1772,7 @@ function getHistoricoFiltrado(){
   const state=document.getElementById('historyStatus').value;
   return window.effectiveSales(vendasData).filter(v=>(v.mes===mesHistoricoSelecionado && (!semanaHistoricoSelecionada || window.deliveryGroup(v.semana,v.data)===semanaHistoricoSelecionada)) || (v.reagendamentos || []).some(item=>item.de.slice(0,7)===mesHistoricoSelecionado && (!semanaHistoricoSelecionada || window.deliveryGroup(item.semanaAnterior,item.de)===semanaHistoricoSelecionada)))
     .filter(v=>!state || (state==='concluido'?window.completedSale(v):state==='verificar'?v.status==='concluido' && !window.completedSale(v):v.status===state))
-    .filter(v=> !busca || (v.contacto||'').toLowerCase().includes(busca) || (v.local||'').toLowerCase().includes(busca) || (v.provincia||'').toLowerCase().includes(busca) || (v.produto||'').toLowerCase().includes(busca) || (v.shopifyOrderName||'').toLowerCase().includes(busca))
+    .filter(v=> !busca || (v.contacto||'').toLowerCase().includes(busca) || (v.local||'').toLowerCase().includes(busca) || (v.provincia||'').toLowerCase().includes(busca) || (v.produto||'').toLowerCase().includes(busca) || (v.shopifyOrderName||'').toLowerCase().includes(busca) || (v.descricao||'').toLowerCase().includes(busca))
     .sort((a,b)=> b.data.localeCompare(a.data));
 }
 
@@ -2059,50 +1798,85 @@ function renderHistoricoMesTable(){
     </tr>`).join('');
 }
 
+const orderChevron='<svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+function orderProductMarkup(row){
+  return escapeHtml(row.produto || 'Produto não indicado')+(row.quantidade>1?` <b class="order-units">× ${row.quantidade}</b>`:'');
+}
 function orderNoteMarkup(row){
-  const note=row.descricao?.trim();
-  const label=note?'Tem nota':window.cloudBackend.canWrite()?'Adicionar nota':'';
-  if(!label)return '';
+  const note=row.descricao?.trim(),editable=window.cloudBackend.canWrite();
+  if(!note && !editable)return '';
+  const label=note?(editable?'Editar nota':'Ver nota'):'Adicionar nota';
   return `<span class="order-note">
-    <button type="button" class="order-note-button${note?' has-note':''}" data-note-id="${escapeHtml(row.id)}" aria-haspopup="dialog" onclick="event.stopPropagation();openOrderNote(this.dataset.noteId)">${note?'<span class="order-note-dot" aria-hidden="true"></span>':''}${label}</button>
-    ${note?`<span class="order-note-text"><strong>Nota</strong> ${escapeHtml(note)}</span>`:''}
+    <button type="button" class="order-note-button${note?' has-note':''}" data-note-id="${escapeHtml(row.id)}" aria-label="${label}" aria-haspopup="dialog" onclick="event.stopPropagation();openOrderNote(this.dataset.noteId)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14a2 2 0 0 1 2 2v9l-7 7H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm9 18v-7h7M7 8h10M7 12h4"/></svg>
+      <span>${note?escapeHtml(note):label}</span>
+    </button>
   </span>`;
 }
+const noteDialog=document.getElementById('orderNoteDialog');
+const noteField=document.getElementById('orderNoteValue');
+let noteBeforeEdit='';
+function updateNoteLength(){
+  document.getElementById('orderNoteLength').textContent=noteField.value.length+' / '+noteField.maxLength;
+  document.getElementById('clearOrderNote').disabled=!noteField.value;
+}
+noteField.oninput=updateNoteLength;
+noteField.onkeydown=event=>{
+  if(!noteField.readOnly && event.key==='Enter' && (event.ctrlKey || event.metaKey)){
+    event.preventDefault();
+    noteField.form.requestSubmit();
+  }
+};
+document.getElementById('clearOrderNote').onclick=()=>{
+  noteField.value='';
+  updateNoteLength();
+  noteField.focus();
+};
 function openOrderNote(id){
   const row=vendasData.find(item=>item.id===id);
-  const dialog=document.getElementById('orderNoteDialog');
-  if(!row || dialog.open)return;
-  const field=document.getElementById('orderNoteValue');
-  dialog.dataset.orderId=id;
+  if(!row || noteDialog.open)return;
+  noteDialog.dataset.orderId=id;
   document.getElementById('orderNoteTitle').textContent='Nota do pedido'+(row.shopifyOrderName?' '+row.shopifyOrderName:'');
-  field.value=row.descricao || '';
-  field.readOnly=!window.cloudBackend.canWrite();
-  document.getElementById('orderNoteSave').hidden=field.readOnly;
+  document.getElementById('orderNoteContact').textContent=[row.contacto || 'Sem contacto',row.produto].filter(Boolean).join(' · ');
+  document.getElementById('orderNoteError').hidden=true;
+  noteField.value=noteBeforeEdit=row.descricao || '';
+  noteField.readOnly=!window.cloudBackend.canWrite();
+  document.getElementById('orderNoteSave').hidden=noteField.readOnly;
+  document.getElementById('orderNoteTools').hidden=noteField.readOnly;
+  updateNoteLength();
   const viewport=window.visualViewport;
   if(viewport){
-    const resize=()=>dialog.style.setProperty('--order-note-viewport',viewport.height+'px');
+    const resize=()=>noteDialog.style.setProperty('--order-note-viewport',viewport.height+'px');
     resize();
     viewport.addEventListener('resize',resize);
-    dialog.addEventListener('close',()=>viewport.removeEventListener('resize',resize),{once:true});
+    noteDialog.addEventListener('close',()=>viewport.removeEventListener('resize',resize),{once:true});
   }
-  dialog.showModal();
-  if(!row.descricao?.trim() && !field.readOnly)field.focus();
+  noteDialog.showModal();
+  if(!noteField.readOnly){
+    noteField.focus();
+    noteField.setSelectionRange(noteField.value.length,noteField.value.length);
+  }
 }
 function saveOrderNote(event){
   event.preventDefault();
-  const dialog=document.getElementById('orderNoteDialog');
-  const id=dialog.dataset.orderId;
+  const id=noteDialog.dataset.orderId;
   const row=vendasData.find(item=>item.id===id);
-  const descricao=document.getElementById('orderNoteValue').value.trim();
-  if(!row || !window.cloudBackend.canWrite())return;
-  if(descricao!==(row.descricao || '')){
+  const descricao=noteField.value.trim();
+  if(!row || !window.cloudBackend.canWrite() || (row.descricao || '')!==noteBeforeEdit){
+    const error=document.getElementById('orderNoteError');
+    error.textContent='Não foi possível guardar. O pedido ou o teu acesso mudou. Copia o texto e volta a abrir a nota.';
+    error.hidden=false;
+    return;
+  }
+  if(descricao!==noteBeforeEdit){
     const next=vendasData.map(item=>item.id===id?{...item,descricao,noteEdited:true}:item);
     if(window.cloudBackend.save('vendas',next)===false)return;
     vendasData=next;
-    dialog.close();
+    noteDialog.close();
     renderVendasAll();
-    document.querySelector(`[data-note-id="${CSS.escape(id)}"]`)?.focus();
-  }else dialog.close();
+    const buttons=document.querySelectorAll(`[data-note-id="${CSS.escape(id)}"]`);
+    Array.from(buttons).find(button=>button.getClientRects().length)?.focus({preventScroll:true});
+  }else noteDialog.close();
 }
 function orderNumberMarkup(name){
   return name?`<small class="order-number">${escapeHtml(name)}</small>`:'';
@@ -2156,7 +1930,7 @@ function getVendasFiltradas(){
   const range=drOverview?.getRange();
   return window.effectiveSales(vendasData).filter(v=>!range || (v.data>=range[0] && v.data<=range[1]))
     .filter(v=> status==='todos' || (status==='concluido'?window.completedSale(v):status==='verificar'?v.status==='concluido' && !window.completedSale(v):v.status===status))
-    .filter(v=> !busca || (v.contacto||'').toLowerCase().includes(busca) || (v.local||'').toLowerCase().includes(busca) || (v.provincia||'').toLowerCase().includes(busca) || (v.produto||'').toLowerCase().includes(busca) || (v.shopifyOrderName||'').toLowerCase().includes(busca))
+    .filter(v=> !busca || (v.contacto||'').toLowerCase().includes(busca) || (v.local||'').toLowerCase().includes(busca) || (v.provincia||'').toLowerCase().includes(busca) || (v.produto||'').toLowerCase().includes(busca) || (v.shopifyOrderName||'').toLowerCase().includes(busca) || (v.descricao||'').toLowerCase().includes(busca))
     .sort((a,b)=> b.data.localeCompare(a.data));
 }
 
@@ -2164,15 +1938,17 @@ function getPedidosAtivos(){
   const query=(document.getElementById('pedidosBusca')?.value || '').trim().toLowerCase();
   const state=document.getElementById('pedidosEstado')?.value || '';
   return window.effectiveSales(vendasData).filter(v=>window.deliveryGroup(v.semana,v.data)===semanaAtiva && v.mes===mesAtivoVendas && (v.status==='pendente' || v.status==='remarcado'))
-    .filter(v=>!state || v.status===state).filter(v=>!query || [v.contacto,v.local,v.provincia,v.produto,v.shopifyOrderName].some(value=>String(value || '').toLowerCase().includes(query)));
+    .filter(v=>!state || v.status===state).filter(v=>!query || [v.contacto,v.local,v.provincia,v.produto,v.shopifyOrderName,v.descricao].some(value=>String(value || '').toLowerCase().includes(query)));
 }
 
 // no mobile o cartão do pedido começa recolhido (só o essencial); guarda quais estão abertos aqui
 // pra sobreviver a um re-render disparado por outra ação (ex: concluir um pedido diferente)
 let pedidosExpandidos = new Set();
 function togglePedidoCard(id){
+  const restoreFocus=document.activeElement?.classList.contains('pedido-expand-chev');
   if(pedidosExpandidos.has(id)) pedidosExpandidos.delete(id); else pedidosExpandidos.add(id);
   renderPedidos();
+  if(restoreFocus)document.getElementById('pedido_'+id)?.querySelector('.pedido-expand-chev')?.focus({preventScroll:true});
 }
 
 /* modo de seleção — escolher só alguns pedidos (em vez de todos os de um dia) pra juntar num PDF só */
@@ -2269,8 +2045,6 @@ function renderPedidos(){
     const isHoje = d===hojeStr;
     const label = (isHoje ? 'HOJE · ' : '') + fmtData(d);
     const cardsHtml = rows.map(v=>{
-      const produtoValor = [v.produto ? (v.produto + (v.quantidade>1?' ×'+v.quantidade:'')) : null, v.valor?fmtMT(v.valor):null]
-        .filter(Boolean).join(' · ');
       const expandido = pedidosExpandidos.has(v.id);
       const selecionado = pedidosSelecionadosPDF.has(v.id);
       const onclickCard = modoSelecaoPedidos ? `toggleSelecaoPedido('${v.id}')` : `togglePedidoCard('${v.id}')`;
@@ -2279,38 +2053,38 @@ function renderPedidos(){
       <div id="pedido_${v.id}" class="pedido-card${classeExtra}" onclick="${onclickCard}">
         <div class="pedido-card-top">
           <span class="pedido-hora order-delivery-time">${v.horario ? escapeHtml(v.horario) : v.horarioPreferencia ? escapeHtml(v.horarioPreferencia) : 'Sem horário'}</span>
-          <span style="display:flex; align-items:center; gap:8px;">
-            <span class="pill st-${v.status==='concluido'&&!window.completedSale(v)?'verificar':v.status}">${pedidosAAtualizar.has(v.shopifyOrderId)?'A atualizar…':v.status==='concluido'&&!window.completedSale(v)?'A verificar':STATUS_LABEL[v.status]}</span>
-            ${modoSelecaoPedidos
-              ? `<button type="button" class="pedido-checkbox${selecionado?' checked':''}" aria-label="${selecionado?'Retirar seleção do pedido':'Selecionar pedido'}" aria-pressed="${selecionado}" onclick="event.stopPropagation();toggleSelecaoPedido('${v.id}')">${selecionado?'✓':''}</button>`
-              : `<button type="button" class="pedido-expand-chev" aria-expanded="${expandido}" aria-label="${expandido?'Recolher pedido':'Expandir pedido'}" onclick="event.stopPropagation();togglePedidoCard('${v.id}')">⌄</button>`}
-          </span>
+          <span class="pill st-${v.status}">${pedidosAAtualizar.has(v.shopifyOrderId)?'A atualizar…':STATUS_LABEL[v.status]}</span>
         </div>
         <div class="pedido-card-main">
           <div class="pedido-contacto">${contactoComAcoes(v.contacto, v.id)}${orderNumberMarkup(v.shopifyOrderName)}</div>
-          <div class="pedido-detalhes">${escapeHtml(v.local||'Local não indicado')}</div>${v.provincia?`<div class="order-province">Província: ${escapeHtml(v.provincia)}</div>`:''}
-          ${orderNoteMarkup(v)}
-          ${v.semana!=='aguarda_sinal' && v.data<drISO(new Date())?'<div class="order-overdue">Entrega em atraso · escolhe uma nova data</div>':''}
-          <div class="pedido-detalhes pedido-extra">${escapeHtml(produtoValor||'—')}</div>
-          ${(lineCounts.get(v.shopifyOrderId) || 0)>1?`<small class="order-line-hint pedido-extra">Pedido com ${lineCounts.get(v.shopifyOrderId)} linhas de produto. Concluir, cancelar e reagendar aplicam-se ao pedido inteiro.</small>`:''}
-          ${v.dataPedido && v.dataPedido!==v.data?`<div class="order-schedule-note">Pedido de ${fmtData(v.dataPedido)} · entrega reagendada para ${fmtData(v.data)}</div>`:''}
+          <div class="pedido-detalhes">${escapeHtml(v.local||'Local não indicado')}${v.provincia?' · '+escapeHtml(v.provincia):''}</div>
         </div>
-        ${pedidosMensagens.has(v.shopifyOrderId || v.id)?`<div role="status" style="font-size:13px;color:var(--gold);margin:8px 0">${escapeHtml(pedidosMensagens.get(v.shopifyOrderId || v.id))}</div>`:''}
-        ${modoSelecaoPedidos ? '' : `
-        <fieldset class="pedido-card-actions" style="border:0;padding:0;margin:0;min-width:0" ${pedidosAAtualizar.has(v.shopifyOrderId)?'disabled':''} onclick="event.stopPropagation()">
-          <button class="acao-concluir" onclick="markStatus('${v.id}','concluido')">✓ Concluir</button>
-          <button class="acao-cancelar" onclick="markStatus('${v.id}','cancelado')">✕ Cancelar</button>
-          <button class="acao-remarcar" onclick="window.openReschedule('${v.id}')">↻ Reagendar</button>
-          <details class="order-more"><summary>Mais opções</summary><div class="order-secondary-actions">
-          <button onclick="editVenda('${v.id}')">✎ Editar</button>
-          <button onclick="deleteVenda('${v.id}')">🗑 Apagar</button>
-          <button onclick="gerarPDFPedido('${v.id}')">📄 PDF</button>
-          <select class="mover-semana-select" onchange="moverPedidoSemana('${v.id}', this.value); this.value='';">
+        <div class="pedido-compra">
+          <span>${orderProductMarkup(v)}</span><strong>${fmtMT(v.valor || 0)}</strong>
+          ${orderNoteMarkup(v)}
+        </div>
+        ${modoSelecaoPedidos
+          ? `<button type="button" class="pedido-checkbox${selecionado?' checked':''}" aria-label="${selecionado?'Retirar seleção do pedido':'Selecionar pedido'}" aria-pressed="${selecionado}" onclick="event.stopPropagation();toggleSelecaoPedido('${v.id}')">${selecionado?'✓':''}</button>`
+          : `<fieldset class="pedido-card-actions" ${pedidosAAtualizar.has(v.shopifyOrderId)?'disabled':''} onclick="event.stopPropagation()">
+            <button class="acao-concluir" onclick="markStatus('${v.id}','concluido')">Concluir</button>
+            <button class="acao-remarcar" onclick="window.openReschedule('${v.id}')">Reagendar</button>
+            <button class="acao-cancelar" onclick="markStatus('${v.id}','cancelado')">Cancelar</button>
+          </fieldset>
+          <button type="button" class="pedido-expand-chev" aria-expanded="${expandido}" aria-label="${expandido?'Recolher pedido':'Expandir pedido'}" title="Mais opções" onclick="event.stopPropagation();togglePedidoCard('${v.id}')">${orderChevron}</button>`}
+        ${v.semana!=='aguarda_sinal' && v.data<hojeStr?'<div class="order-overdue">Entrega em atraso · escolhe uma nova data</div>':''}
+        ${(lineCounts.get(v.shopifyOrderId) || 0)>1?`<small class="order-line-hint">Pedido com ${lineCounts.get(v.shopifyOrderId)} linhas de produto. Concluir, cancelar e reagendar aplicam-se ao pedido inteiro.</small>`:''}
+        ${v.dataPedido && v.dataPedido!==v.data?`<div class="order-schedule-note">Pedido de ${fmtData(v.dataPedido)} · entrega reagendada para ${fmtData(v.data)}</div>`:''}
+        ${pedidosMensagens.has(v.shopifyOrderId || v.id)?`<div role="status">${escapeHtml(pedidosMensagens.get(v.shopifyOrderId || v.id))}</div>`:''}
+        ${!modoSelecaoPedidos && expandido?`
+        <fieldset class="order-secondary-actions" ${pedidosAAtualizar.has(v.shopifyOrderId)?'disabled':''} onclick="event.stopPropagation()">
+          <button class="btn-ghost" onclick="editVenda('${v.id}')">Editar</button>
+          <button class="btn-ghost" onclick="gerarPDFPedido('${v.id}')">PDF</button>
+          <button class="btn-ghost" onclick="deleteVenda('${v.id}')">Apagar</button>
+          <select class="mover-semana-select" aria-label="Mover pedido para outro grupo" onchange="moverPedidoSemana('${v.id}', this.value); this.value='';">
             <option value="">Mover para…</option>
             ${SEMANAS.filter(s=>s.key!==window.deliveryGroup(v.semana,v.data)).map(s=>`<option value="${s.key}">${s.label}</option>`).join('')}
           </select>
-          </div></details>
-        </fieldset>`}
+        </fieldset>`:''}
       </div>`;
     }).join('');
     return `<div class="pedido-group">
@@ -2390,20 +2164,25 @@ function renderVendaTable(){
     empty.style.display='none';
     tbody.innerHTML = list.map(v=>`
       <tr data-order-id="${v.id}" class="${pedidosListaExpandidos.has(v.id)?'history-row-expanded':''}">
-        <td class="order-list-toggle"><button type="button" class="compact-order-toggle" aria-label="${pedidosListaExpandidos.has(v.id)?'Recolher pedido':'Expandir pedido'}" aria-expanded="${pedidosListaExpandidos.has(v.id)}" onclick="toggleHistoryDetails(this)">⌄</button></td>
-        <td class="mono" data-label="Data">${fmtData(v.data)}</td>
-        <td data-label="Fonte">${escapeHtml(v.fonte||'—')}</td>
-        <td data-label="Contacto">${contactoComAcoes(v.contacto, v.id)}${orderNumberMarkup(v.shopifyOrderName)}${v.horarioPreferencia && !v.horario?`<small class="order-schedule-note order-delivery-time">${escapeHtml(v.horarioPreferencia)}</small>`:''}${orderNoteMarkup(v)}</td>
-        <td data-label="Local">${escapeHtml(v.local||'—')}${v.provincia?`<small class="order-province">Província: ${escapeHtml(v.provincia)}</small>`:''}</td>
-        <td data-label="Produto">${escapeHtml(v.produto||'—')}</td>
-        <td class="mono" data-label="Qtd">${v.quantidade}</td>
+        <td class="mono" data-label="Data">${fmtData(v.data)}${v.fonte?`<small>${escapeHtml(v.fonte)}</small>`:''}</td>
+        <td data-label="Contacto">${contactoComAcoes(v.contacto, v.id)}${orderNumberMarkup(v.shopifyOrderName)}${orderNoteMarkup(v)}</td>
+        <td data-label="Local">${escapeHtml(v.local||'—')}${v.provincia?`<small class="order-province">${escapeHtml(v.provincia)}</small>`:''}
+          ${v.horario || v.horarioPreferencia?`<small class="order-delivery-time">${escapeHtml(v.horario || v.horarioPreferencia)}</small>`:''}
+          ${v.delivery?`<small>Entregador · ${escapeHtml(v.delivery)}</small>`:''}</td>
+        <td data-label="Produto">${orderProductMarkup(v)}</td>
         <td class="mono" data-label="Valor">${fmtMT(v.valor||0)}${v.provincia?`<small class="compact-province">${escapeHtml(v.provincia)}</small>`:''}</td>
-        <td data-label="Entregador">${escapeHtml(v.delivery||'—')}</td>
         <td data-label="Estado"><span class="pill st-${v.status==='concluido'&&!window.completedSale(v)?'verificar':v.status}">${pedidosAAtualizar.has(v.shopifyOrderId)?'A atualizar…':v.status==='concluido'&&!window.completedSale(v)?'A verificar':STATUS_LABEL[v.status]}</span></td>
-        <td data-label="Ações"><div class="row-actions">${['pendente','remarcado'].includes(v.status)?`<button class="btn-ghost" onclick="markStatus('${v.id}','concluido')" ${pedidosAAtualizar.has(v.shopifyOrderId)?'disabled':''}>Concluir</button><button class="btn-ghost" onclick="markStatus('${v.id}','cancelado')" ${pedidosAAtualizar.has(v.shopifyOrderId)?'disabled':''}>Cancelar</button><button class="btn-ghost" onclick="window.openReschedule('${v.id}')">Reagendar</button>`:''}<button class="btn-ghost history-row-toggle" aria-expanded="${pedidosListaExpandidos.has(v.id)}" onclick="toggleHistoryDetails(this)">${pedidosListaExpandidos.has(v.id)?'Ocultar detalhes':'Ver detalhes'}</button>
-          <button class="icon-btn" onclick="editVenda('${v.id}')" title="Editar">✎</button>
-          <button class="icon-btn" onclick="deleteVenda('${v.id}')" title="Apagar">✕</button>
-        </div></td>
+        <td class="order-list-toggle"><button type="button" class="compact-order-toggle" aria-label="${pedidosListaExpandidos.has(v.id)?'Recolher pedido':'Expandir pedido'}" aria-expanded="${pedidosListaExpandidos.has(v.id)}" onclick="toggleHistoryDetails(this)">${orderChevron}</button></td>
+        <td data-label="Ações">
+          <div class="row-actions">
+            ${['pendente','remarcado'].includes(v.status)?`<button class="btn-ghost acao-concluir" onclick="markStatus('${v.id}','concluido')" ${pedidosAAtualizar.has(v.shopifyOrderId)?'disabled':''}>Concluir</button>
+            <button class="btn-ghost" onclick="window.openReschedule('${v.id}')">Reagendar</button>
+            <button class="btn-ghost" onclick="markStatus('${v.id}','cancelado')" ${pedidosAAtualizar.has(v.shopifyOrderId)?'disabled':''}>Cancelar</button>`:''}
+            <button class="btn-ghost" onclick="editVenda('${v.id}')" title="Editar">Editar</button>
+            <button class="btn-ghost" onclick="gerarPDFPedido('${v.id}')">PDF</button>
+            <button class="btn-ghost" onclick="deleteVenda('${v.id}')" title="Apagar">Apagar</button>
+          </div>
+        </td>
       </tr>`).join('');
   }
 }
@@ -2457,7 +2236,7 @@ function editVenda(id){
   document.getElementById('vContacto').value = v.contacto;
   document.getElementById('vLocal').value = v.local || '';
   document.getElementById('vProvincia').value = v.provincia || '';
-  document.getElementById('vDescricao').value = v.descricao;
+  document.getElementById('vDescricao').value = v.descricao || '';
   document.getElementById('vProduto').value = v.produto;
   document.getElementById('vQuantidade').value = v.quantidade;
   document.getElementById('vValor').value = v.valor||'';
@@ -3060,6 +2839,10 @@ function novaLinhaLocalProduto(local='', quantidade=0){
   return { id: uid(), local, quantidade };
 }
 let produtoLocaisForm = [novaLinhaLocalProduto()];
+let stockEmEdicao=null;
+function stockActual(id){
+  return window.stockCatalog(produtosData,vendasData).find(item=>item.id===id);
+}
 
 function renderProdutoLocaisForm(){
   document.getElementById('produtoLocaisRows').innerHTML = produtoLocaisForm.map(r => `
@@ -3072,7 +2855,16 @@ function renderProdutoLocaisForm(){
 }
 function atualizarProdutoLocaisTotal(){
   const total = produtoLocaisForm.reduce((s,r)=> s + (parseInt(r.quantidade,10)||0), 0);
-  document.getElementById('produtoLocaisTotal').textContent = total;
+  const automatico=document.getElementById('pStockAutomatico').checked;
+  const vendido=stockEmEdicao?.vendido || 0;
+  document.getElementById('produtoLocaisTotal').textContent = Math.max(0,total-vendido);
+  document.getElementById('pStockLabel').textContent=automatico || stockEmEdicao?.activo?'Stock inicial + reposições por local':'Stock por local';
+  document.getElementById('pStockAjuda').textContent=automatico
+    ?'Descontamos pela ordem dos locais. Ao cancelar ou reabrir, as unidades voltam ao saldo. Não alteramos o stock da Shopify. '+(stockEmEdicao?.activo?'Para repor, soma as novas unidades à quantidade inicial.':'O controlo começa ao guardar. Pedidos já concluídos e importados como concluídos ficam de fora.')
+    :stockEmEdicao?.activo?'Ao desactivar, o saldo disponível passa a ser o teu stock manual.':'Em modo manual, actualiza tu as quantidades de cada local.';
+  document.getElementById('pStockResumo').textContent=stockEmEdicao?.activo
+    ?vendido+' un. em pedidos concluídos.'+(vendido>total?' Faltam '+(vendido-total)+' un. para cobrir as saídas.':''):'';
+
 }
 function atualizarLinhaLocalProduto(id, campo, valor){
   const r = produtoLocaisForm.find(x=>x.id===id);
@@ -3130,10 +2922,23 @@ document.getElementById('produtoForm').addEventListener('submit', function(e){
   if(!nome){ showProdutoMsg('Preencha o nome do produto.'); return; }
   if(produtosData.some(p=>p.id!==produtoEditId && normalizarNomeProduto(p.nome)===normalizarNomeProduto(nome))){showProdutoMsg('Este nome já pertence a outro produto. Escolhe outro nome.');return;}
   const foto = pendingFotoBase64;
+  const automatico=document.getElementById('pStockAutomatico').checked;
+  if(produtoEditId){
+    const actual=produtosData.find(p=>p.id===produtoEditId);
+    if(!actual || JSON.stringify(actual)!==stockEmEdicao?.original || (stockActual(produtoEditId)?.stockSold || 0)!==stockEmEdicao.vendido){
+      showProdutoMsg('O produto ou as saídas mudaram. Reabre o produto para confirmares o stock.');return;
+    }
+  }
 
   if(produtoEditId){
     const idx = produtosData.findIndex(p=>p.id===produtoEditId);
     if(idx>-1){const old=produtosData[idx];produtosData[idx]={...old,nome,custo,locais,costConfigured:true,foto:foto || old.foto || '',aliases:[...new Set([...(old.aliases || []),...(old.nome!==nome?[old.nome]:[])])].slice(-50)};}
+    const produto=produtosData[idx];
+    if(automatico)produto.stockSince=produto.stockSince || 0;
+    else if(produto.stockSince!==undefined){
+      produto.locais=window.stockBalance(locais,stockEmEdicao.vendido).locais;
+      delete produto.stockSince;
+    }
     showProdutoMsg('Produto atualizado.');
     produtoEditId = null;
     document.getElementById('produtoSubmitBtn').textContent = 'Guardar';
@@ -3141,9 +2946,10 @@ document.getElementById('produtoForm').addEventListener('submit', function(e){
   } else {
     const existente = produtosData.find(p=>normalizarNomeProduto(p.nome)===normalizarNomeProduto(nome));
     if(existente){showProdutoMsg('Este produto já existe. Abre o produto no catálogo e escolhe Editar.');return;}
-    else { produtosData.push({id:uid(), nome, custo, locais, foto: foto||''}); showProdutoMsg('Produto cadastrado.'); }
+    else { produtosData.push({id:uid(), nome, custo, locais, foto: foto||'',...(automatico?{stockSince:0}:{})}); showProdutoMsg('Produto cadastrado.'); }
   }
   saveProdutos();
+  stockEmEdicao=null;
   document.getElementById('produtoForm').reset();
   pendingFotoBase64 = null;
   const preview = document.getElementById('pFotoPreview');
@@ -3168,6 +2974,8 @@ function editProduto(id){
   switchMetricasView('produtos');
   document.getElementById('pNome').value = p.nome;document.getElementById('pNome').readOnly=Boolean(p.shopifyProductId);if(document.getElementById('productNameOrigin'))document.getElementById('productNameOrigin').hidden=!p.shopifyProductId;
   document.getElementById('pCusto').value = p.custo;
+  stockEmEdicao={original:JSON.stringify(p),activo:p.stockSince!==undefined,vendido:stockActual(id)?.stockSold || 0};
+  document.getElementById('pStockAutomatico').checked=stockEmEdicao.activo;
   produtoLocaisForm = (p.locais && p.locais.length ? p.locais : [novaLinhaLocalProduto()]).map(r=>({...r}));
   renderProdutoLocaisForm();
   const preview = document.getElementById('pFotoPreview');
@@ -3180,6 +2988,7 @@ function editProduto(id){
   window.openProductEditor?.(true);
 }
 function cancelProdutoEdit(){
+  stockEmEdicao=null;
   document.getElementById('pNome').readOnly=false;if(document.getElementById('productNameOrigin'))document.getElementById('productNameOrigin').hidden=true;
   produtoEditId = null;
   pendingFotoBase64 = null;
@@ -3825,7 +3634,8 @@ function toggleProdutoCard(id){
 
 function renderProdutosView(){
   const busca = document.getElementById('produtosBusca').value.trim().toLowerCase();
-  let list = produtosData.slice().sort((a,b)=>a.nome.localeCompare(b.nome));
+  const saldos=window.stockCatalog(produtosData,vendasData);
+  let list = saldos.slice().sort((a,b)=>a.nome.localeCompare(b.nome));
   if(busca) list = list.filter(p=>p.nome.toLowerCase().includes(busca));
 
   const grid = document.getElementById('produtosGrid');
@@ -3849,13 +3659,16 @@ function renderProdutosView(){
           <div class="produto-card-foto">${p.foto ? `<img src="${p.foto}">` :  '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v4"/></svg>' }</div>
           <div class="produto-card-headinfo">
             <div class="produto-card-nome">${escapeHtml(p.nome)}</div>
-            <div class="produto-card-stock${estoque===0?' zero':''}">${estoque} em stock</div>
+            <div class="produto-card-stock${estoque===0?' zero':''}">${estoque} em stock${p.stockShortage?' · Faltam '+p.stockShortage+' un.':''}</div>
           </div>
           <button type="button" class="produto-expand-chev" aria-label="Ver stock por local" aria-expanded="${expandido}" onclick="event.stopPropagation();toggleProdutoCard('${p.id}')">⌄</button>
         </div>
         <div class="produto-card-extra">
           <div class="produto-card-linha"><span>Custo/un.</span><span class="mono">${p.costConfigured===false?'Definir custo':fmtMT(p.custo)}</span></div>
           ${locaisHtml}
+          <div class="produto-card-linha"><span>Controlo de stock</span><span>${p.stockSince!==undefined?'Automático':'Manual'}</span></div>
+          ${p.stockSince>0?'<div class="produto-card-linha"><span>Saídas por conclusão</span><span>'+p.stockSold+' un.</span></div>':''}
+          ${p.stockReview?'<p class="muted">Saída por confirmar. Revê os nomes associados e as quantidades dos pedidos.</p>':''}
           <div class="produto-card-total"><span>Unidades em stock total</span><span class="mono">${estoque}</span></div>
           <div class="row-actions" onclick="event.stopPropagation()" style="margin-top:10px;">
             <button class="icon-btn" onclick="editProduto('${p.id}')" title="Editar">✎</button>
@@ -3868,8 +3681,8 @@ function renderProdutosView(){
 
   // os totais do topo consideram todos os produtos cadastrados, não só os que batem com a busca
   document.getElementById('pvTotalProdutos').textContent = produtosData.length;
-  document.getElementById('pvTotalUnidades').textContent = produtosData.reduce((s,p)=>s+estoqueTotal(p),0);
-  document.getElementById('pvTotalValor').textContent = fmtMT(produtosData.reduce((s,p)=>s+(p.custo||0)*estoqueTotal(p),0));
+  document.getElementById('pvTotalUnidades').textContent = saldos.reduce((s,p)=>s+estoqueTotal(p),0);
+  document.getElementById('pvTotalValor').textContent = fmtMT(saldos.reduce((s,p)=>s+(p.custo||0)*estoqueTotal(p),0));
 }
 
 /* ============ INIT ============ */
@@ -3881,7 +3694,6 @@ loadAdSpend();
 loadProdutos();
 loadOperacional();
 renderProdutoLocaisForm();
-renderShopifyMapResumo();
 
 // repara dados já guardados de antes da correção do uid() (Date.now() podia colidir ao importar
 // muitos registos de uma vez, ex: um CSV com 40+ pedidos) — sem isto, quem já tinha registos com
@@ -3910,7 +3722,7 @@ populateProdutosMetricas();
 
 window.resetBusinessWorkspace=function(){
  cancelVendaEdit();cancelProdutoEdit();cancelAdEdit();cancelOutroEdit();cancelOpEdit();
- pedidosExpandidos.clear();pedidosListaExpandidos.clear();produtosExpandidos.clear();pedidosSelecionadosPDF.clear();pedidosMensagens.clear();modoSelecaoPedidos=false;shopifyChavesDescobertas=[];
+ pedidosExpandidos.clear();pedidosListaExpandidos.clear();produtosExpandidos.clear();pedidosSelecionadosPDF.clear();pedidosMensagens.clear();modoSelecaoPedidos=false;window.resetShopifyImport?.();
  for(const id of ['vendaBusca','pedidosBusca','produtosBusca','gastosBusca','cloudShop','metaRate','shopifyNativeFile','backupFile']){const field=document.getElementById(id);if(field)field.value='';}
  for(const [id,value] of [['filtroStatus','todos'],['pedidosEstado',''],['gastosFiltroTipo','']]){const field=document.getElementById(id);if(field)field.value=value;}
  for(const id of ['summaryOrders','catalogRemoteRows','reconcileRows'])document.getElementById(id)?.replaceChildren();

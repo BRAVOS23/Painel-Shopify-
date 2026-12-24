@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
+import {readShopifyCSV,planImport} from '../web/shopify-import.mjs';
 import {deliveryTimeFields,normalizeDeliveryTime,appendAlternateContact,deliveryGroup,scheduleOrder} from '../web/orders.mjs';
 import {shopifyRecords} from '../server/model.mjs';
 import {reconciledStatus} from '../server/status-audit.mjs';
@@ -42,15 +41,13 @@ test('preferência de entrega em texto é preservada no pedido e na verificaçã
  assert.equal(moved.horarioPreferencia,'antes das 10');
 });
 test('reimportar CSV preenche todas as linhas sem hora e preserva horários e reagendamentos',()=>{
- const html=readFileSync(new URL('../painel-negocio-3.html',import.meta.url),'utf8');
- const code=html.slice(html.indexOf('function importarCSVShopifyNativo(){'),html.indexOf('/* ---- Sincronização direta'));
- const header=['Id','Financial Status','Fulfillment Status','Cancelled at','Created at','Note Attributes'];
- const rows=[header,['123','pending','unfulfilled','','2026-11-08','Hora da entrega: 15:00']];
- const vendas=[{id:'a',horario:''},{id:'b',horario:''},{id:'c',horario:'12:00'},{id:'d',horario:'',reagendamentos:[{data:'2026-11-10'}]}].map(row=>({...row,shopifyOrderId:'123',status:'pendente'}));
- let saved=false,error=false;
- const context={document:{getElementById:()=>({files:[{}]})},FileReader:class{readAsText(){this.onload({target:{result:''}});}},parseCSV:()=>rows,produtosData:[],vendasData:vendas,loadShopifyFieldMap:()=>({horario:'hora da entrega',alternativo:'contacto alternativo'}),parseNoteAttributes:()=>({'hora da entrega':'15:00','contacto alternativo':'840000002'}),normalizeHorario:normalizeDeliveryTime,window:{csvOrderStatus:()=> 'pendente',appendAlternateContact,deliveryTimeFields},showShopifyNativeMsg:(_message,isError)=>{error ||= !!isError;},saveVendas:()=>{saved=true;},renderVendasAll:()=>{}};
- vm.runInNewContext(code+'\nimportarCSVShopifyNativo();',context);
- assert.equal(error,false);assert.equal(saved,true);assert.deepEqual(Array.from(context.vendasData,row=>row.horario),['15:00','15:00','12:00','']);assert.equal(context.vendasData.length,4);assert.equal(context.vendasData[0].contacto,'840000002');
+ const csv=readShopifyCSV('Id,Financial Status,Fulfillment Status,Cancelled at,Created at,Note Attributes\n123,pending,unfulfilled,,2026-11-08,"Hora da entrega: 15:00\nContacto alternativo: 840000002"');
+ const vendas=[{id:'a',horario:''},{id:'b',horario:''},{id:'c',horario:'12:00'},{id:'d',horario:'',reagendamentos:[{de:'2026-10-10',para:'2026-11-10',semanaAnterior:'semana2',semanaNova:'semana2',horario:'',alteradoEm:'2026-10-10T10:00:00Z'}]}].map(row=>({...row,shopifyOrderId:'123',status:'pendente'}));
+ const plan=planImport(csv,{nome:'',local:'',provincia:'',contacto:'',horario:'hora da entrega',alternativo:'contacto alternativo'},vendas,[]);
+ assert.equal(plan.updated,4);
+ assert.deepEqual(plan.records.map(row=>row.horario),['15:00','15:00','12:00','']);
+ assert.equal(plan.records.length,4);assert.equal(plan.records[0].contacto,'840000002');
+ assert.deepEqual(vendas.map(row=>row.horario),['','','12:00','']);
 });
 
 test('contacto alternativo é opcional e não duplica números com prefixo internacional',()=>{

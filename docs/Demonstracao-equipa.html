@@ -92,6 +92,131 @@ code,section,dialog{overflow-wrap:anywhere}
 #simulate{background:white;color:#096b57}
 .admin-business small[data-warning]{color:#8f3942;font-weight:600}
 
+/* Centro de operações */
+body{--accent:#007657;--text:#162f36;--muted:#53686e;--line:#dee7e9;background:#f4f7f8;color:var(--text);font-size:14px}
+header{background:linear-gradient(110deg,#0e3c35,#0c282b 75%)}
+.bar,main{width:min(1200px,94%)}
+.bar{min-height:65px}
+.bar button{padding-inline:18px;border-color:#ffffff38}
+.bar button:hover{background:#ffffff17;color:white}
+main{padding-top:26px}
+#team{display:flex;flex-direction:column}
+#team .title{order:-2}
+#identifier{border-radius:12px;border:1px solid #dde8ea;background:white;gap:6px 14px;margin:14px 0 18px;padding:7px 12px}
+#team #identifier{order:3;margin:25px 0 0}
+#team #identifier strong{font-weight:500;color:var(--muted)}
+#identifier #uid{font-size:13px;overflow-wrap:anywhere}
+#access #identifier{background:#e8f7f1}
+#copyUid{min-height:38px;padding:6px 12px}
+#access h1,#team h1{font-size:clamp(24px,2.6vw,32px);line-height:1.23;color:var(--text)}
+#team .title{gap:16px}
+#team .title .cloud-actions{gap:9px}
+#team .title button{font-size:13px}
+#team #simulate{background:white;color:var(--accent);border-color:var(--line)}
+#team :is(button,input,select),#access :is(button,input),dialog :is(button,input,select){font-family:inherit;border-radius:10px;transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease,transform .18s ease}
+#team :is(input,select),#access input,#pauseShop input{border:1px solid #cbd9dc;min-width:0;font-size:14px}
+#team :is(input,select):focus,#access input:focus,dialog :is(input,select):focus{outline:0;box-shadow:0 0 0 3px #00895a21;border-color:var(--accent)}
+#team button:enabled:active,dialog button:enabled:active{transform:scale(.98)}
+#team button:disabled{cursor:default}
+#team button{font-size:13px}
+#admin{margin-top:22px}
+.ops-tabs{display:flex;flex-wrap:wrap;border:1px solid var(--line);background:white;border-radius:15px;gap:5px;padding:6px;box-shadow:0 3px 8px #132b2e04;margin-bottom:21px}
+.ops-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:1 1 auto;min-height:46px;border:0;color:var(--muted);white-space:nowrap;background:transparent}
+.ops-tabs button[aria-pressed=true]{background:#104038;color:white;box-shadow:0 2px 6px #14352912}
+.ops-tabs button[aria-pressed=true] svg{color:#9df1ce}
+.ops-tabs button:hover:not([aria-pressed=true]){background:#edf8f4}
+#platformHealth,.staff-body>.muted{font-size:13px}
+#platformHealth{display:flex;align-items:center;gap:9px}
+#platformHealth::before{content:'';flex:none;width:7px;height:7px;background:#13a37c;border-radius:50%;box-shadow:0 0 0 4px #d6f2e9;margin-left:3px}
+.staff-stats{gap:14px;margin:16px 0}
+.staff-stats>div,.ops-box,#platformBusinesses,#subscriptionForm,details,.box{background:white;box-shadow:0 2px 6px #0b383405;border-radius:16px;border:1px solid var(--line);min-width:0}
+.staff-stats>div{padding:16px 20px;font-weight:500;font-size:13px;letter-spacing:-.01em}
+.staff-stats strong{font-size:25px;letter-spacing:-.04em;line-height:1.3;margin-top:5px;overflow-wrap:anywhere}
+.staff-stats>div:first-child{background:linear-gradient(118deg,#10443c,#05785b);color:#d8fff3;border-color:transparent}
+.staff-stats>div:first-child strong{color:white}
+.staff-stats>div:nth-child(2),.staff-stats>div:last-child{background:white;border-color:var(--line)}
+.staff-stats>div:nth-child(2) strong{color:#9c6212}
+.staff-stats>div:last-child strong{color:var(--accent)}
+.staff-filters{gap:12px;margin-bottom:10px}
+.staff-filters label{font-size:13px}
+#platformBusinesses{margin-top:15px}
+.admin-business{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto;padding:15px 0;gap:14px}
+.admin-business .cloud-actions{gap:7px}
+.admin-business .cloud-actions button{padding:9px 12px}
+.admin-business small,.ops-row small{font-size:12px;color:var(--muted)}
+.admin-business .access-state small{margin-top:7px}
+.admin-business b{display:inline-block}
+.admin-business p:not(:empty),#diagnosis:not(:empty){background:#f2f7f7;padding:14px;white-space:pre-line;border-radius:12px;line-height:1.8}
+.admin-business .toggle-pause{border-color:transparent;color:#844529;background:#fff6ed}
+#platformAdminMessage:not(:empty),#opsFeedback:not(:empty){background:#e6f3ef;border-radius:12px;padding:12px;color:#165647;margin-top:16px}
+[data-view]{animation:ops-in .22s ease-out}
+@keyframes ops-in{from{opacity:.15;transform:translateY(5px)}}
+#admin h2{font-size:18px;letter-spacing:-.03em;line-height:1.4;margin:0 0 12px}
+#admin h3{font-size:17px}
+#subscriptionForm[hidden],.staff-body.audit-only>:not(details){display:none!important}
+#subscriptionForm:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#subscriptionForm label{margin:0}
+#subscriptionForm :is(h3,p,.cloud-actions,#paypalCheck,#grantOffer){grid-column:1/-1}
+#subscriptionForm #grantOffer:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px;background:#f3f8f7;border-radius:12px}
+#platformAudit>p{padding-top:12px;border-top:1px solid var(--line)}
+.ops-box{margin-top:18px;padding:22px}
+.ops-box>p{margin:8px 0}
+.ops-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ops-fields label{margin:0 0 16px}
+#offerCode{text-transform:uppercase}
+.ops-heading,.ops-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ops-heading label{margin:0;min-width:170px}
+.ops-row{padding:12px 0}
+.ops-row+.ops-row{border-top:1px solid var(--line)}
+.ops-row>div{min-width:0;overflow-wrap:anywhere}
+.ops-row small{display:block}
+.ops-row>:last-child{flex-shrink:0}
+#payments .ops-row>strong{color:var(--accent)}
+#baseAddress{font-size:18px;color:var(--accent);font-weight:600;overflow-wrap:anywhere}
+#moreOffers,#nextPayments{margin-top:14px}
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.brand-preview{padding:clamp(20px,3vw,32px);display:flex;flex-direction:column;justify-content:center;align-items:start;gap:18px;background:#123731;color:white;border-radius:18px;margin-top:18px;--mark:#a4efd1}
+.brand-preview[data-palette=ocean]{background:#153657;--mark:#a5e5ff}
+.brand-preview[data-palette=plum]{background:#372750;--mark:#e4d2ff}
+.brand-preview div{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600}
+.brand-preview i,.brand-preview span{background:var(--mark);color:#102d30;border-radius:10px;font-weight:600;display:inline-flex;align-items:center;padding:9px}
+.brand-preview span{padding:11px 20px}
+.brand-preview small{color:var(--mark);text-transform:uppercase;letter-spacing:.1em}
+.brand-preview strong{font-size:25px;letter-spacing:-.04em}
+dialog{border:1px solid var(--line);box-shadow:0 24px 75px #112e3f2b}
+dialog::backdrop{background:#071f24a1;backdrop-filter:blur(4px)}
+#pauseError{color:#913336;margin:8px 0}
+@media(max-width:940px){
+ .ops-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .ops-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-business{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+ .admin-business .cloud-actions{grid-column:1/-1}
+ .staff-filters label:first-child{flex-basis:100%}
+}
+@media(max-width:680px){
+ main{padding-top:18px}
+ #team .title{gap:12px}
+ #team .title .cloud-actions{width:100%}
+ #team .title button{flex:auto}
+ #team :is(input,select),dialog input,#access input{font-size:16px}
+ .ops-tabs{gap:3px;padding:4px}
+ .ops-tabs button{flex-direction:column;gap:4px;padding:7px 2px;white-space:normal;line-height:1.3}
+ #team .ops-tabs button{font-size:12px}
+ #team .admin-business button{flex:auto;min-height:44px;padding-inline:9px;font-size:12px}
+ .staff-stats{display:grid;grid-template-columns:1fr;gap:7px}
+ .staff-stats>div{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:10px}
+ .staff-stats strong{margin:0;font-size:20px}
+ #platformBusinesses:has(article){padding-inline:14px}
+ .ops-heading,.ops-row{flex-wrap:wrap}
+ .ops-heading label{width:100%}
+ .ops-fields,.design-grid,#subscriptionForm:not([hidden]),#subscriptionForm #grantOffer:not([hidden]){grid-template-columns:1fr}
+ .design-grid{gap:0}
+ .ops-box,#subscriptionForm,details{padding:16px}
+ .ops-row small{overflow-wrap:anywhere}
+}
+@media(max-width:400px){.admin-business{grid-template-columns:1fr}.ops-tabs svg{width:17px;height:17px}#team .ops-tabs button{font-size:11px}}
+@media(prefers-reduced-motion:reduce){#team *{transition:none!important;animation:none!important}}
+
 .demo{background:#fff3cb;text-align:center;padding:14px;font-size:14px}.demo button{margin:6px} .demo b{background:none;font-size:14px} .bar span{font-size:14px}</style>
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 </head>
@@ -106,7 +231,7 @@ code,section,dialog{overflow-wrap:anywhere}
    <div class="title"><div><p class="eyebrow">Área da equipa</p><h1 id="heading">Negócios e acessos</h1></div>
     <div class="cloud-actions"><button id="simulate" hidden>Simular preços</button><button id="openPlatformAdmin" hidden>Administração</button></div>
    </div>
-   <p id="supportNote" hidden>Pede ao cliente o UID que aparece no Perfil. Podes consultar o estado da Shopify e do Meta Ads. Cada consulta fica registada.</p>
+   <p id="supportNote" hidden>Para experimentar usa o código loja01 ou loja02. Na aplicação, pede o código indicado no Perfil do cliente. Podes consultar o estado da Shopify e do Meta Ads. Cada consulta fica registada.</p>
    <section class="platform-admin" id="admin" hidden></section>
   </section>
   <dialog id="simulation" aria-label="Simulador de preços">
@@ -114,7 +239,280 @@ code,section,dialog{overflow-wrap:anywhere}
    <iframe title="Simulador de preços" sandbox="allow-scripts allow-modals"></iframe>
   </dialog>
  </main>
-<script>const $=id=>document.getElementById(id);
+<script>const marks={
+ parcel:'<path d="M3 7 12 2l9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v4"/>',
+ bars:'<path stroke-width="3.5" d="M5 19v-5m7 5V9m7 10V4"/>',
+ bag:'<path d="M4 7h16l1 14H3L4 7zM9 10V6a3 3 0 0 1 6 0v4m-6 5 2 2 4-4"/>'
+};
+function symbol(name='parcel'){
+ return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+(marks[name] || marks.parcel)+'</svg>';
+}
+const el=id=>document.getElementById(id);
+const notes={
+ stores:['Lojas','Negócios e acessos','M4 9h16M5 10v10h14V10M3 9l2-6h14l2 6M9 20v-6h6v6'],
+ sales:['Recebimentos','Vendas de acesso','M3 4v16h18M8 15v-5m5 5V5m5 10V8'],
+ offers:['Promoções','Promoções e cupões','M3 3h9l9 9-9 9-9-9zM8 8h.1'],
+ design:['Aparência','Tema do painel','M3 4h18v16H3zM3 9h18M9 9v11'],
+ connections:['Domínio e ligações','Domínio e integrações','M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2'],
+ log:['Histórico','Histórico da equipa','M3 5v5h5M3 10a9 9 0 1 1 1 7m8-10v5l4 2']
+};
+const formatMT=n=>n.toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' MT';
+const maputo=value=>new Date(Date.parse(value)+7200000).toISOString().slice(0,10);
+const button=(name,text)=>{const item=document.createElement(name);item.textContent=text;return item;};
+const post=(request,url,body)=>request(url,{method:'POST',body:JSON.stringify(body)});
+
+function initConsole({request,tools}){
+ const host=el('admin'),shops=host.querySelector('.staff-body'),audit=shops.querySelector('details');
+ shops.dataset.view='stores';
+ const nav=document.createElement('nav');
+ nav.className='ops-tabs';
+ nav.setAttribute('aria-label','Secções da administração');
+ for(const [key,[label,,path]] of Object.entries(notes)){
+  const tab=button('button',label);
+  tab.dataset.tab=key;
+  tab.insertAdjacentHTML('afterbegin','<svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>');
+  tab.onclick=()=>select(key);
+  nav.append(tab);
+ }
+ host.prepend(nav);
+ host.insertAdjacentHTML('beforeend',`
+ <section data-view="sales" hidden>
+  <div class="ops-heading"><p>Recebimentos de acesso confirmados pela equipa, em MT. As encomendas dos clientes ficam nas respectivas lojas.</p>
+    <label>Mês de registo<input id="revenueMonth" type="month"></label></div>
+  <div class="staff-stats">
+   <div>Recebido no mês<strong id="opsGross">—</strong></div>
+   <div>Pagamentos<strong id="opsCount">—</strong></div>
+   <div>Lojas que pagaram<strong id="opsPayers">—</strong></div>
+  </div>
+  <p class="muted">Valores após descontos, antes de comissões e impostos. O painel não consulta o saldo dos meios de pagamento.</p>
+  <div class="ops-box"><h2>Movimentos do mês</h2><div id="payments"></div><button id="nextPayments" hidden>Carregar mais registos</button></div>
+ </section>
+ <section data-view="offers" hidden>
+  <p>Cria um código para partilhar com as lojas. Cada loja pode usá-lo uma vez. Aplica o desconto em Lojas → Gerir acesso quando confirmares o pagamento.</p>
+  <form class="ops-box" id="offerForm">
+   <h2>Novo cupão</h2>
+   <div class="ops-fields">
+    <label>Código<input id="offerCode" placeholder="Ex. ESTREIA" required maxlength="25" pattern="[A-Za-z0-9\\-]{3,25}"></label>
+    <label>Desconto (%)<input id="offerPercent" type="number" required min="1" max="90" step="1" placeholder="10"></label>
+    <label>Máximo de lojas<input id="offerLimit" required type="number" min="1" max="100000" step="1" placeholder="20"></label>
+    <label>Último dia em Maputo<input id="offerExpiry" type="date" required></label>
+   </div>
+   <button class="btn-primary">Criar cupão</button>
+  </form>
+  <div class="ops-box"><h2>Os teus cupões</h2><div id="offerList"></div><button id="moreOffers" hidden>Ver mais cupões</button></div>
+ </section>
+ <section data-view="design" hidden>
+  <p>Escolhe as cores e o símbolo que aparecem no painel de todas as lojas após a próxima entrada. Cada utilizador mantém a escolha entre modo claro e escuro.</p>
+  <div class="design-grid">
+   <form id="appearance" class="ops-box"><h2>Identidade visual</h2>
+    <label>Paleta<select id="palette"><option value="jade">Jade e menta</option><option value="ocean">Azul oceano</option><option value="plum">Ameixa e lilás</option></select></label>
+    <label>Símbolo<select id="mark"><option value="parcel">Encomenda</option><option value="bag">Saco de compras</option><option value="bars">Gráfico</option></select></label>
+    <button class="btn-primary" disabled>Publicar nas lojas</button>
+   </form>
+   <div class="brand-preview"><small>Pré-visualização</small>
+    <div><i id="brandIcon"></i>Painel do Negócio</div><strong>Visão geral</strong><span>Novo pedido</span>
+   </div>
+  </div>
+ </section>
+ <section data-view="connections" hidden>
+  <div class="ops-box"><h2>Endereço do painel</h2><p id="baseAddress"></p><p id="domainStatus"></p>
+   <p>Para mudar o domínio, confirma o DNS e o certificado na Cloudflare. Actualiza também o endereço do servidor e as ligações autorizadas nos dois serviços.</p>
+   <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Abrir Cloudflare ↗</a>
+  </div>
+  <div class="ops-box"><h2>Configuração do servidor</h2><div id="appServices"></div>
+   <p>Para confirmar a ligação de uma loja específica, abre Lojas e escolhe Ver integrações.</p></div>
+  <div class="ops-box"><h2>Endereços das integrações</h2><div id="endpoints"></div></div>
+ </section>
+ <dialog id="pauseShop" aria-labelledby="pauseTitle">
+  <form><h2 id="pauseTitle"></h2><p id="pauseInfo"></p>
+   <label>Motivo para o histórico<input id="pauseReason" minlength="3" maxlength="180" required></label>
+   <p role="status" id="pauseError"></p><div class="cloud-actions"><button id="performPause" class="btn-primary"></button><button id="exitPause" type="button">Cancelar</button></div>
+  </form>
+ </dialog>
+ <p id="opsFeedback" role="status"></p>`);
+ let session=0,serial=0,shopsById=new Map(),payments=[],afterPayments,afterOffers,designVersion=0,selected;
+ const feedback=el('opsFeedback');
+ function select(view){
+  serial++;
+  for(const tab of nav.children)tab.setAttribute('aria-pressed',String(tab.dataset.tab===view));
+  for(const panel of host.querySelectorAll('[data-view]'))panel.hidden=panel.dataset.view!==view;
+  feedback.textContent='';
+  el('heading').textContent=notes[view][1];
+  if(view==='log'){
+   // Keep the existing audit viewer in one place, including its pagination.
+   shops.hidden=false;
+   shops.classList.add('audit-only');
+   audit.open=true;
+   el('loadPlatformAudit').click();
+  }else shops.classList.remove('audit-only');
+  if(view==='offers')void loadOffers();
+  if(view==='sales')void loadReceipts();
+  if(view==='design')void loadDesign();
+  if(!host.hidden)window.scrollTo({top:0,behavior:'instant'});
+ }
+ const valid=id=>id===serial && !host.hidden;
+ function record(container,title,caption,extra){
+  const line=document.createElement('div'),copy=document.createElement('div');
+  line.className='ops-row';
+  copy.append(button('strong',title),button('small',caption));
+  line.append(copy);
+  if(extra)line.append(extra);
+  container.append(line);
+ }
+ host.addEventListener('business-list',({detail})=>{
+  shopsById=new Map(detail.rows.map(r=>[r.uid,r.businessName || r.email || r.uid]));
+ });
+ host.addEventListener('platform-health',({detail:info})=>{
+  const base=info.baseUrl || '';
+  el('baseAddress').textContent=base || 'Endereço do servidor por definir';
+  el('domainStatus').textContent=base===location.origin?'Este é o endereço configurado no servidor.':'O endereço aberto difere do configurado. Confirma as ligações antes de divulgar o domínio.';
+  const list=el('appServices');
+  list.replaceChildren();
+  for(const [label,ready] of [['Firebase',info.firebaseConfigured],['Shopify',info.shopifyConfigured],['Meta Ads',info.metaConfigured],['Email de apoio',info.supportConfigured],['Documentos legais',info.legalApproved]]){
+   record(list,label,ready?'Configuração presente':'Falta configurar ou validar',button('b',ready?'Configurado':'Pendente'));
+  }
+  const endpoints=el('endpoints');
+  endpoints.replaceChildren();
+  if(base)for(const [title,path] of [['Regresso Shopify','/oauth/shopify/callback'],['Notificações Shopify','/webhooks/shopify'],['Regresso Meta Ads','/oauth/meta/callback']]){
+   const copy=button('button','Copiar');
+   copy.onclick=async()=>{try{await navigator.clipboard.writeText(base+path);copy.textContent='Copiado';}catch{feedback.textContent='Selecciona o endereço e copia-o manualmente.';}};
+   record(endpoints,title,base+path,copy);
+  }
+ });
+ host.addEventListener('change-access',({detail:row})=>{
+  selected=row;
+  el('pauseTitle').textContent=(row.paused?'Reabrir':'Suspender')+' · '+shopsById.get(row.uid);
+  el('pauseInfo').textContent=row.paused?'Retira a suspensão. A validade e as condições do plano continuam a aplicar-se.':'A loja poderá consultar e exportar os dados. As alterações e a sincronização ficam suspensas, mesmo em modo piloto.';
+  el('performPause').textContent=row.paused?'Reabrir acesso':'Suspender acesso';
+  el('pauseReason').value=el('pauseError').textContent='';
+  el('pauseShop').showModal();
+ });
+ el('exitPause').onclick=()=>el('pauseShop').close();
+ el('pauseShop').querySelector('form').onsubmit=async event=>{
+  event.preventDefault();
+  const target=selected,id=session;
+  el('performPause').disabled=true;
+  try{
+   await post(request,'/admin/businesses/'+encodeURIComponent(target.uid)+'/pause',{paused:!target.paused,reason:el('pauseReason').value,revision:target.access.revision});
+   if(id!==session)return;
+   el('pauseShop').close();
+   el('subscriptionForm').hidden=true;
+   el('platformAdminMessage').textContent=target.paused?'Suspensão retirada.':'Acesso suspenso. A loja pode consultar os dados.';
+   await tools.refresh();
+  }catch(e){if(id===session)el('pauseError').textContent=e.message;}
+  finally{el('performPause').disabled=false;}
+ };
+ function renderSales(){
+  const month=el('revenueMonth').value;
+  const shown=payments.filter(item=>maputo(item.at).startsWith(month)).sort((a,b)=>b.at.localeCompare(a.at));
+  const list=el('payments');list.replaceChildren();
+  const methods={paypal:'PayPal',mpesa:'M-Pesa',emola:'e-Mola',bank:'Transferência'};
+  for(const item of shown){
+   record(list,shopsById.get(item.uid) || item.uid,[maputo(item.at),methods[item.method] || item.method,item.coupon].filter(Boolean).join(' · '),button('strong',formatMT(item.amount)));
+  }
+  if(!shown.length)list.textContent='Sem pagamentos registados neste mês nos dados carregados.';
+  el('opsGross').textContent=formatMT(shown.reduce((a,p)=>a+Math.round(p.amount*100),0)/100);
+  el('opsCount').textContent=shown.length;
+  el('opsPayers').textContent=new Set(shown.map(item=>item.uid)).size;
+  el('nextPayments').hidden=!afterPayments;
+  feedback.textContent=afterPayments?'Totais parciais. Carrega os registos seguintes para incluir todo o histórico.':'';
+ }
+ async function loadReceipts(more=false){
+  const id=serial;
+  el('nextPayments').disabled=true;
+  if(!more){payments=[];afterPayments=null;renderSales();}
+  try{
+   const data=await request('/admin/receipts'+(more?'?after='+encodeURIComponent(afterPayments):''));
+   if(!valid(id))return;
+   payments.push(...data.receipts);afterPayments=data.after;renderSales();
+  }catch(e){if(valid(id))feedback.textContent=e.message;}
+  finally{el('nextPayments').disabled=false;}
+ }
+ el('revenueMonth').onchange=renderSales;
+ el('nextPayments').onclick=()=>loadReceipts(true);
+ async function loadOffers(more=false){
+  const id=serial,list=el('offerList');
+  el('moreOffers').disabled=true;
+  if(!more)list.replaceChildren();
+  try{
+   const response=await request('/admin/promotions'+(more?'?after='+encodeURIComponent(afterOffers):''));
+   if(!valid(id))return;
+   afterOffers=response.after;
+   el('moreOffers').hidden=!afterOffers;
+   for(const offer of response.offers){
+    const toggle=button('button',offer.enabled?'Pausar':'Reactivar');
+    const state=offer.used>=offer.limit?'Esgotado':Date.parse(offer.expiresAt)<Date.now()?'Expirado':offer.enabled?'Activo':'Em pausa';
+    toggle.disabled=['Esgotado','Expirado'].includes(state);
+    toggle.onclick=async()=>{
+     toggle.disabled=true;
+     try{
+      await post(request,'/admin/promotions/'+offer.code+'/state',{enabled:!offer.enabled,revision:offer.revision});
+      if(valid(id)){feedback.textContent='Cupão actualizado.';await loadOffers();}
+     }catch(e){if(valid(id))feedback.textContent=e.message;}
+     finally{toggle.disabled=false;}
+    };
+    record(list,offer.code+' · '+offer.percent+'%',state+' · '+offer.used+' de '+offer.limit+' lojas · até '+maputo(offer.expiresAt),toggle);
+   }
+   if(!list.children.length)list.textContent='Ainda não criaste nenhum cupão.';
+  }catch(e){if(valid(id))feedback.textContent=e.message;}
+  finally{el('moreOffers').disabled=false;}
+ }
+ el('moreOffers').onclick=()=>loadOffers(true);
+ el('offerForm').onsubmit=async event=>{
+  event.preventDefault();
+  const id=serial,submit=el('offerForm').querySelector('button');
+  submit.disabled=true;
+  try{
+   const body={code:el('offerCode').value.toUpperCase(),expiresOn:el('offerExpiry').value,percent:Number(el('offerPercent').value),limit:Number(el('offerLimit').value)};
+   await post(request,'/admin/promotions',body);
+   if(!valid(id))return;
+   el('offerForm').reset();feedback.textContent='Cupão criado. Já podes partilhar o código.';
+   await loadOffers();
+  }catch(e){if(valid(id))feedback.textContent=e.message;}
+  finally{submit.disabled=false;}
+ };
+ function preview(){
+  const preview=host.querySelector('.brand-preview');
+  preview.dataset.palette=el('palette').value;
+  el('brandIcon').innerHTML=symbol(el('mark').value);
+ }
+ el('appearance').onchange=preview;
+ async function loadDesign(){
+  const id=serial;
+  el('appearance').querySelector('button').disabled=true;
+  try{
+   const result=await request('/account/appearance');
+   if(!valid(id))return;
+   el('palette').value=result.palette;el('mark').value=result.mark;
+   designVersion=result.revision;
+   preview();
+   el('appearance').querySelector('button').disabled=false;
+  }catch(e){if(valid(id))feedback.textContent=e.message;}
+ }
+ el('appearance').onsubmit=async event=>{
+  event.preventDefault();
+  const id=serial,submit=el('appearance').querySelector('button');
+  submit.disabled=true;
+  try{
+   const result=await post(request,'/admin/appearance',{palette:el('palette').value,mark:el('mark').value,revision:designVersion});
+   if(!valid(id))return;
+   designVersion=result.revision;
+   feedback.textContent='Tema publicado. Volta a entrar na loja para ver as alterações.';
+  }catch(e){if(valid(id))feedback.textContent=e.message;}
+  finally{submit.disabled=false;}
+ };
+ function reset(){
+  session++;selected=null;payments=[];shopsById.clear();
+  for(const id of ['pauseShop','appearance','offerForm']){const node=el(id);if(node.close){node.close();node.querySelector('form').reset();}else node.reset();}
+  for(const id of ['opsFeedback','offerList','payments','opsGross','opsCount','opsPayers','appServices','endpoints','domainStatus','baseAddress','pauseTitle','pauseInfo','pauseError'])el(id).replaceChildren();
+  el('revenueMonth').value=maputo(new Date().toISOString()).slice(0,7);
+  el('offerExpiry').min=maputo(new Date().toISOString());
+  select('stores');
+ }
+ reset();
+ return {reset};
+}
+const $=id=>document.getElementById(id);
 const labels={pilot:'Piloto',active:'Activo',trial:'Em teste',expired:'Expirado',pending:'Por activar',suspended:'Suspenso'};
 const date=value=>new Date(value).toLocaleDateString('pt-MZ',{timeZone:'Africa/Maputo'});
 const isoDay=value=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Maputo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));
@@ -161,6 +559,11 @@ function initStaffTools({request,reload,workspace=null}){
      <option value="mpesa">M-Pesa</option><option value="emola">e-Mola</option><option value="bank">Transferência</option>
     </select></label>
     <label>Referência da transacção<input id="subscriptionReference" maxlength="120"></label>
+    <div id="grantOffer" hidden>
+     <label>Cupão de desconto<select id="grantCoupon"><option value="">Sem cupão</option></select></label>
+     <label hidden>Preço antes do desconto (MT)<input id="grantGross" type="number" min="0.01" max="1000000" step=".01"></label>
+     <p id="grantQuote" role="status"></p>
+    </div>
     <label>Valor recebido ou equivalente em MT<input id="subscriptionAmount" type="number" min="0" step="0.01"></label>
     <p class="muted">Confirma o recebimento na conta do vendedor antes de activar um acesso pago. Este formulário não cobra o cliente.</p>
     <label id="paypalCheck" hidden><input type="checkbox" id="confirmedPaypal"> Simular confirmação de pagamento fictício. Usa o ID de teste TESTE000000000001.</label>
@@ -188,12 +591,12 @@ function initStaffTools({request,reload,workspace=null}){
  technical.onclose=()=>{$('supportForm').reset();$('diagnosis').textContent='';};
  async function diagnose(uid){
   const health=await request('/admin/businesses/'+encodeURIComponent(uid)+'/health');
-  return ['shopify','meta'].map(key=>{
+  return 'Acesso da loja · '+(labels[health.access] || 'Consultar estado')+' \n'+['shopify','meta'].map(key=>{
    const item=health[key];
    const state=!item.connected?'sem ligação':item.failed?'falha na sincronização':item.pending?'importação em curso':'ligada';
    const last=item.lastSync?new Date(item.lastSync).toLocaleString('pt-MZ',{timeZone:'Africa/Maputo'}):'sem sincronização registada';
-   return (key==='shopify'?'Shopify':'Meta Ads')+' · '+state+' · '+last;
-  }).join(' | ');
+   return (key==='shopify'?'Shopify':'Meta Ads')+' · '+state+' · '+last+'\n'+(!item.connected?'Confirma a autorização em Perfil → Integrações.':item.failed?'Confirma as permissões e pede à loja para voltar a sincronizar.':item.pending?'Aguarda o fim da importação antes de repetir.':'Ligação disponível.');
+  }).join('\n');
  }
  $('supportForm').onsubmit=async event=>{
   event.preventDefault();
@@ -205,30 +608,70 @@ function initStaffTools({request,reload,workspace=null}){
  };
  technical.querySelector('input').oninput=()=>{$('diagnosis').textContent='';};
 
+ let offers=[],offerRequest=0;
+ const coupon=$('grantCoupon'),gross=$('grantGross'),quote=$('grantQuote'),amount=$('subscriptionAmount');
+ function updateQuote(){
+  const offer=offers.find(item=>item.code===coupon.value);
+  gross.parentElement.hidden=!offer;
+  gross.required=!!offer;
+  quote.textContent='';
+  if(offer){
+   const expected=Math.round(Math.round(Number(gross.value)*100)*(100-offer.percent)/100)/100;
+   if(expected>0)quote.textContent='Confirma o recebimento de '+expected.toFixed(2).replace('.',',')+' MT. O cupão só é usado quando guardas o acesso.';
+   amount.setCustomValidity(expected>0 && Number(amount.value)===expected?'':'Confirma o valor com o desconto aplicado.');
+  }else amount.setCustomValidity('');
+ }
+ async function getOffers(){
+  const current=++offerRequest;
+  offers=[];coupon.replaceChildren(new Option('Sem cupão',''));updateQuote();
+  try{
+   let after=null;
+   do{
+    const response=await request('/admin/promotions'+(after?'?after='+encodeURIComponent(after):''));
+    if(current!==offerRequest)return;
+    offers.push(...response.offers.filter(item=>item.enabled && item.used<item.limit && Date.parse(item.expiresAt)>Date.now()));
+    after=response.after;
+   }while(after && offers.length<1000);
+   for(const item of offers)coupon.add(new Option(item.code+' · '+item.percent+'%',item.code));
+  }catch{if(current===offerRequest)quote.textContent='Não foi possível carregar os cupões.';}
+ }
+ coupon.onchange=gross.oninput=amount.oninput=updateQuote;
  function updateMethod(){
   const paypal=$('subscriptionMethod').value==='paypal';
+  const allow=$('subscriptionStatus').value==='active' && $('subscriptionMethod').value!=='manual';
+  $('grantOffer').hidden=!allow;
+  if(!allow)coupon.value='';
+  updateQuote();
   $('paypalCheck').hidden=!paypal;
   $('confirmedPaypal').checked=false;
-  $('confirmedPaypal').required=$('subscriptionReference').required=$('subscriptionAmount').required=paypal;
-  $('subscriptionAmount').min=paypal?'0.01':'0';
+  $('confirmedPaypal').required=$('subscriptionReference').required=paypal;
+  amount.required=allow;
+  amount.min=allow?'0.01':'0';
+  $('subscriptionMethod').disabled=$('subscriptionStatus').value!=='active';
+  for(const input of [amount,$('subscriptionReference')]){
+   input.parentElement.hidden=!allow;
+   if(!allow)input.value='';
+  }
+  $('subscriptionExpiry').required=$('subscriptionStatus').value!=='suspended';
   $('subscriptionReference').placeholder=paypal?'ID PayPal de 17 ou 19 caracteres':'Opcional';
  }
  function edit(row){
-  form.reset();updateMethod();
+  form.reset();void getOffers();
   form.hidden=false;
   form.dataset.revision=String(row.access.revision);
   $('grantTitle').textContent='Gerir acesso · '+(row.businessName || row.email || row.uid);
   $('subscriptionUid').value=row.uid;
   $('subscriptionPlan').replaceChildren(...account.plans.map(plan=>new Option(plan.name,plan.id)));
   $('subscriptionPlan').value=row.access.planId;
-  $('subscriptionStatus').value=['active','trial','suspended'].includes(row.access.status)?row.access.status:'active';
-  $('subscriptionExpiry').value=row.access.expiresAt?isoDay(row.access.expiresAt):'';
-  message.textContent='';
+  $('subscriptionStatus').value=row.access.status==='trial'?'trial':'active';
+  $('subscriptionExpiry').value=Date.parse(row.access.expiresAt)>Date.now()?isoDay(row.access.expiresAt):'';
+  updateMethod();message.textContent='';
   form.scrollIntoView({block:'start'});
  }
  function draw(){
   const pending=row=>row.activationRequestStatus==='pending';
   const search=$('staffSearch').value.trim().toLowerCase(),filter=$('staffFilter').value;
+  panel.dispatchEvent(new CustomEvent('business-list',{detail:{rows,after}}));
   $('staffTotal').textContent=rows.length;
   $('staffRequests').textContent=rows.filter(pending).length;
   $('staffActive').textContent=rows.filter(row=>['active','trial'].includes(row.access.status)).length;
@@ -245,8 +688,8 @@ function initStaffTools({request,reload,workspace=null}){
    const [contact,plan]=item.querySelectorAll('small');
    contact.textContent=row.businessName && row.email?row.email:row.uid;
    const badge=item.querySelector('b');
-   badge.textContent=row.accountStatus?'Em encerramento':pending(row)?'Pedido de acesso':labels[row.access.status];
-   badge.dataset.state=pending(row)?'pending':row.access.status;
+   badge.textContent=row.accountStatus?'Em encerramento':row.paused?'Suspenso':pending(row)?'Pedido de acesso':labels[row.access.status];
+   badge.dataset.state=row.paused?'suspended':pending(row)?'pending':row.access.status;
    plan.textContent=(account.plans.find(p=>p.id===row.access.planId)?.name || 'Sem plano')+(row.access.expiresAt?' · '+date(row.access.expiresAt):'');
    const usage=document.createElement('small');
    const counts=row.usage?.counts;
@@ -270,6 +713,12 @@ function initStaffTools({request,reload,workspace=null}){
     try{note.textContent=await diagnose(row.uid);}catch(error){note.textContent=error.message;}
     finally{health.disabled=false;}
    };
+   if(!embedded && !row.protected && !row.accountStatus){
+    const action=document.createElement('button');
+    action.type='button';action.className='toggle-pause';action.textContent=row.paused?'Reabrir':'Suspender';
+    action.onclick=()=>row.requiresNewPlan?edit(row):panel.dispatchEvent(new CustomEvent('change-access',{detail:row}));
+    grant.parentElement.append(action);
+   }
    list.append(item);
   }
   if(!list.children.length)list.textContent='Nenhuma conta encontrada nesta lista.';
@@ -296,6 +745,7 @@ function initStaffTools({request,reload,workspace=null}){
   try{
    const health=await request('/admin/health');
    if(current!==session)return;
+   panel.dispatchEvent(new CustomEvent('platform-health',{detail:health}));
    $('platformHealth').textContent=(health.mode==='pilot'?'Modo piloto':'Modo comercial')+' · Cobrança manual · Documentos legais '+(health.legalApproved?'publicados':'por validar');
    await businesses();
   }catch(error){if(current===session)message.textContent=error.message;}
@@ -307,6 +757,13 @@ function initStaffTools({request,reload,workspace=null}){
  $('moreBusinesses').onclick=()=>businesses(false);
  $('cancelGrant').onclick=()=>{form.hidden=true;form.reset();message.textContent='';};
  $('subscriptionMethod').onchange=updateMethod;
+ $('subscriptionStatus').onchange=()=>{
+  if($('subscriptionStatus').value!=='active'){
+   $('subscriptionMethod').value='manual';amount.value=$('subscriptionReference').value='';
+   if($('subscriptionStatus').value==='suspended')$('subscriptionExpiry').value='';
+  }
+  updateMethod();
+ };
  form.onsubmit=async event=>{
   event.preventDefault();
   if(!form.reportValidity() || !account?.admin)return;
@@ -314,6 +771,7 @@ function initStaffTools({request,reload,workspace=null}){
   const uid=$('subscriptionUid').value;
   const body={requestId:'demo',revision:Number(form.dataset.revision),planId:$('subscriptionPlan').value,
    status:$('subscriptionStatus').value,expiresOn:$('subscriptionExpiry').value,method:$('subscriptionMethod').value,
+   ...(coupon.value?{coupon:coupon.value,grossAmount:Number(gross.value)}:{}),
    reference:$('subscriptionReference').value.trim(),...($('subscriptionAmount').value?{amount:Number($('subscriptionAmount').value)}:{})};
   button.disabled=true;
   try{
@@ -336,8 +794,8 @@ function initStaffTools({request,reload,workspace=null}){
    auditAfter=result.after;$('moreEvents').hidden=!auditAfter;
    for(const event of result.events){
     const p=document.createElement('p');
-    const action=event.action==='integrations.checked'?'Consulta de integrações':event.action==='subscription.changed'?'Alteração de acesso':event.action;
-    p.textContent=[new Date(event.at).toLocaleString('pt-MZ',{timeZone:'Africa/Maputo'}),action,'Equipa '+event.actorId,'Negócio '+event.targetUid,labels[event.next?.status],event.next?.method==='paypal'?'PayPal confirmado manualmente · '+event.next.amount+' MT · '+event.next.reference:''].filter(Boolean).join(' · ');
+    const action=({'integrations.checked':'Consulta de integrações','subscription.changed':'Alteração de acesso','access.paused':'Loja suspensa','access.resumed':'Loja reaberta','promotion.created':'Criação de cupão','promotion.changed':'Alteração de cupão','appearance.changed':'Alteração do tema'})[event.action] || event.action;
+    p.textContent=[new Date(event.at).toLocaleString('pt-MZ',{timeZone:'Africa/Maputo'}),action,'Equipa '+event.actorId,event.targetUid?'Negócio '+event.targetUid:'',event.reason,event.next?.code,event.next?.coupon,event.next?.palette,labels[event.next?.status],event.next?.method==='paypal'?'PayPal confirmado manualmente · '+event.next.amount+' MT · '+event.next.reference:''].filter(Boolean).join(' · ');
     log.append(p);
    }
    if(!log.children.length)log.textContent='Sem registos.';
@@ -346,7 +804,7 @@ function initStaffTools({request,reload,workspace=null}){
  $('loadPlatformAudit').onclick=()=>audit();
  $('moreEvents').onclick=()=>audit(true);
  function reset(){
-  session++;listRequest++;account=null;rows=[];after=auditAfter=null;
+  session++;listRequest++;offerRequest++;offers=[];coupon.replaceChildren(new Option('Sem cupão',''));updateQuote();account=null;rows=[];after=auditAfter=null;
   technical.close();support.hidden=launch.hidden=true;
   if(embedded)panel.close();else panel.hidden=true;
   $('staffSearch').value=$('staffFilter').value='';
@@ -356,7 +814,7 @@ function initStaffTools({request,reload,workspace=null}){
   $('moreBusinesses').hidden=$('moreEvents').hidden=true;
   panel.querySelector('details').open=false;
  }
- return {reset,show,apply(value){
+ return {reset,show,refresh:businesses,apply(value){
   if(account && (account.uid!==value.uid || account.admin!==value.admin || account.canDiagnose!==value.canDiagnose))reset();
   account=value;
   launch.hidden=!embedded || !account.admin;
@@ -373,15 +831,44 @@ const rows=names.map((businessName,i)=>({
  access:{planId:['pilot','business','standard','standard'][i],status:['pending','active','expired','trial'][i],
  expiresAt:i?new Date(now+[0,30,-2,7][i]*86400000).toISOString():null,revision:0}
 }));
-const events=[],receipts=new Set();
+const events=[],receipts=new Set(),offers=[],redemptions=new Set();
+let design={palette:'jade',mark:'parcel',revision:0};
 let admin=true;
 async function request(path,options={}){
- if(path==='/admin/health')return {mode:'commercial',legalApproved:false};
+ const input=JSON.parse(options.body || '{}');
+ if(path==='/admin/health')return {mode:'commercial',baseUrl:'https://painel.example',firebaseConfigured:true,legalApproved:false};
+ if(path==='/account/appearance')return design;
+ if(path==='/admin/appearance'){
+  design={...input,revision:design.revision+1};
+  events.unshift({at:new Date().toISOString(),action:'appearance.changed',actorId:'gestao',next:design});
+  return design;
+ }
+ if(path==='/admin/receipts')return {receipts:events.filter(e=>e.action==='subscription.changed' && e.next.status==='active' && e.next.amount>0 && e.next.method!=='manual').map(e=>({...e.next,uid:e.targetUid,at:e.at}))};
+ if(path==='/admin/promotions'){
+  if(!options.body)return {offers};
+  if(offers.some(o=>o.code===input.code))throw new Error('Já existe esse cupão.');
+  const offer={...input,used:0,enabled:true,revision:1,expiresAt:new Date(input.expiresOn+'T23:59:59+02:00').toISOString()};
+  offers.push(offer);
+  events.unshift({at:new Date().toISOString(),action:'promotion.created',actorId:'gestao',next:offer});
+  return offer;
+ }
+ if(path.endsWith('/state')){
+  const offer=offers.find(o=>o.code===path.split('/')[3]);
+  offer.enabled=input.enabled;offer.revision++;
+  return offer;
+ }
  if(path==='/admin/businesses')return {businesses:rows};
  if(path==='/admin/audit')return {events};
  const row=rows.find(item=>item.uid===path.split('/')[3]);
  if(!row)throw new Error('Código fictício não encontrado. Usa loja01, loja02, loja03 ou loja04.');
  const event={at:new Date().toISOString(),actorId:admin?'Administração':'Apoio',targetUid:row.uid};
+ if(path.endsWith('/pause')){
+  if(input.paused)row.previous=row.access.status;
+  row.paused=input.paused;
+  row.access.status=input.paused?'suspended':row.previous || 'pending';
+  events.unshift({...event,action:input.paused?'access.paused':'access.resumed',reason:input.reason});
+  return {ok:true};
+ }
  if(path.endsWith('/health')){
   events.unshift({...event,action:'integrations.checked'});
   return {shopify:{connected:true,lastSync:new Date(now-900000).toISOString()},meta:{connected:row.uid!=='loja01',failed:row.uid==='loja02'}};
@@ -395,6 +882,13 @@ async function request(path,options={}){
    if(receipts.has(body.reference))throw new Error('Esta referência de exemplo já foi usada.');
    receipts.add(body.reference);
   }
+  if(body.coupon){
+   const offer=offers.find(o=>o.code===body.coupon);
+   const key=row.uid+':'+body.coupon;
+   if(!offer?.enabled || offer.used>=offer.limit || Date.parse(offer.expiresAt)<Date.now() || redemptions.has(key))throw new Error('Cupão indisponível.');
+   redemptions.add(key);offer.used++;
+  }
+  row.paused=body.status==='suspended';
   row.access={status:body.status,planId:body.planId,expiresAt,revision:body.revision+1};row.activationRequestStatus='resolved';
   events.unshift({...event,action:'subscription.changed',next:body});
   return {ok:true};
@@ -402,8 +896,9 @@ async function request(path,options={}){
  throw new Error('Operação indisponível na demonstração.');
 }
 const demo=initStaffTools({request,workspace:$('admin')});
+const operations=initConsole({request,tools:demo});
 function selectRole(isAdmin){
- admin=isAdmin;demo.reset();
+ admin=isAdmin;demo.reset();operations.reset();
  $('role').textContent=admin?'Administração':'Apoio técnico';
  $('heading').textContent=admin?'Negócios e acessos':'Apoio às lojas';
  $('supportNote').hidden=admin; $('simulate').hidden=!admin; $('simulation').close();
@@ -414,5 +909,5 @@ $('agent').onclick=()=>selectRole(false);
 $('owner').onclick=()=>selectRole(true);
 selectRole(true);
 
-$('simulate').onclick=()=>{const f=$('simulation').querySelector('iframe');f.srcdoc="<!doctype html>\n<html lang=\"pt-MZ\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\">\n<title>Simulador de preços · Painel do Negócio<\/title>\n<style>\n*{box-sizing:border-box}\nbody{margin:0;--ink:#102f3b;--muted:#506573;--green:#006f57;--line:#dbe7e8;color:var(--ink);background:#f2f7f7;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}\nheader{background:white;border-bottom:1px solid var(--line)}\nheader>div,main{width:min(940px,92%);margin:auto}\nheader>div,.brand,.actions,.terms,.field,.setting,.costs div{display:flex;align-items:center;justify-content:space-between;gap:12px}\nheader>div{padding:14px 0}.brand{font-size:17px;letter-spacing:-.5px;font-weight:750}.actions{gap:8px}\nh1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,34px);letter-spacing:-1.15px;line-height:1.15;margin:25px 0 6px}\nh2{font-size:21px;letter-spacing:-.55px}.note,small,footer{color:var(--muted)}small{display:block;font-size:13px;font-weight:450}\nbutton,input,select{font:inherit;color:inherit}\nbutton,select,.field{background:#fff;border:1px solid #bfd0d5;border-radius:10px}\nbutton{font-size:13px;font-weight:650;cursor:pointer;padding:10px 14px}\nbutton:hover{background:#f0fcf8}\nbutton:focus-visible,summary:focus-visible,select:focus-visible,.field:focus-within,input[type=radio]:focus-visible{outline:3px solid #2eb489;outline-offset:2px}\n.choices{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:white;margin-top:16px}\n.columns,.option{display:grid;grid-template-columns:1.05fr 1fr 1fr;align-items:center;padding:12px 26px;gap:12px}\n.columns{font-size:14px;background:#e5eeee;font-weight:650}\n.option{position:relative;border-top:1px solid var(--line);cursor:pointer}\n.option:hover{background:#f4faf8}.option:has(:checked){background:#e3f8ef;box-shadow:inset 4px 0 var(--green);color:#045a49}\n.option>span:first-child{display:flex;align-items:center;gap:12px}\n.option strong{display:block;font-size:18px;letter-spacing:-.3px}\ninput[type=radio]{width:19px;height:19px;flex-shrink:0;margin:0;accent-color:var(--green);cursor:pointer}\n#compare,#dbResult.warn{color:#784313;background:#fff2da}\n#compare{display:flex;gap:10px;align-items:center;font-size:14px;padding:13px 22px;border-top:1px solid #eadfc9}\n#compare:before{content:\"i\";display:grid;place-items:center;flex:none;border:1.5px solid currentColor;font:bold 15px Georgia,serif;width:19px;height:19px;border-radius:50%}\n.results{background:#112f40;color:white;border-radius:18px;margin:18px 0;padding:20px 26px}\n.terms{flex-wrap:wrap}.setting{font-size:14px;font-weight:550}.setting .field{width:96px}\n.field{gap:5px;min-width:0;padding:0 10px;font-size:13px;color:var(--muted)}\ninput[type=number]{border:0;outline:none;min-width:0;width:100%;height:40px;font-size:16px;background:none;color:var(--ink);font-weight:650}\n#cashflow{color:#cbdee5;font-size:14px;margin:5px 0 14px}\n.ledger{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;border-block:1px solid #ffffff36;padding:15px 0;margin:10px 0 14px}\n.ledger div{display:grid;gap:3px;align-content:start;min-width:0}\n.ledger div+div{border-left:1px solid #ffffff36;padding-left:18px}\n.ledger span{font-size:14px;color:#d0e4eb}\n.ledger strong{font-size:clamp(20px,3vw,29px);letter-spacing:-.7px;overflow-wrap:anywhere;line-height:1.3}\n#gain{color:#a7f5d6}#gain.negative,#error,#dbWarn{color:#ffd4b9}\n#tip{font-weight:650}#dbWarn{margin:8px 0}#assumptions{color:#cbdee5;font-size:13px;margin-top:5px}\ndetails{margin:10px 0;padding:0 22px;background:white;border:1px solid var(--line);border-radius:14px}\ndetails[open]{padding-bottom:18px}\nsummary{font-size:16px;font-weight:650;padding:16px 0;cursor:pointer;letter-spacing:-.3px}\ndetails p{margin-top:6px;font-size:14px;color:var(--muted)}\n.details-grid,.datagrid,.pricegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;margin:16px 0}\n.pricegrid{grid-template-columns:repeat(3,minmax(0,1fr))}\ndetails label{display:grid;grid-template-columns:1fr minmax(100px,36%);align-items:center;gap:12px;font-weight:600;font-size:14px}\n.pricegrid label{display:block}.pricegrid .field{margin-top:6px}\ninput:invalid{color:#902f20}.field:has(input:invalid){border-color:#bd402e}\n#cheap{background:#e3f6f0;color:#095a4d;border-color:#94c5b6}\n.costs{margin:12px 0;display:grid;gap:5px;font-size:14px;max-width:500px}\n.costs div{border-bottom:1px solid var(--line);padding:5px 0}\ntable{margin-top:14px;width:100%;border-collapse:collapse;font-size:14px}\nth,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line)}\nth{font-size:13px;color:var(--muted);font-weight:600}th:first-child,td:first-child{text-align:left}tr[data-current]{background:#e3f6f0;color:#095a4d;font-weight:700}td.loss{color:#9d3c2e}td:first-child{font-weight:700}\nselect{font-size:16px;padding:10px;width:min(100%,250px)}\n#dbResult{padding:14px;background:#e7f7f4;color:#095a4d;border-radius:10px}\na{color:#0b6b5e}footer{font-size:13px;margin:18px 0 30px}[hidden]{display:none!important}\n@media(max-width:740px){\n .details-grid,.datagrid,.pricegrid{grid-template-columns:1fr;gap:12px}\n .pricegrid label{display:grid}.columns,.option{gap:7px;padding:11px 14px}\n .columns{font-size:13px}.option strong{font-size:16px}.option>span:first-child{gap:7px}\n .results{padding:16px 18px}details{padding:0 16px}\n .ledger div+div{padding-left:10px}.ledger span{font-size:13px}\n .setting{flex:1 0 100%}#print{display:none}\n thead{display:none}table,tbody{display:block}\n tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:12px 10px;border-top:1px solid var(--line)}\n td{display:block;border:0;text-align:left;padding:0}td:first-child{grid-column:1/-1}\n td:not(:first-child)::before{display:block;content:attr(data-label);font-size:12px;color:var(--muted);font-weight:450}\n td:first-child::after{content:' lojas'}td[data-one]::after{content:' loja'}\n}\n@media(max-width:540px){\n body{font-size:14px}.brand{font-size:15px;gap:7px}.brand svg{width:29px}\n header>div{padding:10px 0}button{padding:10px;font-size:12px}\n h1{margin-top:19px}h2{font-size:19px}\n .columns,.option{grid-template-columns:1.18fr 1fr 1fr;text-align:right;padding:11px 12px}\n .columns{font-size:12px;line-height:1.3}.columns span:first-child,.option>span:first-child{text-align:left}\n .option strong{font-size:14px;letter-spacing:-.25px}.option small{font-size:12px}\n .option>span:first-child{gap:6px}.option input{width:16px;height:16px}\n #compare{font-size:13px;padding:11px 13px;align-items:start}\n .terms{gap:7px}\n .ledger{display:grid;grid-template-columns:1fr;gap:5px;padding:12px 0;margin:10px 0}\n .ledger div{display:flex;align-items:center;justify-content:space-between}\n .ledger div+div{border:0;padding:0}.ledger strong{font-size:17px}.ledger div:last-child strong{font-size:21px}\n #cashflow{font-size:13px;margin-bottom:10px}summary{font-size:15px}\n}\n@media(max-width:355px){.brand svg{display:none}.option,.columns{padding-inline:8px;gap:4px}.option strong{font-size:13px}.option small{font-size:11px}.option>span:first-child{gap:4px}.option input{width:14px;height:14px}}\n@media print{*{print-color-adjust:exact}header>div,main{width:100%}button,footer,details:not([open]){display:none}details,.results,.choices{break-inside:avoid}body{font-size:12px}.results{background:white;border:1px solid var(--line)}.results,.results *{color:var(--ink)!important}}\n<\/style>\n<\/head>\n<body>\n<header><div><div class=\"brand\"><svg width=\"34\" height=\"34\" viewBox=\"0 0 34 34\" aria-hidden=\"true\"><rect width=\"34\" height=\"34\" rx=\"10\" fill=\"#132d40\"/><path d=\"M9 25V17M17 25V12M25 25V8\" stroke=\"#abf0d8\" stroke-width=\"4\" stroke-linecap=\"round\"/><\/svg>Painel do Negócio<\/div>\n<div class=\"actions\"><button id=\"reset\">Repor exemplo<\/button><button id=\"print\">Imprimir / PDF<\/button><\/div><\/div><\/header>\n<main>\n<h1>Quanto paga cada loja?<\/h1>\n<p class=\"note\">Escolhe um plano para veres quanto te sobra por mês. Os valores são exemplos.<\/p>\n<section class=\"choices\" aria-label=\"Comparar planos por loja\">\n<div class=\"columns\"><span>Plano<\/span><span>Cada pagamento<\/span><span>Equivale por mês<\/span><\/div>\n<label class=\"option\">\n <span><input type=\"radio\" name=\"period\" value=\"0\" checked><span><strong>Mensal<\/strong><small>1 mês<\/small><\/span><\/span>\n <span><strong id=\"total0\"><\/strong><small id=\"totalMT0\"><\/small><\/span>\n <span><strong id=\"equiv0\"><\/strong><small id=\"equivMT0\"><\/small><\/span>\n<\/label>\n<label class=\"option\">\n <span><input type=\"radio\" name=\"period\" value=\"1\" ><span><strong>Trimestral<\/strong><small>3 meses<\/small><\/span><\/span>\n <span><strong id=\"total1\"><\/strong><small id=\"totalMT1\"><\/small><\/span>\n <span><strong id=\"equiv1\"><\/strong><small id=\"equivMT1\"><\/small><\/span>\n<\/label>\n<label class=\"option\">\n <span><input type=\"radio\" name=\"period\" value=\"2\" ><span><strong>Anual<\/strong><small>12 meses<\/small><\/span><\/span>\n <span><strong id=\"total2\"><\/strong><small id=\"totalMT2\"><\/small><\/span>\n <span><strong id=\"equiv2\"><\/strong><small id=\"equivMT2\"><\/small><\/span>\n<\/label>\n<p id=\"compare\"><\/p>\n<\/section>\n<section class=\"results\" aria-live=\"polite\">\n<div class=\"terms\"><h2>Quanto te sobra por mês?<\/h2>\n<label class=\"setting\">Lojas que pagam<span class=\"field\"><input type=\"number\" id=\"stores\" value=\"10\" min=\"1\" max=\"1000000\" step=\"1\" required inputmode=\"numeric\"><\/span><\/label><\/div>\n<p id=\"error\" hidden><\/p>\n<div id=\"summary\">\n<p id=\"cashflow\"><\/p>\n<div class=\"ledger\">\n<div><span>Receita mensal<\/span><strong id=\"revenue\"><\/strong><\/div>\n<div><span>Despesas mensais<\/span><strong id=\"expenses\"><\/strong><\/div>\n<div><span id=\"gainTitle\">Resultado antes de impostos<\/span><strong id=\"gain\"><\/strong><\/div>\n<\/div>\n<p id=\"tip\"><\/p>\n<p id=\"assumptions\"><\/p>\n<p id=\"dbWarn\" hidden><\/p>\n<\/div>\n<\/section>\n<details id=\"settings\"><summary>Ajustar os preços e o câmbio<\/summary>\n<p>Escreve o total que cada loja paga de uma vez. Neste exemplo, todas as lojas escolhem o mesmo plano.<\/p>\n<div class=\"pricegrid\">\n<label>Por 1 mês<span class=\"field\"><input type=\"number\" id=\"price0\" aria-label=\"Preço mensal em USD\" value=\"10\" min=\"0\" max=\"1000000\" step=\".01\" required inputmode=\"decimal\">USD<\/span><\/label>\n<label>Por 3 meses<span class=\"field\"><input type=\"number\" id=\"price1\" aria-label=\"Preço trimestral em USD\" value=\"24\" min=\"0\" max=\"1000000\" step=\".01\" required inputmode=\"decimal\">USD<\/span><\/label>\n<label>Por 12 meses<span class=\"field\"><input type=\"number\" id=\"price2\" aria-label=\"Preço anual em USD\" value=\"99\" min=\"0\" max=\"1000000\" step=\".01\" required inputmode=\"decimal\">USD<\/span><\/label>\n<\/div>\n<label><span>Câmbio em MT por dólar<small>Taxa hipotética. Evita contar a conversão duas vezes.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"exchange\" value=\"64\" min=\".01\" max=\"100000\" step=\".01\" required inputmode=\"decimal\">MT<\/span><\/label><\/details>\n<details id=\"costSettings\"><summary>Ver e ajustar as despesas<\/summary>\n<div class=\"terms\"><p>Despesas por mês, em meticais.<\/p><button id=\"cheap\">Testar custos baixos<\/button><\/div>\n<p>O exemplo de custos baixos usa 1 800 MT fixos e 50 MT por loja.<\/p>\n<div class=\"details-grid\">\n<label><span>Custos fixos<small>Manutenção, ferramentas de IA, alojamento e equipa fixa. Exclui as operações do Firestore simuladas abaixo.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"fixed\" min=\"0\" max=\"100000000\" step=\".01\" value=\"6000\" required inputmode=\"decimal\">MT<\/span><\/label>\n<label><span>Custo adicional por loja<small>Apoio, utilização e custos por pagamento de valor fixo.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"variable\" min=\"0\" max=\"100000000\" step=\".01\" value=\"150\" required inputmode=\"decimal\">MT<\/span><\/label>\n<label><span>Taxas e câmbio<small>Reserva sobre a receita. Ajusta às condições do teu fornecedor.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"fees\" min=\"0\" max=\"99.99\" step=\".01\" value=\"8\" required inputmode=\"decimal\">%<\/span><\/label>\n<\/div>\n<div id=\"costTotals\" class=\"costs\">\n<div>Despesas fixas <b id=\"fixedOut\"><\/b><\/div>\n<div id=\"variableLine\"><span id=\"variableLabel\"><\/span><b id=\"variableOut\"><\/b><\/div>\n<div>Taxas e câmbio <b id=\"feeOut\"><\/b><\/div>\n<div>Base de dados <b id=\"dbOut\"><\/b><\/div>\n<div><b>Total mensal<\/b><b id=\"expenseTotal\"><\/b><\/div>\n<\/div>\n<\/details>\n<details><summary>Comparar resultados com mais lojas<\/summary>\n<label><span>Margem desejada<small>Parte da receita que pretendes conservar depois dos custos.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"target\" min=\"0\" max=\"99.99\" step=\".01\" value=\"40\" required inputmode=\"decimal\">%<\/span><\/label>\n<div id=\"scenarios\">\n<p>Com o preço escolhido, a tua margem é <strong id=\"margin\"><\/strong>. <span id=\"targetNote\"><\/span> <strong id=\"minPrice\"><\/strong> por mês.<\/p>\n<table><thead><tr><th>Lojas<\/th><th>Receita<\/th><th>Resultado<\/th><th>Margem<\/th><th>Mínimo mensal por loja<\/th><\/tr><\/thead><tbody id=\"rows\"><\/tbody><\/table><p>O consumo total da base de dados mantém-se igual neste exemplo. Se mudares o número de lojas, revê também o consumo previsto.<\/p>\n<\/div><\/details>\n<details id=\"fire\"><summary>Estimar o custo da base de dados<\/summary>\n<div class=\"terms\"><b>Plano do Firestore<\/b>\n<select id=\"plan\" aria-label=\"Plano do Firestore\"><option value=\"spark\">Spark · gratuito<\/option><option value=\"blaze\">Blaze · facturação por uso<\/option><\/select><\/div>\n<p class=\"note\">Indica o total diário de documentos lidos e gravados em todas as lojas e tarefas automáticas do projecto. Usa dados da consola do Firebase, se disponíveis.<\/p>\n<div class=\"datagrid\">\n<label><span>Leituras por dia<small>50 000 gratuitas por dia<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"reads\" value=\"30000\" required min=\"0\" max=\"10000000000\" step=\"1\" inputmode=\"numeric\"><\/span><\/label>\n<label><span>Gravações por dia<small>20 000 gratuitas por dia<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"writes\" value=\"5000\" required min=\"0\" max=\"10000000000\" step=\"1\" inputmode=\"numeric\"><\/span><\/label>\n<label><span>Por 100 000 leituras<small>Exemplo de tarifa em USD<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"readRate\" value=\"0.06\" required min=\"0\" max=\"1000\" step=\"0.000001\" inputmode=\"decimal\">USD<\/span><\/label>\n<label><span>Por 100 000 gravações<small>Exemplo de tarifa em USD<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"writeRate\" value=\"0.18\" required min=\"0\" max=\"1000\" step=\"0.000001\" inputmode=\"decimal\">USD<\/span><\/label>\n<\/div>\n<p id=\"dbResult\" aria-live=\"polite\"><\/p>\n<p class=\"note\">Simular o Blaze aqui não activa a facturação. Tarifas ilustrativas, sem confirmação para a tua região. Pressupõe uma única base de dados elegível para a franquia gratuita e 30 dias com o mesmo consumo. As franquias renovam-se diariamente. Um pico pode esgotar o limite mesmo que a média do mês seja baixa.<\/p>\n<p class=\"note\">A estimativa abrange apenas leituras e gravações. Verifica também eliminações, armazenamento, tráfego, cópias de segurança e outros serviços. Consulta os <a href=\"https://firebase.google.com/docs/firestore/quotas\" target=\"_blank\" rel=\"noopener noreferrer\">limites oficiais do Firebase<\/a> e as <a href=\"https://cloud.google.com/firestore/pricing\" target=\"_blank\" rel=\"noopener noreferrer\">tarifas do Firestore por região<\/a>.<\/p>\n<\/details>\n<details><summary>Como são feitas as contas?<\/summary>\n<p>Multiplicamos as lojas pagantes pelo preço mensal equivalente em meticais para obter a receita. Subtraímos o Firestore no cenário Blaze, os custos fixos, os custos adicionais por loja e a reserva para taxas e câmbio. A margem é a percentagem da receita que sobra. Se a receita for zero, a margem fica em branco.<\/p>\n<p>Para o preço mínimo, dividimos os custos fixos e o consumo mensal adicional do Firestore pelas lojas, somamos o custo adicional por loja e dividimos pela parte da receita que sobra depois de descontar as percentagens de taxas e margem desejada. Arredondamos o mínimo para cima até ao metical inteiro. O ponto de equilíbrio também é arredondado para cima, até à loja inteira.<\/p>\n<p>Revê os valores quando mudares de plano de alojamento ou precisares de mais pessoas para apoio. Inclui os gastos com ferramentas e o tempo da equipa uma única vez. Os valores iniciais são hipóteses para planeamento. Confirma as comissões, os custos de conversão e os impostos aplicáveis antes de fixares o preço.<\/p><\/details>\n<footer>Esta simulação funciona sem Internet. Os dados permanecem nesta página enquanto estiver aberta. Os links para os fornecedores requerem Internet.<\/footer>\n<\/main>\n<script>\nconst byId=id=>document.getElementById(id);\nconst show=(id,value)=>byId(id).textContent=value;\nconst number=(x,places=2)=>x.toLocaleString('pt-MZ',{maximumFractionDigits:places,useGrouping:true});\nconst mt=x=>number(x)+' MT';\nconst usd=x=>number(x,4)+' USD';\nconst pct=x=>number(x,1)+'%';\nconst fields=[...document.querySelectorAll('input[type=number]')];\nconst periods=[...document.querySelectorAll('input[type=radio]')];\nconst months=[1,3,12];\nconst ceil=x=>Math.ceil(x-Number.EPSILON*4*Math.abs(x));\nfunction update(){\n const input=Object.fromEntries(fields.map(i=>[i.id,i.valueAsNumber]));\n const {stores:n,exchange,fixed,variable,fees,target,reads,writes,readRate,writeRate}=input;\n const prices=[input.price0,input.price1,input.price2];\n const period=periods.findIndex(el=>el.checked);\n const blaze=byId('plan').value==='blaze';\n let error='';\n if(fields.some(i=>!i.validity.valid)) error='Verifica os campos. Indica pelo menos uma loja, um câmbio positivo e contagens inteiras. Os restantes valores devem ser iguais ou superiores a zero.';\n else if(Math.round((fees+target)*100)>=10000) error='A soma das taxas e da margem desejada tem de ficar abaixo de 100%.';\n for(const id of ['summary','scenarios','costTotals','compare'])byId(id).hidden=!!error;\n byId('error').hidden=!error;show('error',error);\n for(const el of document.querySelectorAll('details')){\n  const invalid=el.querySelector('input:invalid');\n  if(invalid)el.open=true;\n }\n if(error){\n  show('dbResult','Revê os valores para actualizar a simulação.');\n  months.forEach((_,i)=>{for(const id of ['total','totalMT','equiv','equivMT'])show(id+i,'—')});\n  return;\n }\n const extraReads=Math.max(0,reads-50000),extraWrites=Math.max(0,writes-20000);\n const excess=extraReads+extraWrites>0;\n const dbUSD=30*(extraReads*readRate+extraWrites*writeRate)/100000;\n const dbMT=dbUSD*exchange;\n const dbCost=blaze?dbMT:0;\n const blocked=excess&&!blaze;\n const detail='Excesso diário de '+number(extraReads)+' leituras e '+number(extraWrites)+' gravações. ';\n const cost='No Blaze, a estimativa adicional é de '+usd(dbUSD)+' por mês ('+mt(dbMT)+').';\n byId('dbResult').classList.toggle('warn',blocked);\n show('dbResult',!excess?'O consumo indicado está dentro da franquia diária. Não há custo adicional de leituras ou gravações neste exemplo.':detail+(blocked?'O Spark pode bloquear as operações que ultrapassem a quota até à renovação diária. Não há cobrança automática. ':'')+cost);\n byId('dbWarn').hidden=!blocked;\n show('dbWarn','Consumo acima do limite Spark. A operação pode parar. Os resultados financeiros supõem continuidade do serviço. Consulta os custos da base de dados abaixo.');\n const price=prices[period]*exchange/months[period],overhead=fixed+dbCost;\n const unit=price*(1-fees/100)-variable;\n const equilibrium=unit>0?ceil(overhead/unit):unit===0&&overhead===0?0:null;\n const scenario=(k,amount=price)=>{\n  const gross=amount*k;\n  const profit=Math.round((gross*(1-fees/100)-overhead-variable*k)*1e8)/1e8;\n  const minimum=ceil((overhead/k+variable)*100/(100-fees-target));\n  return {gross,profit,minimum,margin:gross?pct(profit/gross*100):'—'};\n };\n months.forEach((m,i)=>{\n  show('total'+i,usd(prices[i]));\n  show('totalMT'+i,mt(prices[i]*exchange));\n  show('equiv'+i,usd(prices[i]/m));\n  show('equivMT'+i,mt(prices[i]*exchange/m));\n });\n const quarterly=prices[1]*4,annual=prices[2],delta=Math.round((annual-quarterly)*100)/100;\n show('compare','Quatro pagamentos de '+usd(prices[1])+' custam '+usd(quarterly)+' por ano. '+(delta===0?'O plano anual custa o mesmo.':'O plano anual de '+usd(annual)+' fica '+usd(Math.abs(delta))+(delta>0?' mais caro.':' mais barato.')));\n const {gross,profit,minimum,margin}=scenario(n);\n const expense=variable*n,commission=gross*fees/100;\n const shops=k=>number(k)+(k===1?' loja':' lojas');\n const interval=months[period];\n show('cashflow',interval===1?shops(n)+' × '+mt(price)+' por mês.':shops(n)+' × '+mt(price*interval)+' = '+mt(gross*interval)+' a cada '+interval+' meses. Dividimos esse valor por '+interval+' para calcular a média mensal.');\n show('gain',mt(profit));byId('gain').classList.toggle('negative',profit<0);\n show('gainTitle',profit<0?'Prejuízo mensal':profit===0?'Resultado mensal':'Sobra por mês');\n show('revenue',mt(gross));\n show('expenses',mt(overhead+expense+commission));show('expenseTotal',mt(overhead+expense+commission));\n show('fixedOut',mt(fixed));show('variableLabel',shops(n)+' × '+mt(variable));show('variableOut',mt(expense));\n show('feeOut',mt(commission));show('dbOut',mt(dbCost));\n show('margin',margin);\n show('minPrice',mt(minimum));\n show('targetNote','Para uma margem de '+number(target)+'%, cada loja deve pagar pelo menos');\n const conclusion=equilibrium===null?'Mesmo com mais lojas, este preço não cobre as despesas.':equilibrium===0?'Não há custos fixos a cobrir.':equilibrium>n?'Para cobrir as despesas, precisas de '+shops(equilibrium)+' no total.':'Com '+shops(equilibrium)+' já cobres as despesas.';\n show('tip',conclusion);\n show('assumptions','Exemplo antes de impostos. Câmbio de '+mt(exchange)+' por dólar, '+mt(fixed)+' fixos, '+mt(variable)+' por loja e '+pct(fees)+' para taxas.'+(dbCost?' A base de dados acrescenta '+mt(dbCost)+'.':''));\n const labels=['Lojas','Receita','Resultado','Margem','Mínimo mensal por loja'];\n byId('rows').replaceChildren(...[...new Set([5,10,20,30,50,n])].sort((a,b)=>a-b).map(k=>{\n  const s=scenario(k),tr=document.createElement('tr');\n  if(k===n)tr.dataset.current='';\n  [number(k),mt(s.gross),mt(s.profit),s.margin,mt(s.minimum)].forEach((value,i)=>{\n   const td=document.createElement('td');td.textContent=value;td.dataset.label=labels[i];\n   if(i===0&&k===1)td.dataset.one='';\n   if((i===2||i===3)&&s.profit<0)td.className='loss';\n   tr.append(td);\n  });\n  return tr;\n }));\n}\ndocument.addEventListener('input',update);\nbyId('cheap').onclick=()=>{byId('fixed').value=1800;byId('variable').value=50;update()};\nbyId('reset').onclick=()=>{fields.forEach(i=>i.value=i.defaultValue);periods[0].checked=true;byId('plan').value='spark';update()};\nbyId('print').onclick=()=>window.print();\nupdate();\n<\/script>\n<\/body><\/html>\n";$('simulation').showModal();};$('closeSimulation').onclick=()=>$('simulation').close();</script></body>
+$('simulate').onclick=()=>{const f=$('simulation').querySelector('iframe');f.srcdoc="<!doctype html>\n<html lang=\"pt-MZ\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'\">\n<title>Simulador de preços · Painel do Negócio<\/title>\n<style>\n*{box-sizing:border-box}\nbody{margin:0;--ink:#102f3b;--muted:#506573;--green:#006f57;--line:#dbe7e8;color:var(--ink);background:#f2f7f7;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}\nheader{background:white;border-bottom:1px solid var(--line)}\nheader>div,main{width:min(940px,92%);margin:auto}\nheader>div,.brand,.actions,.terms,.field,.setting,.costs div{display:flex;align-items:center;justify-content:space-between;gap:12px}\nheader>div{padding:14px 0}.brand{font-size:17px;letter-spacing:-.5px;font-weight:750}.actions{gap:8px}\nh1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,34px);letter-spacing:-1.15px;line-height:1.15;margin:25px 0 6px}\nh2{font-size:21px;letter-spacing:-.55px}.note,small,footer{color:var(--muted)}small{display:block;font-size:13px;font-weight:450}\nbutton,input,select{font:inherit;color:inherit}\nbutton,select,.field{background:#fff;border:1px solid #bfd0d5;border-radius:10px}\nbutton{font-size:13px;font-weight:650;cursor:pointer;padding:10px 14px}\nbutton:hover{background:#f0fcf8}\nbutton:focus-visible,summary:focus-visible,select:focus-visible,.field:focus-within,input[type=radio]:focus-visible{outline:3px solid #2eb489;outline-offset:2px}\n.choices{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:white;margin-top:16px}\n.columns,.option{display:grid;grid-template-columns:1.05fr 1fr 1fr;align-items:center;padding:12px 26px;gap:12px}\n.columns{font-size:14px;background:#e5eeee;font-weight:650}\n.option{position:relative;border-top:1px solid var(--line);cursor:pointer}\n.option:hover{background:#f4faf8}.option:has(:checked){background:#e3f8ef;box-shadow:inset 4px 0 var(--green);color:#045a49}\n.option>span:first-child{display:flex;align-items:center;gap:12px}\n.option strong{display:block;font-size:18px;letter-spacing:-.3px}\ninput[type=radio]{width:19px;height:19px;flex-shrink:0;margin:0;accent-color:var(--green);cursor:pointer}\n#compare,#dbResult.warn{color:#784313;background:#fff2da}\n#compare{display:flex;gap:10px;align-items:center;font-size:14px;padding:13px 22px;border-top:1px solid #eadfc9}\n#compare:before{content:\"i\";display:grid;place-items:center;flex:none;border:1.5px solid currentColor;font:bold 15px Georgia,serif;width:19px;height:19px;border-radius:50%}\n.results{background:#112f40;color:white;border-radius:18px;margin:18px 0;padding:20px 26px}\n.terms{flex-wrap:wrap}.setting{font-size:14px;font-weight:550}.setting .field{width:96px}\n.field{gap:5px;min-width:0;padding:0 10px;font-size:13px;color:var(--muted)}\ninput[type=number]{border:0;outline:none;min-width:0;width:100%;height:40px;font-size:16px;background:none;color:var(--ink);font-weight:650}\n#cashflow{color:#cbdee5;font-size:14px;margin:5px 0 14px}\n.ledger{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;border-block:1px solid #ffffff36;padding:15px 0;margin:10px 0 14px}\n.ledger div{display:grid;gap:3px;align-content:start;min-width:0}\n.ledger div+div{border-left:1px solid #ffffff36;padding-left:18px}\n.ledger span{font-size:14px;color:#d0e4eb}\n.ledger strong{font-size:clamp(20px,3vw,29px);letter-spacing:-.7px;overflow-wrap:anywhere;line-height:1.3}\n#gain{color:#a7f5d6}#gain.negative,#error,#dbWarn{color:#ffd4b9}\n#tip{font-weight:650}#dbWarn{margin:8px 0}#assumptions{color:#cbdee5;font-size:13px;margin-top:5px}\ndetails{margin:10px 0;padding:0 22px;background:white;border:1px solid var(--line);border-radius:14px}\ndetails[open]{padding-bottom:18px}\nsummary{font-size:16px;font-weight:650;padding:16px 0;cursor:pointer;letter-spacing:-.3px}\ndetails p{margin-top:6px;font-size:14px;color:var(--muted)}\n.details-grid,.datagrid,.pricegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;margin:16px 0}\n.pricegrid{grid-template-columns:repeat(3,minmax(0,1fr))}\ndetails label{display:grid;grid-template-columns:1fr minmax(100px,36%);align-items:center;gap:12px;font-weight:600;font-size:14px}\n.pricegrid label{display:block}.pricegrid .field{margin-top:6px}\ninput:invalid{color:#902f20}.field:has(input:invalid){border-color:#bd402e}\n#cheap{background:#e3f6f0;color:#095a4d;border-color:#94c5b6}\n.costs{margin:12px 0;display:grid;gap:5px;font-size:14px;max-width:500px}\n.costs div{border-bottom:1px solid var(--line);padding:5px 0}\n.costs b{overflow-wrap:anywhere;text-align:right}\n.costs b:first-child{text-align:left}\n.cost-heading{font-size:16px;letter-spacing:-.3px;margin:18px 0 0;border-top:1px solid var(--line);padding-top:16px}\n#costSettings .details-grid{align-items:start}\n#costSettings .details-grid label{align-items:start}\n#paymentNote{padding:12px 14px;border-radius:10px;background:#edf7f5;color:#15574e}\n#paymentNote.warn{background:#fff2da;color:#784313}\n@media(max-width:400px){#costSettings .details-grid label{display:grid;grid-template-columns:1fr;gap:5px}}\ntable{margin-top:14px;width:100%;border-collapse:collapse;font-size:14px}\nth,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line)}\nth{font-size:13px;color:var(--muted);font-weight:600}th:first-child,td:first-child{text-align:left}tr[data-current]{background:#e3f6f0;color:#095a4d;font-weight:700}td.loss{color:#9d3c2e}td:first-child{font-weight:700}\nselect{font-size:16px;padding:10px;width:min(100%,250px)}\n#dbResult{padding:14px;background:#e7f7f4;color:#095a4d;border-radius:10px}\na{color:#0b6b5e}footer{font-size:13px;margin:18px 0 30px}[hidden]{display:none!important}\n@media(max-width:740px){\n .details-grid,.datagrid,.pricegrid{grid-template-columns:1fr;gap:12px}\n .pricegrid label{display:grid}.columns,.option{gap:7px;padding:11px 14px}\n .columns{font-size:13px}.option strong{font-size:16px}.option>span:first-child{gap:7px}\n .results{padding:16px 18px}details{padding:0 16px}\n .ledger div+div{padding-left:10px}.ledger span{font-size:13px}\n .setting{flex:1 0 100%}#print{display:none}\n thead{display:none}table,tbody{display:block}\n tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:12px 10px;border-top:1px solid var(--line)}\n td{display:block;border:0;text-align:left;padding:0}td:first-child{grid-column:1/-1}\n td:not(:first-child)::before{display:block;content:attr(data-label);font-size:12px;color:var(--muted);font-weight:450}\n td:first-child::after{content:' lojas'}td[data-one]::after{content:' loja'}\n}\n@media(max-width:540px){\n body{font-size:14px}.brand{font-size:15px;gap:7px}.brand svg{width:29px}\n header>div{padding:10px 0}button{padding:10px;font-size:12px}\n h1{margin-top:19px}h2{font-size:19px}\n .columns,.option{grid-template-columns:1.18fr 1fr 1fr;text-align:right;padding:11px 12px}\n .columns{font-size:12px;line-height:1.3}.columns span:first-child,.option>span:first-child{text-align:left}\n .option strong{font-size:14px;letter-spacing:-.25px}.option small{font-size:12px}\n .option>span:first-child{gap:6px}.option input{width:16px;height:16px}\n #compare{font-size:13px;padding:11px 13px;align-items:start}\n .terms{gap:7px}\n .ledger{display:grid;grid-template-columns:1fr;gap:5px;padding:12px 0;margin:10px 0}\n .ledger div{display:flex;align-items:center;justify-content:space-between}\n .ledger div+div{border:0;padding:0}.ledger strong{font-size:17px}.ledger div:last-child strong{font-size:21px}\n #cashflow{font-size:13px;margin-bottom:10px}summary{font-size:15px}\n}\n@media(max-width:355px){.brand svg{display:none}.option,.columns{padding-inline:8px;gap:4px}.option strong{font-size:13px}.option small{font-size:11px}.option>span:first-child{gap:4px}.option input{width:14px;height:14px}}\n@media print{*{print-color-adjust:exact}header>div,main{width:100%}button,footer,details:not([open]){display:none}details,.results,.choices{break-inside:avoid}body{font-size:12px}.results{background:white;border:1px solid var(--line)}.results,.results *{color:var(--ink)!important}}\n<\/style>\n<\/head>\n<body>\n<header><div><div class=\"brand\"><svg width=\"34\" height=\"34\" viewBox=\"0 0 34 34\" aria-hidden=\"true\"><rect width=\"34\" height=\"34\" rx=\"10\" fill=\"#132d40\"/><path d=\"M9 25V17M17 25V12M25 25V8\" stroke=\"#abf0d8\" stroke-width=\"4\" stroke-linecap=\"round\"/><\/svg>Painel do Negócio<\/div>\n<div class=\"actions\"><button id=\"reset\">Repor exemplo<\/button><button id=\"print\">Imprimir / PDF<\/button><\/div><\/div><\/header>\n<main>\n<h1>Quanto paga cada loja?<\/h1>\n<p class=\"note\">Escolhe um plano para veres quanto te sobra por mês. Os valores são exemplos.<\/p>\n<section class=\"choices\" aria-label=\"Comparar planos por loja\">\n<div class=\"columns\"><span>Plano<\/span><span>Cada pagamento<\/span><span>Equivale por mês<\/span><\/div>\n<label class=\"option\">\n <span><input type=\"radio\" name=\"period\" value=\"0\" checked><span><strong>Mensal<\/strong><small>1 mês<\/small><\/span><\/span>\n <span><strong id=\"total0\"><\/strong><small id=\"totalMT0\"><\/small><\/span>\n <span><strong id=\"equiv0\"><\/strong><small id=\"equivMT0\"><\/small><\/span>\n<\/label>\n<label class=\"option\">\n <span><input type=\"radio\" name=\"period\" value=\"1\" ><span><strong>Trimestral<\/strong><small>3 meses<\/small><\/span><\/span>\n <span><strong id=\"total1\"><\/strong><small id=\"totalMT1\"><\/small><\/span>\n <span><strong id=\"equiv1\"><\/strong><small id=\"equivMT1\"><\/small><\/span>\n<\/label>\n<label class=\"option\">\n <span><input type=\"radio\" name=\"period\" value=\"2\" ><span><strong>Anual<\/strong><small>12 meses<\/small><\/span><\/span>\n <span><strong id=\"total2\"><\/strong><small id=\"totalMT2\"><\/small><\/span>\n <span><strong id=\"equiv2\"><\/strong><small id=\"equivMT2\"><\/small><\/span>\n<\/label>\n<p id=\"compare\"><\/p>\n<\/section>\n<section class=\"results\" aria-live=\"polite\">\n<div class=\"terms\"><h2>Quanto te sobra por mês?<\/h2>\n<label class=\"setting\">Lojas que pagam<span class=\"field\"><input type=\"number\" id=\"stores\" value=\"10\" min=\"1\" max=\"1000000\" step=\"1\" required inputmode=\"numeric\"><\/span><\/label><\/div>\n<p id=\"error\" hidden><\/p>\n<div id=\"summary\">\n<p id=\"cashflow\"><\/p>\n<div class=\"ledger\">\n<div><span>Receita mensal<\/span><strong id=\"revenue\"><\/strong><\/div>\n<div><span>Despesas mensais<\/span><strong id=\"expenses\"><\/strong><\/div>\n<div><span id=\"gainTitle\">Resultado antes de impostos<\/span><strong id=\"gain\"><\/strong><\/div>\n<\/div>\n<p id=\"tip\"><\/p>\n<p id=\"assumptions\"><\/p>\n<p id=\"dbWarn\" hidden><\/p>\n<\/div>\n<\/section>\n<details id=\"settings\"><summary>Ajustar os preços e o câmbio<\/summary>\n<p>Escreve o total que cada loja paga de uma vez. Neste exemplo, todas as lojas escolhem o mesmo plano.<\/p>\n<div class=\"pricegrid\">\n<label>Por 1 mês<span class=\"field\"><input type=\"number\" id=\"price0\" aria-label=\"Preço mensal em USD\" value=\"10\" min=\"0\" max=\"1000000\" step=\".01\" required inputmode=\"decimal\">USD<\/span><\/label>\n<label>Por 3 meses<span class=\"field\"><input type=\"number\" id=\"price1\" aria-label=\"Preço trimestral em USD\" value=\"24\" min=\"0\" max=\"1000000\" step=\".01\" required inputmode=\"decimal\">USD<\/span><\/label>\n<label>Por 12 meses<span class=\"field\"><input type=\"number\" id=\"price2\" aria-label=\"Preço anual em USD\" value=\"99\" min=\"0\" max=\"1000000\" step=\".01\" required inputmode=\"decimal\">USD<\/span><\/label>\n<\/div>\n<label><span>Câmbio em MT por dólar<small>Taxa hipotética. Evita contar a conversão duas vezes.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"exchange\" value=\"64\" min=\".01\" max=\"100000\" step=\".01\" required inputmode=\"decimal\">MT<\/span><\/label><\/details>\n<details id=\"costSettings\"><summary>Ver e ajustar as despesas<\/summary>\n<div class=\"terms\"><p>Substitui os exemplos pelos valores que pagas.<\/p><button id=\"cheap\">Comparar com apoio por loja<\/button><\/div>\n<p>O exemplo inicial inclui 1 300 MT mensais de IA e 1 200 MT anuais de domínio. Se usares o endereço da Cloudflare, põe o domínio a zero. O botão de comparação simula 1 800 MT fixos por mês e 50 MT de apoio por loja. Mantém as comissões e o consumo estimado do Firestore.<\/p>\n<h3 class=\"cost-heading\">Manter o painel<\/h3>\n<div class=\"details-grid\">\n<label><span>Domínio por ano<small>Preço de renovação do endereço. Dividimos por 12 para calcular o custo mensal.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"domain\" min=\"0\" max=\"100000000\" step=\".01\" value=\"1200\" required inputmode=\"decimal\">MT<\/span><\/label>\n<label><span>IA para a equipa por mês<small>Assinaturas ou créditos para desenvolvimento e apoio técnico. O painel não consome IA a cada pedido. Se já pagas uma assinatura e não vais comprar mais créditos, põe zero para calcular só a despesa adicional.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"ai\" min=\"0\" max=\"100000000\" step=\".01\" value=\"1300\" required inputmode=\"decimal\">MT<\/span><\/label>\n<label><span>Cloudflare por mês<small>Alojamento e execução do painel. Usa zero se o plano gratuito chegar.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"cloudflare\" min=\"0\" max=\"100000000\" step=\".01\" value=\"0\" required inputmode=\"decimal\">MT<\/span><\/label>\n<label><span>Outros custos do Firebase por mês<small>Inclui apenas o que não estiver na estimativa de leituras e gravações do Firestore abaixo.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"firebaseOther\" min=\"0\" max=\"100000000\" step=\".01\" value=\"0\" required inputmode=\"decimal\">MT<\/span><\/label>\n<label><span>Equipa e manutenção por mês<small>Tempo da equipa, ferramentas e outras despesas fixas.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"fixed\" min=\"0\" max=\"100000000\" step=\".01\" value=\"0\" required inputmode=\"decimal\">MT<\/span><\/label>\n<label><span>Apoio por loja por mês<small>Gasto que aumenta por cada loja pagante. Exclui as comissões de pagamento.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"variable\" min=\"0\" max=\"100000000\" step=\".01\" value=\"0\" required inputmode=\"decimal\">MT<\/span><\/label>\n<\/div>\n<h3 class=\"cost-heading\">Comissões de pagamento, levantamento e câmbio<\/h3>\n<p>As comissões são fictícias. Confirma primeiro se consegues receber, transferir e levantar na tua conta. Usa o valor que cada serviço te mostra. Se não usares um serviço, põe as respectivas taxas a zero.<\/p>\n<div class=\"details-grid\">\n<label><span>PayPal em percentagem<small>Sobre o preço pago pela loja. Inclui a comissão internacional, se houver.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"fees\" min=\"0\" max=\"99.99\" step=\".01\" value=\"5\" required inputmode=\"decimal\">%<\/span><\/label>\n<label><span>PayPal por pagamento<small>Valor fixo por pagamento de cada loja. Nos planos longos, dividimos pelos meses pagos.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"paypalFixed\" min=\"0\" max=\"100000000\" step=\".01\" value=\"0.30\" required inputmode=\"decimal\">USD<\/span><\/label>\n<label><span>Airtm em percentagem<small>Taxa efectiva sobre o valor que sobra depois do PayPal.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"airtmFees\" min=\"0\" max=\"99.99\" step=\".01\" value=\"3\" required inputmode=\"decimal\">%<\/span><\/label>\n<label><span>Airtm por levantamento<small>Simulamos um levantamento conjunto de todas as lojas por período de cobrança.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"airtmFixed\" min=\"0\" max=\"100000000\" step=\".01\" value=\"0\" required inputmode=\"decimal\">USD<\/span><\/label>\n<label><span>Perda adicional no câmbio<small>Sobre o saldo final. Usa zero se já introduziste o câmbio líquido ou incluíste a perda nas comissões.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"fxFees\" min=\"0\" max=\"99.99\" step=\".01\" value=\"0\" required inputmode=\"decimal\">%<\/span><\/label>\n<\/div>\n<p id=\"paymentNote\"><span id=\"paymentSummary\"><\/span> Custo médio de <strong id=\"feeOut\"><\/strong> por mês.<\/p>\n<h3 class=\"cost-heading\">Despesas por mês<\/h3>\n<div id=\"costTotals\" class=\"costs\">\n<div>Domínio <b id=\"domainOut\"><\/b><\/div>\n<div>Ferramentas de IA <b id=\"aiOut\"><\/b><\/div>\n<div>Cloudflare <b id=\"cloudflareOut\"><\/b><\/div>\n<div>Equipa e manutenção <b id=\"maintenanceOut\"><\/b><\/div>\n<div>Outros custos do Firebase <b id=\"firebaseOut\"><\/b><\/div>\n<div><b>Total fixo<\/b><b id=\"fixedOut\"><\/b><\/div>\n<div id=\"variableLine\"><span id=\"variableLabel\"><\/span><b id=\"variableOut\"><\/b><\/div>\n<div>Leituras e gravações no Firestore <b id=\"dbOut\"><\/b><\/div>\n<div>PayPal <b id=\"paypalOut\"><\/b><\/div>\n<div>Airtm <b id=\"airtmOut\"><\/b><\/div>\n<div>Perda no câmbio <b id=\"fxOut\"><\/b><\/div>\n<div><b>Total mensal<\/b><b id=\"expenseTotal\"><\/b><\/div>\n<\/div>\n<\/details>\n<details><summary>Comparar resultados com mais lojas<\/summary>\n<label><span>Margem desejada<small>Parte da receita que pretendes conservar depois dos custos.<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"target\" min=\"0\" max=\"99.99\" step=\".01\" value=\"40\" required inputmode=\"decimal\">%<\/span><\/label>\n<div id=\"scenarios\">\n<p>Com o preço escolhido, a tua margem é <strong id=\"margin\"><\/strong>. <span id=\"targetNote\"><\/span> <strong id=\"minPrice\"><\/strong> por mês.<\/p>\n<table><thead><tr><th>Lojas<\/th><th>Receita<\/th><th>Resultado<\/th><th>Margem<\/th><th>Mínimo mensal por loja<\/th><\/tr><\/thead><tbody id=\"rows\"><\/tbody><\/table><p>O consumo total da base de dados mantém-se igual neste exemplo. Se mudares o número de lojas, revê também o consumo previsto.<\/p>\n<\/div><\/details>\n<details id=\"fire\"><summary>Estimar o custo do Firestore no Firebase<\/summary>\n<div class=\"terms\"><b>Plano do Firestore<\/b>\n<select id=\"plan\" aria-label=\"Plano do Firestore\"><option value=\"spark\">Spark · gratuito<\/option><option value=\"blaze\">Blaze · facturação por uso<\/option><\/select><\/div>\n<p class=\"note\">Indica o total diário de documentos lidos e gravados em todas as lojas e tarefas automáticas do projecto. Usa dados da consola do Firebase, se disponíveis.<\/p>\n<div class=\"datagrid\">\n<label><span>Leituras por dia<small>50 000 gratuitas por dia<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"reads\" value=\"30000\" required min=\"0\" max=\"10000000000\" step=\"1\" inputmode=\"numeric\"><\/span><\/label>\n<label><span>Gravações por dia<small>20 000 gratuitas por dia<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"writes\" value=\"5000\" required min=\"0\" max=\"10000000000\" step=\"1\" inputmode=\"numeric\"><\/span><\/label>\n<label><span>Por 100 000 leituras<small>Exemplo de tarifa em USD<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"readRate\" value=\"0.06\" required min=\"0\" max=\"1000\" step=\"0.000001\" inputmode=\"decimal\">USD<\/span><\/label>\n<label><span>Por 100 000 gravações<small>Exemplo de tarifa em USD<\/small><\/span><span class=\"field\"><input type=\"number\" id=\"writeRate\" value=\"0.18\" required min=\"0\" max=\"1000\" step=\"0.000001\" inputmode=\"decimal\">USD<\/span><\/label>\n<\/div>\n<p id=\"dbResult\" aria-live=\"polite\"><\/p>\n<p class=\"note\">Simular o Blaze aqui não activa a facturação. Tarifas ilustrativas, sem confirmação para a tua região. Pressupõe uma única base de dados elegível para a franquia gratuita e 30 dias com o mesmo consumo. As franquias renovam-se diariamente. Um pico pode esgotar o limite mesmo que a média do mês seja baixa.<\/p>\n<p class=\"note\">A estimativa abrange apenas leituras e gravações. Verifica também eliminações, armazenamento, tráfego, cópias de segurança e outros serviços. Consulta os <a href=\"https://firebase.google.com/docs/firestore/quotas\" target=\"_blank\" rel=\"noopener noreferrer\">limites oficiais do Firebase<\/a> e as <a href=\"https://cloud.google.com/firestore/pricing\" target=\"_blank\" rel=\"noopener noreferrer\">tarifas do Firestore por região<\/a>.<\/p>\n<\/details>\n<details><summary>Como são feitas as contas?<\/summary>\n<p>Multiplicamos as lojas pagantes pelo preço mensal equivalente em meticais para obter a receita. Retiramos primeiro a percentagem e o valor fixo do PayPal, depois a percentagem e o valor fixo da Airtm e, por fim, a perda cambial. Descontamos também as despesas de funcionamento, o apoio por loja e as operações adicionais do Firestore se escolheres o Blaze. A margem é a percentagem da receita que sobra. Se a receita for zero, a margem fica em branco.<\/p>\n<p>O preço mínimo inclui uma parte dos custos comuns por loja, o apoio, as comissões por cobrança e levantamento e a margem desejada. Um pagamento trimestral reparte os custos dessa cobrança por três meses. Um pagamento anual reparte-os por doze. Arredondamos o mínimo para cima até ao metical inteiro. O ponto de equilíbrio também é arredondado para cima, até à loja inteira.<\/p>\n<p>Revê os valores quando mudares de plano de alojamento ou precisares de mais pessoas para apoio. Inclui os gastos com ferramentas e o tempo da equipa uma única vez. Os valores iniciais são hipóteses para planeamento. Confirma as comissões, os custos de conversão e os impostos aplicáveis antes de fixares o preço.<\/p><\/details>\n<footer>Esta simulação funciona sem Internet. Os dados permanecem nesta página enquanto estiver aberta. Os links para os fornecedores requerem Internet.<\/footer>\n<\/main>\n<script>\nconst byId=id=>document.getElementById(id);\nconst show=(id,value)=>byId(id).textContent=value;\nconst number=(x,places=2)=>x.toLocaleString('pt-MZ',{maximumFractionDigits:places,useGrouping:true});\nconst mt=x=>number(x)+' MT';\nconst usd=x=>number(x,4)+' USD';\nconst pct=x=>number(x,1)+'%';\nconst fields=[...document.querySelectorAll('input[type=number]')];\nconst periods=[...document.querySelectorAll('input[type=radio]')];\nconst months=[1,3,12];\nconst ceil=x=>Math.ceil(x-Number.EPSILON*4*Math.abs(x));\nfunction update(){\n const input=Object.fromEntries(fields.map(i=>[i.id,i.valueAsNumber]));\n const {stores:n,exchange,fixed,variable,fees,target,reads,writes,readRate,writeRate}=input;\n const {domain,ai,cloudflare,firebaseOther,paypalFixed,airtmFees,airtmFixed,fxFees}=input;\n const afterPaypal=1-fees/100,afterAirtm=1-airtmFees/100,afterFx=1-fxFees/100;\n const share=afterPaypal*afterAirtm*afterFx;\n const prices=[input.price0,input.price1,input.price2];\n const period=periods.findIndex(el=>el.checked);\n const blaze=byId('plan').value==='blaze';\n let error='';\n if(fields.some(i=>!i.validity.valid)) error='Verifica os campos. Indica pelo menos uma loja, um câmbio positivo e contagens inteiras. Os restantes valores devem ser iguais ou superiores a zero.';\n else if(share<=target/100+1e-12)error='A margem desejada é demasiado alta para estas comissões. Revê as taxas ou baixa a margem na comparação de resultados.';\n for(const id of ['summary','scenarios','costTotals','compare','paymentNote'])byId(id).hidden=!!error;\n byId('error').hidden=!error;show('error',error);\n for(const el of document.querySelectorAll('details')){\n  const invalid=el.querySelector('input:invalid');\n  if(invalid)el.open=true;\n }\n if(error){\n  show('dbResult','Revê os valores para actualizar a simulação.');\n  months.forEach((_,i)=>{for(const id of ['total','totalMT','equiv','equivMT'])show(id+i,'—')});\n  return;\n }\n const extraReads=Math.max(0,reads-50000),extraWrites=Math.max(0,writes-20000);\n const excess=extraReads+extraWrites>0;\n const dbUSD=30*(extraReads*readRate+extraWrites*writeRate)/100000;\n const dbMT=dbUSD*exchange;\n const dbCost=blaze?dbMT:0;\n const blocked=excess&&!blaze;\n const detail='Excesso diário de '+number(extraReads)+' leituras e '+number(extraWrites)+' gravações. ';\n const cost='No Blaze, a estimativa adicional é de '+usd(dbUSD)+' por mês ('+mt(dbMT)+').';\n byId('dbResult').classList.toggle('warn',blocked);\n show('dbResult',!excess?'O consumo indicado está dentro da franquia diária. Não há custo adicional de leituras ou gravações neste exemplo.':detail+(blocked?'O Spark pode bloquear as operações que ultrapassem a quota até à renovação diária. Não há cobrança automática. ':'')+cost);\n byId('dbWarn').hidden=!blocked;\n show('dbWarn','Consumo acima do limite Spark. A operação pode parar. Os resultados financeiros supõem continuidade do serviço. Consulta os custos da base de dados abaixo.');\n const interval=months[period],price=prices[period]*exchange/interval;\n const monthlyFixed=fixed+domain/12+ai+cloudflare+firebaseOther;\n const overhead=monthlyFixed+dbCost;\n // Parcelas fixas por período. A percentagem seguinte aplica-se ao que restou.\n const perShop=paypalFixed*exchange/interval,perPayout=airtmFixed*exchange/interval;\n const unit=(price*afterPaypal-perShop)*afterAirtm*afterFx-variable;\n const equilibrium=unit>0?ceil((overhead+perPayout*afterFx)/unit):null;\n const scenario=k=>{\n  const gross=price*k;\n  const paypal=gross?gross*fees/100+perShop*k:0;\n  const airtm=gross?Math.max(0,gross-paypal)*airtmFees/100+perPayout:0;\n  const fx=Math.max(0,gross-paypal-airtm)*fxFees/100;\n  const commission=paypal+airtm+fx;\n  const profit=Math.round((gross-commission-overhead-variable*k)*1e8)/1e8;\n  const minimum=ceil(((overhead+perPayout*afterFx)/k+variable+perShop*afterAirtm*afterFx)/(share-target/100));\n  return {gross,profit,minimum,margin:gross?pct(profit/gross*100):'—',paypal,airtm,fx,commission};\n };\n months.forEach((m,i)=>{\n  show('total'+i,usd(prices[i]));\n  show('totalMT'+i,mt(prices[i]*exchange));\n  show('equiv'+i,usd(prices[i]/m));\n  show('equivMT'+i,mt(prices[i]*exchange/m));\n });\n const quarterly=prices[1]*4,annual=prices[2],delta=Math.round((annual-quarterly)*100)/100;\n show('compare','Quatro pagamentos de '+usd(prices[1])+' custam '+usd(quarterly)+' por ano. '+(delta===0?'O plano anual custa o mesmo.':'O plano anual de '+usd(annual)+' fica '+usd(Math.abs(delta))+(delta>0?' mais caro.':' mais barato.')));\n const {gross,profit,minimum,margin,paypal,airtm,fx,commission}=scenario(n);\n const expense=variable*n;\n const shops=k=>number(k)+(k===1?' loja':' lojas');\n show('cashflow',interval===1?shops(n)+' × '+mt(price)+' por mês.':shops(n)+' × '+mt(price*interval)+' = '+mt(gross*interval)+' a cada '+interval+' meses. Dividimos esse valor por '+interval+' para calcular a média mensal.');\n show('gain',mt(profit));byId('gain').classList.toggle('negative',profit<0);\n show('gainTitle',profit<0?'Prejuízo mensal':profit===0?'Resultado mensal':'Sobra por mês');\n show('revenue',mt(gross));\n show('expenses',mt(overhead+expense+commission));show('expenseTotal',mt(overhead+expense+commission));\n show('domainOut',mt(domain/12));show('aiOut',mt(ai));show('cloudflareOut',mt(cloudflare));\n show('firebaseOut',mt(firebaseOther));show('maintenanceOut',mt(fixed));\n show('fixedOut',mt(monthlyFixed));show('variableLabel',shops(n)+' × '+mt(variable));show('variableOut',mt(expense));\n show('paypalOut',mt(paypal));show('airtmOut',mt(airtm));show('fxOut',mt(fx));show('dbOut',mt(dbCost));\n byId('paymentNote').classList.toggle('warn',!!gross && commission>=gross);\n show('feeOut',mt(commission));\n show('paymentSummary',!gross?'Não há pagamentos nesta simulação.':commission>=gross?'As comissões consomem o valor recebido. Revê os custos antes de usar este preço.':'Do total de '+mt(gross*interval)+' pago pelas lojas, recebes '+mt((gross-commission)*interval)+' depois das comissões e do câmbio. O custo efectivo é de '+pct(commission/gross*100)+' da receita.');\n show('margin',margin);\n show('minPrice',mt(minimum));\n show('targetNote','Para uma margem de '+number(target)+'%, cada loja deve pagar pelo menos');\n const conclusion=equilibrium===null?'Mesmo com mais lojas, este preço não cobre as despesas.':equilibrium===0?'Não há custos fixos a cobrir.':equilibrium>n?'Para cobrir as despesas, precisas de '+shops(equilibrium)+' no total.':'Com '+shops(equilibrium)+' já cobres as despesas.';\n show('tip',conclusion);\n show('assumptions','Exemplo antes de impostos. Câmbio de '+mt(exchange)+' por dólar, '+mt(monthlyFixed)+' fixos e '+mt(variable)+' por loja.'+(gross?' Comissões e câmbio consomem '+pct(commission/gross*100)+' da receita.':'')+(dbCost?' O Firestore acrescenta '+mt(dbCost)+'.':''));\n const labels=['Lojas','Receita','Resultado','Margem','Mínimo mensal por loja'];\n byId('rows').replaceChildren(...[...new Set([5,10,20,30,50,n])].sort((a,b)=>a-b).map(k=>{\n  const s=scenario(k),tr=document.createElement('tr');\n  if(k===n)tr.dataset.current='';\n  [number(k),mt(s.gross),mt(s.profit),s.margin,mt(s.minimum)].forEach((value,i)=>{\n   const td=document.createElement('td');td.textContent=value;td.dataset.label=labels[i];\n   if(i===0&&k===1)td.dataset.one='';\n   if((i===2||i===3)&&s.profit<0)td.className='loss';\n   tr.append(td);\n  });\n  return tr;\n }));\n}\ndocument.addEventListener('input',update);\nbyId('cheap').onclick=()=>{\n for(const id of ['domain','ai','cloudflare','firebaseOther'])byId(id).value=0;\n byId('fixed').value=1800;byId('variable').value=50;update();\n};\nbyId('reset').onclick=()=>{fields.forEach(i=>i.value=i.defaultValue);periods[0].checked=true;byId('plan').value='spark';update()};\nbyId('print').onclick=()=>window.print();\nupdate();\n<\/script>\n<\/body><\/html>\n";$('simulation').showModal();};$('closeSimulation').onclick=()=>$('simulation').close();</script></body>
 </html>

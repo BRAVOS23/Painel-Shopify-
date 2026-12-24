@@ -54,6 +54,14 @@ input:invalid{color:#902f20}.field:has(input:invalid){border-color:#bd402e}
 #cheap{background:#e3f6f0;color:#095a4d;border-color:#94c5b6}
 .costs{margin:12px 0;display:grid;gap:5px;font-size:14px;max-width:500px}
 .costs div{border-bottom:1px solid var(--line);padding:5px 0}
+.costs b{overflow-wrap:anywhere;text-align:right}
+.costs b:first-child{text-align:left}
+.cost-heading{font-size:16px;letter-spacing:-.3px;margin:18px 0 0;border-top:1px solid var(--line);padding-top:16px}
+#costSettings .details-grid{align-items:start}
+#costSettings .details-grid label{align-items:start}
+#paymentNote{padding:12px 14px;border-radius:10px;background:#edf7f5;color:#15574e}
+#paymentNote.warn{background:#fff2da;color:#784313}
+@media(max-width:400px){#costSettings .details-grid label{display:grid;grid-template-columns:1fr;gap:5px}}
 table{margin-top:14px;width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line)}
 th{font-size:13px;color:var(--muted);font-weight:600}th:first-child,td:first-child{text-align:left}tr[data-current]{background:#e3f6f0;color:#095a4d;font-weight:700}td.loss{color:#9d3c2e}td:first-child{font-weight:700}
@@ -142,18 +150,40 @@ a{color:#0b6b5e}footer{font-size:13px;margin:18px 0 30px}[hidden]{display:none!i
 </div>
 <label><span>Câmbio em MT por dólar<small>Taxa hipotética. Evita contar a conversão duas vezes.</small></span><span class="field"><input type="number" id="exchange" value="64" min=".01" max="100000" step=".01" required inputmode="decimal">MT</span></label></details>
 <details id="costSettings"><summary>Ver e ajustar as despesas</summary>
-<div class="terms"><p>Despesas por mês, em meticais.</p><button id="cheap">Testar custos baixos</button></div>
-<p>O exemplo de custos baixos usa 1 800 MT fixos e 50 MT por loja.</p>
+<div class="terms"><p>Substitui os exemplos pelos valores que pagas.</p><button id="cheap">Comparar com apoio por loja</button></div>
+<p>O exemplo inicial inclui 1 300 MT mensais de IA e 1 200 MT anuais de domínio. Se usares o endereço da Cloudflare, põe o domínio a zero. O botão de comparação simula 1 800 MT fixos por mês e 50 MT de apoio por loja. Mantém as comissões e o consumo estimado do Firestore.</p>
+<h3 class="cost-heading">Manter o painel</h3>
 <div class="details-grid">
-<label><span>Custos fixos<small>Manutenção, ferramentas de IA, alojamento e equipa fixa. Exclui as operações do Firestore simuladas abaixo.</small></span><span class="field"><input type="number" id="fixed" min="0" max="100000000" step=".01" value="6000" required inputmode="decimal">MT</span></label>
-<label><span>Custo adicional por loja<small>Apoio, utilização e custos por pagamento de valor fixo.</small></span><span class="field"><input type="number" id="variable" min="0" max="100000000" step=".01" value="150" required inputmode="decimal">MT</span></label>
-<label><span>Taxas e câmbio<small>Reserva sobre a receita. Ajusta às condições do teu fornecedor.</small></span><span class="field"><input type="number" id="fees" min="0" max="99.99" step=".01" value="8" required inputmode="decimal">%</span></label>
+<label><span>Domínio por ano<small>Preço de renovação do endereço. Dividimos por 12 para calcular o custo mensal.</small></span><span class="field"><input type="number" id="domain" min="0" max="100000000" step=".01" value="1200" required inputmode="decimal">MT</span></label>
+<label><span>IA para a equipa por mês<small>Assinaturas ou créditos para desenvolvimento e apoio técnico. O painel não consome IA a cada pedido. Se já pagas uma assinatura e não vais comprar mais créditos, põe zero para calcular só a despesa adicional.</small></span><span class="field"><input type="number" id="ai" min="0" max="100000000" step=".01" value="1300" required inputmode="decimal">MT</span></label>
+<label><span>Cloudflare por mês<small>Alojamento e execução do painel. Usa zero se o plano gratuito chegar.</small></span><span class="field"><input type="number" id="cloudflare" min="0" max="100000000" step=".01" value="0" required inputmode="decimal">MT</span></label>
+<label><span>Outros custos do Firebase por mês<small>Inclui apenas o que não estiver na estimativa de leituras e gravações do Firestore abaixo.</small></span><span class="field"><input type="number" id="firebaseOther" min="0" max="100000000" step=".01" value="0" required inputmode="decimal">MT</span></label>
+<label><span>Equipa e manutenção por mês<small>Tempo da equipa, ferramentas e outras despesas fixas.</small></span><span class="field"><input type="number" id="fixed" min="0" max="100000000" step=".01" value="0" required inputmode="decimal">MT</span></label>
+<label><span>Apoio por loja por mês<small>Gasto que aumenta por cada loja pagante. Exclui as comissões de pagamento.</small></span><span class="field"><input type="number" id="variable" min="0" max="100000000" step=".01" value="0" required inputmode="decimal">MT</span></label>
 </div>
+<h3 class="cost-heading">Comissões de pagamento, levantamento e câmbio</h3>
+<p>As comissões são fictícias. Confirma primeiro se consegues receber, transferir e levantar na tua conta. Usa o valor que cada serviço te mostra. Se não usares um serviço, põe as respectivas taxas a zero.</p>
+<div class="details-grid">
+<label><span>PayPal em percentagem<small>Sobre o preço pago pela loja. Inclui a comissão internacional, se houver.</small></span><span class="field"><input type="number" id="fees" min="0" max="99.99" step=".01" value="5" required inputmode="decimal">%</span></label>
+<label><span>PayPal por pagamento<small>Valor fixo por pagamento de cada loja. Nos planos longos, dividimos pelos meses pagos.</small></span><span class="field"><input type="number" id="paypalFixed" min="0" max="100000000" step=".01" value="0.30" required inputmode="decimal">USD</span></label>
+<label><span>Airtm em percentagem<small>Taxa efectiva sobre o valor que sobra depois do PayPal.</small></span><span class="field"><input type="number" id="airtmFees" min="0" max="99.99" step=".01" value="3" required inputmode="decimal">%</span></label>
+<label><span>Airtm por levantamento<small>Simulamos um levantamento conjunto de todas as lojas por período de cobrança.</small></span><span class="field"><input type="number" id="airtmFixed" min="0" max="100000000" step=".01" value="0" required inputmode="decimal">USD</span></label>
+<label><span>Perda adicional no câmbio<small>Sobre o saldo final. Usa zero se já introduziste o câmbio líquido ou incluíste a perda nas comissões.</small></span><span class="field"><input type="number" id="fxFees" min="0" max="99.99" step=".01" value="0" required inputmode="decimal">%</span></label>
+</div>
+<p id="paymentNote"><span id="paymentSummary"></span> Custo médio de <strong id="feeOut"></strong> por mês.</p>
+<h3 class="cost-heading">Despesas por mês</h3>
 <div id="costTotals" class="costs">
-<div>Despesas fixas <b id="fixedOut"></b></div>
+<div>Domínio <b id="domainOut"></b></div>
+<div>Ferramentas de IA <b id="aiOut"></b></div>
+<div>Cloudflare <b id="cloudflareOut"></b></div>
+<div>Equipa e manutenção <b id="maintenanceOut"></b></div>
+<div>Outros custos do Firebase <b id="firebaseOut"></b></div>
+<div><b>Total fixo</b><b id="fixedOut"></b></div>
 <div id="variableLine"><span id="variableLabel"></span><b id="variableOut"></b></div>
-<div>Taxas e câmbio <b id="feeOut"></b></div>
-<div>Base de dados <b id="dbOut"></b></div>
+<div>Leituras e gravações no Firestore <b id="dbOut"></b></div>
+<div>PayPal <b id="paypalOut"></b></div>
+<div>Airtm <b id="airtmOut"></b></div>
+<div>Perda no câmbio <b id="fxOut"></b></div>
 <div><b>Total mensal</b><b id="expenseTotal"></b></div>
 </div>
 </details>
@@ -163,7 +193,7 @@ a{color:#0b6b5e}footer{font-size:13px;margin:18px 0 30px}[hidden]{display:none!i
 <p>Com o preço escolhido, a tua margem é <strong id="margin"></strong>. <span id="targetNote"></span> <strong id="minPrice"></strong> por mês.</p>
 <table><thead><tr><th>Lojas</th><th>Receita</th><th>Resultado</th><th>Margem</th><th>Mínimo mensal por loja</th></tr></thead><tbody id="rows"></tbody></table><p>O consumo total da base de dados mantém-se igual neste exemplo. Se mudares o número de lojas, revê também o consumo previsto.</p>
 </div></details>
-<details id="fire"><summary>Estimar o custo da base de dados</summary>
+<details id="fire"><summary>Estimar o custo do Firestore no Firebase</summary>
 <div class="terms"><b>Plano do Firestore</b>
 <select id="plan" aria-label="Plano do Firestore"><option value="spark">Spark · gratuito</option><option value="blaze">Blaze · facturação por uso</option></select></div>
 <p class="note">Indica o total diário de documentos lidos e gravados em todas as lojas e tarefas automáticas do projecto. Usa dados da consola do Firebase, se disponíveis.</p>
@@ -178,8 +208,8 @@ a{color:#0b6b5e}footer{font-size:13px;margin:18px 0 30px}[hidden]{display:none!i
 <p class="note">A estimativa abrange apenas leituras e gravações. Verifica também eliminações, armazenamento, tráfego, cópias de segurança e outros serviços. Consulta os <a href="https://firebase.google.com/docs/firestore/quotas" target="_blank" rel="noopener noreferrer">limites oficiais do Firebase</a> e as <a href="https://cloud.google.com/firestore/pricing" target="_blank" rel="noopener noreferrer">tarifas do Firestore por região</a>.</p>
 </details>
 <details><summary>Como são feitas as contas?</summary>
-<p>Multiplicamos as lojas pagantes pelo preço mensal equivalente em meticais para obter a receita. Subtraímos o Firestore no cenário Blaze, os custos fixos, os custos adicionais por loja e a reserva para taxas e câmbio. A margem é a percentagem da receita que sobra. Se a receita for zero, a margem fica em branco.</p>
-<p>Para o preço mínimo, dividimos os custos fixos e o consumo mensal adicional do Firestore pelas lojas, somamos o custo adicional por loja e dividimos pela parte da receita que sobra depois de descontar as percentagens de taxas e margem desejada. Arredondamos o mínimo para cima até ao metical inteiro. O ponto de equilíbrio também é arredondado para cima, até à loja inteira.</p>
+<p>Multiplicamos as lojas pagantes pelo preço mensal equivalente em meticais para obter a receita. Retiramos primeiro a percentagem e o valor fixo do PayPal, depois a percentagem e o valor fixo da Airtm e, por fim, a perda cambial. Descontamos também as despesas de funcionamento, o apoio por loja e as operações adicionais do Firestore se escolheres o Blaze. A margem é a percentagem da receita que sobra. Se a receita for zero, a margem fica em branco.</p>
+<p>O preço mínimo inclui uma parte dos custos comuns por loja, o apoio, as comissões por cobrança e levantamento e a margem desejada. Um pagamento trimestral reparte os custos dessa cobrança por três meses. Um pagamento anual reparte-os por doze. Arredondamos o mínimo para cima até ao metical inteiro. O ponto de equilíbrio também é arredondado para cima, até à loja inteira.</p>
 <p>Revê os valores quando mudares de plano de alojamento ou precisares de mais pessoas para apoio. Inclui os gastos com ferramentas e o tempo da equipa uma única vez. Os valores iniciais são hipóteses para planeamento. Confirma as comissões, os custos de conversão e os impostos aplicáveis antes de fixares o preço.</p></details>
 <footer>Esta simulação funciona sem Internet. Os dados permanecem nesta página enquanto estiver aberta. Os links para os fornecedores requerem Internet.</footer>
 </main>
@@ -197,13 +227,16 @@ const ceil=x=>Math.ceil(x-Number.EPSILON*4*Math.abs(x));
 function update(){
  const input=Object.fromEntries(fields.map(i=>[i.id,i.valueAsNumber]));
  const {stores:n,exchange,fixed,variable,fees,target,reads,writes,readRate,writeRate}=input;
+ const {domain,ai,cloudflare,firebaseOther,paypalFixed,airtmFees,airtmFixed,fxFees}=input;
+ const afterPaypal=1-fees/100,afterAirtm=1-airtmFees/100,afterFx=1-fxFees/100;
+ const share=afterPaypal*afterAirtm*afterFx;
  const prices=[input.price0,input.price1,input.price2];
  const period=periods.findIndex(el=>el.checked);
  const blaze=byId('plan').value==='blaze';
  let error='';
  if(fields.some(i=>!i.validity.valid)) error='Verifica os campos. Indica pelo menos uma loja, um câmbio positivo e contagens inteiras. Os restantes valores devem ser iguais ou superiores a zero.';
- else if(Math.round((fees+target)*100)>=10000) error='A soma das taxas e da margem desejada tem de ficar abaixo de 100%.';
- for(const id of ['summary','scenarios','costTotals','compare'])byId(id).hidden=!!error;
+ else if(share<=target/100+1e-12)error='A margem desejada é demasiado alta para estas comissões. Revê as taxas ou baixa a margem na comparação de resultados.';
+ for(const id of ['summary','scenarios','costTotals','compare','paymentNote'])byId(id).hidden=!!error;
  byId('error').hidden=!error;show('error',error);
  for(const el of document.querySelectorAll('details')){
   const invalid=el.querySelector('input:invalid');
@@ -226,14 +259,22 @@ function update(){
  show('dbResult',!excess?'O consumo indicado está dentro da franquia diária. Não há custo adicional de leituras ou gravações neste exemplo.':detail+(blocked?'O Spark pode bloquear as operações que ultrapassem a quota até à renovação diária. Não há cobrança automática. ':'')+cost);
  byId('dbWarn').hidden=!blocked;
  show('dbWarn','Consumo acima do limite Spark. A operação pode parar. Os resultados financeiros supõem continuidade do serviço. Consulta os custos da base de dados abaixo.');
- const price=prices[period]*exchange/months[period],overhead=fixed+dbCost;
- const unit=price*(1-fees/100)-variable;
- const equilibrium=unit>0?ceil(overhead/unit):unit===0&&overhead===0?0:null;
- const scenario=(k,amount=price)=>{
-  const gross=amount*k;
-  const profit=Math.round((gross*(1-fees/100)-overhead-variable*k)*1e8)/1e8;
-  const minimum=ceil((overhead/k+variable)*100/(100-fees-target));
-  return {gross,profit,minimum,margin:gross?pct(profit/gross*100):'—'};
+ const interval=months[period],price=prices[period]*exchange/interval;
+ const monthlyFixed=fixed+domain/12+ai+cloudflare+firebaseOther;
+ const overhead=monthlyFixed+dbCost;
+ // Parcelas fixas por período. A percentagem seguinte aplica-se ao que restou.
+ const perShop=paypalFixed*exchange/interval,perPayout=airtmFixed*exchange/interval;
+ const unit=(price*afterPaypal-perShop)*afterAirtm*afterFx-variable;
+ const equilibrium=unit>0?ceil((overhead+perPayout*afterFx)/unit):null;
+ const scenario=k=>{
+  const gross=price*k;
+  const paypal=gross?gross*fees/100+perShop*k:0;
+  const airtm=gross?Math.max(0,gross-paypal)*airtmFees/100+perPayout:0;
+  const fx=Math.max(0,gross-paypal-airtm)*fxFees/100;
+  const commission=paypal+airtm+fx;
+  const profit=Math.round((gross-commission-overhead-variable*k)*1e8)/1e8;
+  const minimum=ceil(((overhead+perPayout*afterFx)/k+variable+perShop*afterAirtm*afterFx)/(share-target/100));
+  return {gross,profit,minimum,margin:gross?pct(profit/gross*100):'—',paypal,airtm,fx,commission};
  };
  months.forEach((m,i)=>{
   show('total'+i,usd(prices[i]));
@@ -243,23 +284,27 @@ function update(){
  });
  const quarterly=prices[1]*4,annual=prices[2],delta=Math.round((annual-quarterly)*100)/100;
  show('compare','Quatro pagamentos de '+usd(prices[1])+' custam '+usd(quarterly)+' por ano. '+(delta===0?'O plano anual custa o mesmo.':'O plano anual de '+usd(annual)+' fica '+usd(Math.abs(delta))+(delta>0?' mais caro.':' mais barato.')));
- const {gross,profit,minimum,margin}=scenario(n);
- const expense=variable*n,commission=gross*fees/100;
+ const {gross,profit,minimum,margin,paypal,airtm,fx,commission}=scenario(n);
+ const expense=variable*n;
  const shops=k=>number(k)+(k===1?' loja':' lojas');
- const interval=months[period];
  show('cashflow',interval===1?shops(n)+' × '+mt(price)+' por mês.':shops(n)+' × '+mt(price*interval)+' = '+mt(gross*interval)+' a cada '+interval+' meses. Dividimos esse valor por '+interval+' para calcular a média mensal.');
  show('gain',mt(profit));byId('gain').classList.toggle('negative',profit<0);
  show('gainTitle',profit<0?'Prejuízo mensal':profit===0?'Resultado mensal':'Sobra por mês');
  show('revenue',mt(gross));
  show('expenses',mt(overhead+expense+commission));show('expenseTotal',mt(overhead+expense+commission));
- show('fixedOut',mt(fixed));show('variableLabel',shops(n)+' × '+mt(variable));show('variableOut',mt(expense));
- show('feeOut',mt(commission));show('dbOut',mt(dbCost));
+ show('domainOut',mt(domain/12));show('aiOut',mt(ai));show('cloudflareOut',mt(cloudflare));
+ show('firebaseOut',mt(firebaseOther));show('maintenanceOut',mt(fixed));
+ show('fixedOut',mt(monthlyFixed));show('variableLabel',shops(n)+' × '+mt(variable));show('variableOut',mt(expense));
+ show('paypalOut',mt(paypal));show('airtmOut',mt(airtm));show('fxOut',mt(fx));show('dbOut',mt(dbCost));
+ byId('paymentNote').classList.toggle('warn',!!gross && commission>=gross);
+ show('feeOut',mt(commission));
+ show('paymentSummary',!gross?'Não há pagamentos nesta simulação.':commission>=gross?'As comissões consomem o valor recebido. Revê os custos antes de usar este preço.':'Do total de '+mt(gross*interval)+' pago pelas lojas, recebes '+mt((gross-commission)*interval)+' depois das comissões e do câmbio. O custo efectivo é de '+pct(commission/gross*100)+' da receita.');
  show('margin',margin);
  show('minPrice',mt(minimum));
  show('targetNote','Para uma margem de '+number(target)+'%, cada loja deve pagar pelo menos');
  const conclusion=equilibrium===null?'Mesmo com mais lojas, este preço não cobre as despesas.':equilibrium===0?'Não há custos fixos a cobrir.':equilibrium>n?'Para cobrir as despesas, precisas de '+shops(equilibrium)+' no total.':'Com '+shops(equilibrium)+' já cobres as despesas.';
  show('tip',conclusion);
- show('assumptions','Exemplo antes de impostos. Câmbio de '+mt(exchange)+' por dólar, '+mt(fixed)+' fixos, '+mt(variable)+' por loja e '+pct(fees)+' para taxas.'+(dbCost?' A base de dados acrescenta '+mt(dbCost)+'.':''));
+ show('assumptions','Exemplo antes de impostos. Câmbio de '+mt(exchange)+' por dólar, '+mt(monthlyFixed)+' fixos e '+mt(variable)+' por loja.'+(gross?' Comissões e câmbio consomem '+pct(commission/gross*100)+' da receita.':'')+(dbCost?' O Firestore acrescenta '+mt(dbCost)+'.':''));
  const labels=['Lojas','Receita','Resultado','Margem','Mínimo mensal por loja'];
  byId('rows').replaceChildren(...[...new Set([5,10,20,30,50,n])].sort((a,b)=>a-b).map(k=>{
   const s=scenario(k),tr=document.createElement('tr');
@@ -274,7 +319,10 @@ function update(){
  }));
 }
 document.addEventListener('input',update);
-byId('cheap').onclick=()=>{byId('fixed').value=1800;byId('variable').value=50;update()};
+byId('cheap').onclick=()=>{
+ for(const id of ['domain','ai','cloudflare','firebaseOther'])byId(id).value=0;
+ byId('fixed').value=1800;byId('variable').value=50;update();
+};
 byId('reset').onclick=()=>{fields.forEach(i=>i.value=i.defaultValue);periods[0].checked=true;byId('plan').value='spark';update()};
 byId('print').onclick=()=>window.print();
 update();
