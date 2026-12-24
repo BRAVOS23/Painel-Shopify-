@@ -69,7 +69,13 @@ with sync_playwright() as p:
         expect(page.locator('[data-tab="'+view+'"]')).to_have_attribute('aria-pressed','true')
     choose('connections')
     expect(page.locator('#endpoints')).to_contain_text('/oauth/shopify/callback')
-    choose('design')
+    loading=[]
+    page.route('**/api/account/appearance',lambda route:loading.append(route),times=1)
+    with page.expect_request('**/api/account/appearance'):
+        choose('design')
+    for field in ('#palette','#mark','#appearance button'):
+        expect(page.locator(field)).to_be_disabled()
+    loading[0].continue_()
     page.select_option('#palette','ocean')
     page.select_option('#mark','bag')
     page.click('#appearance button')

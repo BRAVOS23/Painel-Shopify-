@@ -36,7 +36,7 @@ export function initConsole({request,tools}){
    <div>Pagamentos<strong id="opsCount">—</strong></div>
    <div>Lojas que pagaram<strong id="opsPayers">—</strong></div>
   </div>
-  <p class="muted">Valores após descontos, antes de comissões e impostos. O painel não consulta o saldo dos meios de pagamento.</p>
+  <p class="muted">Valores após descontos, antes de comissões e impostos. Guarda os comprovativos em separado. Quando uma loja elimina a conta, os seus movimentos saem deste histórico. Confere o saldo junto do meio de pagamento.</p>
   <div class="ops-box"><h2>Movimentos do mês</h2><div id="payments"></div><button id="nextPayments" hidden>Carregar mais registos</button></div>
  </section>
  <section data-view="offers" hidden>
@@ -229,29 +229,37 @@ export function initConsole({request,tools}){
   el('brandIcon').innerHTML=symbol(el('mark').value);
  }
  el('appearance').onchange=preview;
+ // Evita perder a escolha do utilizador se a leitura do tema for lenta.
+ function lockDesign(busy){
+  for(const field of el('appearance').elements)field.disabled=busy;
+  el('appearance').setAttribute('aria-busy',String(busy));
+ }
  async function loadDesign(){
   const id=serial;
-  el('appearance').querySelector('button').disabled=true;
+  lockDesign(true);
+  feedback.textContent='A carregar o tema…';
   try{
    const result=await request('/account/appearance');
    if(!valid(id))return;
    el('palette').value=result.palette;el('mark').value=result.mark;
    designVersion=result.revision;
    preview();
-   el('appearance').querySelector('button').disabled=false;
+   feedback.textContent='';
+   lockDesign(false);
   }catch(e){if(valid(id))feedback.textContent=e.message;}
  }
  el('appearance').onsubmit=async event=>{
   event.preventDefault();
-  const id=serial,submit=el('appearance').querySelector('button');
-  submit.disabled=true;
+  if(el('palette').disabled)return;
+  const id=serial;
+  lockDesign(true);
   try{
    const result=await post(request,'/admin/appearance',{palette:el('palette').value,mark:el('mark').value,revision:designVersion});
    if(!valid(id))return;
    designVersion=result.revision;
    feedback.textContent='Tema publicado. Volta a entrar na loja para ver as alterações.';
   }catch(e){if(valid(id))feedback.textContent=e.message;}
-  finally{submit.disabled=false;}
+  finally{if(valid(id))lockDesign(false);}
  };
  function reset(){
   session++;selected=null;payments=[];shopsById.clear();
