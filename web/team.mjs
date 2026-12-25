@@ -25,7 +25,7 @@ async function start(){
   if(current!==version)throw new Error('Sessão terminada.');
   if(!res.ok){
    if([401,403,423].includes(res.status))clear();
-   throw new Error(body.error || 'Não foi possível concluir o pedido.');
+   throw Object.assign(new Error(body.error || 'Não foi possível concluir o pedido.'),{status:res.status});
   }
   return body;
  }

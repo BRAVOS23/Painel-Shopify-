@@ -1,5 +1,5 @@
 import {checkoutDetails,validateMap} from './checkout-map.mjs';
-import {appendAlternateContact,validDay} from './orders.mjs';
+import {appendAlternateContact,deliveryTimeKey,deliveryTimeLabels,validDay} from './orders.mjs';
 import {csvOrderStatus,captureSaleCost} from './sales.mjs';
 import {normalizeProduct,productResolver} from './catalog.mjs';
 import {validateRecord} from './record-schema.mjs';
@@ -35,9 +35,9 @@ function readRows(raw){
 }
 function attributes(raw){
  const pairs=[];
- for(const line of String(raw || '').split(/\r?\n/)){
+ for(const line of String(raw || '').split(/[\r\n]+/)){
   const split=line.indexOf(':');
-  if(split>0)pairs.push({key:line.slice(0,split),value:line.slice(split+1)});
+  if(split>0)pairs.push({key:line.slice(0,split),value:line.slice(split+1).replace(/^:+/,'').trim()});
  }
  return pairs;
 }
@@ -55,6 +55,7 @@ export function readShopifyCSV(text){
  if(missing.length)throw new Error('Confirma que exportaste os pedidos da Shopify. Faltam colunas no CSV — '+missing.join(', ')+'.');
  const relevant=header.filter(Boolean);
  if(new Set(relevant).size!==relevant.length)throw new Error('Há colunas repetidas no CSV. Usa a exportação original.');
+ const timeColumns=header.filter(key=>deliveryTimeLabels.includes(deliveryTimeKey(key)));
  const groups=[];
  for(const [index,cells] of rows.entries()){
   const line=index+2;
@@ -66,6 +67,7 @@ export function readShopifyCSV(text){
    if(!row.Name || row.Name!==previous?.order.name || !row['Lineitem name'] || row.Subtotal || row['Financial Status'])
     fail(line,'Falta o Id da Shopify. Um produto adicional deve pertencer ao pedido anterior.');
    previous.items.push(row);
+   if(row['Lineitem properties'])previous.order.line_items.push({properties:attributes(row['Lineitem properties'])});
    continue;
   }
   if(!/^[1-9]\d{0,29}$/.test(row.Id))fail(line,'Id da Shopify inválido. Não abras o ficheiro numa folha de cálculo antes de o importar.');
@@ -79,7 +81,10 @@ export function readShopifyCSV(text){
    city:row['Shipping City'] || '',
    province:row['Shipping Province Name'] || row['Shipping Province'] || ''
   };
-  const order={id:row.Id,name:row.Name || '',day,shipping_address:address,note_attributes:attributes(row['Note Attributes'])};
+  const note_attributes=attributes(row['Note Attributes']);
+  for(const key of timeColumns)if(row[key])note_attributes.push({key,value:row[key]});
+  const order={id:row.Id,name:row.Name || '',day,shipping_address:address,note_attributes,note:row.Notes,
+   line_items:[{properties:attributes(row['Lineitem properties'])}]};
   groups.push({order,line,items:[row]});
  }
  const distinct=new Map();
@@ -129,7 +134,7 @@ export function planImport(file,mapping,sales,products){
  });
  const resolve=productResolver(products),known=new Set(products.map(product=>normalizeProduct(product.nome)));
  const records=sales.slice(),unknown=new Set(),preview=[];
- let created=0,updated=0,unchanged=0,missingPhone=0,missingPlace=0;
+ let created=0,updated=0,unchanged=0,missingPhone=0,missingPlace=0,missingTime=0;
  for(const group of file.groups){
   const {order,line,items}=group,row=items[0],details=checkoutDetails(order,mapping);
   const financial=row['Financial Status'].toLowerCase(),fulfilment=(row['Fulfillment Status'] || '').toLowerCase();
@@ -170,7 +175,8 @@ export function planImport(file,mapping,sales,products){
   }
   if(!/\d{7}/.test(String(first.contacto || '').replace(/\D/g,'')))missingPhone++;
   if(!first.local)missingPlace++;
+  if(!first.horario && !first.horarioPreferencia)missingTime++;
   preview.push({order,record:first,existing:Boolean(oldIndices)});
  }
- return {records,created,updated,unchanged,missingPhone,missingPlace,unknown:[...unknown],preview,duplicates:file.duplicates};
+ return {records,created,updated,unchanged,missingPhone,missingPlace,missingTime,unknown:[...unknown],preview,duplicates:file.duplicates};
 }

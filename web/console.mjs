@@ -1,4 +1,4 @@
-import {symbol} from './brand.mjs';
+import {initThemeEditor} from './theme-editor.mjs';
 const el=id=>document.getElementById(id);
 const notes={
  stores:['Lojas','Negócios e acessos','M4 9h16M5 10v10h14V10M3 9l2-6h14l2 6M9 20v-6h6v6'],
@@ -53,27 +53,14 @@ export function initConsole({request,tools}){
   </form>
   <div class="ops-box"><h2>Os teus cupões</h2><div id="offerList"></div><button id="moreOffers" hidden>Ver mais cupões</button></div>
  </section>
- <section data-view="design" hidden>
-  <p>Escolhe as cores e o símbolo que aparecem no painel de todas as lojas após a próxima entrada. Cada utilizador mantém a escolha entre modo claro e escuro.</p>
-  <div class="design-grid">
-   <form id="appearance" class="ops-box"><h2>Identidade visual</h2>
-    <label>Paleta<select id="palette"><option value="jade">Jade e menta</option><option value="ocean">Azul oceano</option><option value="plum">Ameixa e lilás</option></select></label>
-    <label>Símbolo<select id="mark"><option value="parcel">Encomenda</option><option value="bag">Saco de compras</option><option value="bars">Gráfico</option></select></label>
-    <button class="btn-primary" disabled>Publicar nas lojas</button>
-   </form>
-   <div class="brand-preview"><small>Pré-visualização</small>
-    <div><i id="brandIcon"></i>Painel do Negócio</div><strong>Visão geral</strong><span>Novo pedido</span>
-   </div>
-  </div>
- </section>
+ <section data-view="design" hidden></section>
  <section data-view="connections" hidden>
   <div class="ops-box"><h2>Endereço do painel</h2><p id="baseAddress"></p><p id="domainStatus"></p>
    <p>Para mudar o domínio, confirma o DNS e o certificado na Cloudflare. Actualiza também o endereço do servidor e as ligações autorizadas nos dois serviços.</p>
    <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Abrir Cloudflare ↗</a>
   </div>
-  <div class="ops-box"><h2>Configuração do servidor</h2><div id="appServices"></div>
-   <p>Para confirmar a ligação de uma loja específica, abre Lojas e escolhe Ver integrações.</p></div>
-  <div class="ops-box"><h2>Endereços das integrações</h2><div id="endpoints"></div></div>
+  <div class="ops-box"><h2>Configuração do servidor</h2><div id="appServices"></div></div>
+  <div class="ops-box"><h2>Endereços das integrações</h2><p>Usa estes endereços na configuração das aplicações. Verifica as autorizações de cada loja em Lojas → Ver integrações.</p><div id="endpoints"></div></div>
  </section>
  <dialog id="pauseShop" aria-labelledby="pauseTitle">
   <form><h2 id="pauseTitle"></h2><p id="pauseInfo"></p>
@@ -82,13 +69,19 @@ export function initConsole({request,tools}){
   </form>
  </dialog>
  <p id="opsFeedback" role="status"></p>`);
- let session=0,serial=0,shopsById=new Map(),payments=[],afterPayments,afterOffers,designVersion=0,selected;
+ let session=0,serial=0,shopsById=new Map(),payments=[],afterPayments,afterOffers,selected;
  const feedback=el('opsFeedback');
- function select(view){
+ const editor=initThemeEditor({section:host.querySelector('[data-view="design"]'),request,feedback});
+ host.addEventListener('recover-theme',({detail})=>{
+  if(editor.hasDraft() && !confirm('Substituir as alterações por publicar por esta versão?'))return;
+  select('design',detail);
+ });
+ function select(view,restore){
   serial++;
   for(const tab of nav.children)tab.setAttribute('aria-pressed',String(tab.dataset.tab===view));
   for(const panel of host.querySelectorAll('[data-view]'))panel.hidden=panel.dataset.view!==view;
   feedback.textContent='';
+  host.querySelector('[data-view="'+(view==='log'?'stores':view)+'"]').append(feedback);
   el('heading').textContent=notes[view][1];
   if(view==='log'){
    // Keep the existing audit viewer in one place, including its pagination.
@@ -99,7 +92,7 @@ export function initConsole({request,tools}){
   }else shops.classList.remove('audit-only');
   if(view==='offers')void loadOffers();
   if(view==='sales')void loadReceipts();
-  if(view==='design')void loadDesign();
+  if(view==='design')void editor.open(restore);
   if(!host.hidden)window.scrollTo({top:0,behavior:'instant'});
  }
  const valid=id=>id===serial && !host.hidden;
@@ -117,11 +110,14 @@ export function initConsole({request,tools}){
  host.addEventListener('platform-health',({detail:info})=>{
   const base=info.baseUrl || '';
   el('baseAddress').textContent=base || 'Endereço do servidor por definir';
-  el('domainStatus').textContent=base===location.origin?'Este é o endereço configurado no servidor.':'O endereço aberto difere do configurado. Confirma as ligações antes de divulgar o domínio.';
+  el('domainStatus').textContent=!base?'Confirma o endereço do painel na configuração do servidor.':base===location.origin?'Este é o endereço configurado no servidor.':'O endereço aberto difere do configurado. Confirma as ligações antes de divulgar o domínio.';
   const list=el('appServices');
   list.replaceChildren();
   for(const [label,ready] of [['Firebase',info.firebaseConfigured],['Shopify',info.shopifyConfigured],['Meta Ads',info.metaConfigured],['Email de apoio',info.supportConfigured],['Documentos legais',info.legalApproved]]){
-   record(list,label,ready?'Configuração presente':'Falta configurar ou validar',button('b',ready?'Configurado':'Pendente'));
+   const status=button('b',ready?'Configurado':'Pendente');
+   status.dataset.state=ready?'active':'pending';
+   const hints={'Firebase':'Confere o projecto e o início de sessão.','Shopify':'Confere o endereço de regresso e as notificações na aplicação Shopify.','Meta Ads':'Confere o endereço autorizado no Meta for Developers.','Email de apoio':'Confere o contacto de apoio que aparece no painel.','Documentos legais':'Confere os documentos antes de activar a cobrança.'};
+   record(list,label,hints[label],status);
   }
   const endpoints=el('endpoints');
   endpoints.replaceChildren();
@@ -156,6 +152,7 @@ export function initConsole({request,tools}){
  };
  function renderSales(){
   const month=el('revenueMonth').value;
+  if(!month){el('revenueMonth').value=maputo(new Date().toISOString()).slice(0,7);return renderSales();}
   const shown=payments.filter(item=>maputo(item.at).startsWith(month)).sort((a,b)=>b.at.localeCompare(a.at));
   const list=el('payments');list.replaceChildren();
   const methods={paypal:'PayPal',mpesa:'M-Pesa',emola:'e-Mola',bank:'Transferência'};
@@ -172,23 +169,32 @@ export function initConsole({request,tools}){
  async function loadReceipts(more=false){
   const id=serial;
   el('nextPayments').disabled=true;
-  if(!more){payments=[];afterPayments=null;renderSales();}
+  if(!more){
+   payments=[];afterPayments=null;el('nextPayments').hidden=true;
+   for(const key of ['opsGross','opsCount','opsPayers'])el(key).textContent='—';
+   el('payments').textContent='A consultar o histórico…';
+  }
   try{
    const data=await request('/admin/receipts'+(more?'?after='+encodeURIComponent(afterPayments):''));
    if(!valid(id))return;
    payments.push(...data.receipts);afterPayments=data.after;renderSales();
-  }catch(e){if(valid(id))feedback.textContent=e.message;}
-  finally{el('nextPayments').disabled=false;}
+  }catch(e){
+   if(valid(id)){
+    if(!more)el('payments').textContent='Histórico indisponível. Volta a abrir Recebimentos para tentar novamente.';
+    feedback.textContent=e.message;
+   }
+  }finally{if(valid(id))el('nextPayments').disabled=false;}
  }
  el('revenueMonth').onchange=renderSales;
  el('nextPayments').onclick=()=>loadReceipts(true);
  async function loadOffers(more=false){
   const id=serial,list=el('offerList');
   el('moreOffers').disabled=true;
-  if(!more)list.replaceChildren();
+  if(!more){list.textContent='A procurar cupões…';el('moreOffers').hidden=true;}
   try{
    const response=await request('/admin/promotions'+(more?'?after='+encodeURIComponent(afterOffers):''));
    if(!valid(id))return;
+   if(!more)list.replaceChildren();
    afterOffers=response.after;
    el('moreOffers').hidden=!afterOffers;
    for(const offer of response.offers){
@@ -206,8 +212,8 @@ export function initConsole({request,tools}){
     record(list,offer.code+' · '+offer.percent+'%',state+' · '+offer.used+' de '+offer.limit+' lojas · até '+maputo(offer.expiresAt),toggle);
    }
    if(!list.children.length)list.textContent='Ainda não criaste nenhum cupão.';
-  }catch(e){if(valid(id))feedback.textContent=e.message;}
-  finally{el('moreOffers').disabled=false;}
+  }catch(e){if(valid(id)){if(!more)list.textContent='Não foi possível consultar os cupões.';feedback.textContent=e.message;}}
+  finally{if(valid(id))el('moreOffers').disabled=false;}
  }
  el('moreOffers').onclick=()=>loadOffers(true);
  el('offerForm').onsubmit=async event=>{
@@ -223,47 +229,10 @@ export function initConsole({request,tools}){
   }catch(e){if(valid(id))feedback.textContent=e.message;}
   finally{submit.disabled=false;}
  };
- function preview(){
-  const preview=host.querySelector('.brand-preview');
-  preview.dataset.palette=el('palette').value;
-  el('brandIcon').innerHTML=symbol(el('mark').value);
- }
- el('appearance').onchange=preview;
- // Evita perder a escolha do utilizador se a leitura do tema for lenta.
- function lockDesign(busy){
-  for(const field of el('appearance').elements)field.disabled=busy;
-  el('appearance').setAttribute('aria-busy',String(busy));
- }
- async function loadDesign(){
-  const id=serial;
-  lockDesign(true);
-  feedback.textContent='A carregar o tema…';
-  try{
-   const result=await request('/account/appearance');
-   if(!valid(id))return;
-   el('palette').value=result.palette;el('mark').value=result.mark;
-   designVersion=result.revision;
-   preview();
-   feedback.textContent='';
-   lockDesign(false);
-  }catch(e){if(valid(id))feedback.textContent=e.message;}
- }
- el('appearance').onsubmit=async event=>{
-  event.preventDefault();
-  if(el('palette').disabled)return;
-  const id=serial;
-  lockDesign(true);
-  try{
-   const result=await post(request,'/admin/appearance',{palette:el('palette').value,mark:el('mark').value,revision:designVersion});
-   if(!valid(id))return;
-   designVersion=result.revision;
-   feedback.textContent='Tema publicado. Volta a entrar na loja para ver as alterações.';
-  }catch(e){if(valid(id))feedback.textContent=e.message;}
-  finally{if(valid(id))lockDesign(false);}
- };
  function reset(){
   session++;selected=null;payments=[];shopsById.clear();
-  for(const id of ['pauseShop','appearance','offerForm']){const node=el(id);if(node.close){node.close();node.querySelector('form').reset();}else node.reset();}
+  editor.reset();
+  for(const id of ['pauseShop','offerForm']){const node=el(id);if(node.close){node.close();node.querySelector('form').reset();}else node.reset();}
   for(const id of ['opsFeedback','offerList','payments','opsGross','opsCount','opsPayers','appServices','endpoints','domainStatus','baseAddress','pauseTitle','pauseInfo','pauseError'])el(id).replaceChildren();
   el('revenueMonth').value=maputo(new Date().toISOString()).slice(0,7);
   el('offerExpiry').min=maputo(new Date().toISOString());

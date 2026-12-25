@@ -17,12 +17,23 @@ const db=getFirestore(app),auth=getAuth(app),store=createStore(db),users=[];
 const password=randomBytes(16).toString('hex'),shop='teste-formulario.myshopify.com';
 const config={emulators:true,projectId:'demo-painel',baseUrl:'http://127.0.0.1',webApiKey:'demo-key',authDomain:'demo-painel.firebaseapp.com',encryptionKey:randomBytes(32).toString('base64')};
 const attrs=[{key:'Telefone do cliente',value:'840000001'},{key:'Bairro escolhido',value:'Matola'},{key:'token',value:'nunca-divulgar'}];
+const slot={key:'Turno combinado',value:'às 16h35min'};
+const shopProducts=[{id:'99',title:'Chá de limão'},{id:'100',title:'Chá de gengibre'}];
 const providers={
+ shopifyProductsPage:async(_shop,_token,cursor)=>({products:[shopProducts[cursor?1:0]],after:cursor?null:'second'}),
+ shopifyProductsByIds:async(_shop,_token,ids)=>shopProducts.filter(p=>ids.includes(p.id)),
  shopifyGraphql:async(domain,token,query)=>{
   assert.equal(domain,shop);assert.equal(token,'nunca-divulgar');assert.match(query,/first:5/);
-  return {orders:{nodes:[{name:'#1001',customAttributes:attrs}]}};
+  assert.match(query,/lineItems.*customAttributes/);
+  return {orders:{nodes:[{name:'#1001',note:'nunca-divulgar',customAttributes:attrs,
+    lineItems:{nodes:[{customAttributes:[slot,{key:'_detalhes',value:'nunca-divulgar'}]}]}}]}};
  },
- shopifyOrders:async()=>[{id:'128',name:'#1001',currency:'MZN',created_at:'2026-05-03',note_attributes:attrs,line_items:[{id:87,title:'Caneca',quantity:1,price:120}]}]
+ shopifyOrderStatuses:async(_shop,_token,ids)=>ids.map(id=>({
+  id,updated_at:'2026-05-05T11:00:00Z',financial_status:'pending',fulfillment_status:'unfulfilled',
+  note_attributes:[{key:'Turno combinado',value:'16:35'}]
+ })),
+ shopifyOrders:async()=>[{id:'128',name:'#1001',currency:'MZN',created_at:'2026-05-03',
+  note_attributes:attrs,line_items:[{id:87,title:'Caneca',quantity:1,price:120,properties:[slot]}]}]
 };
 const sync=createSync(store,providers,config),server=createApp({store,auth,providers,sync,config}).listen(0,'127.0.0.1');
 await new Promise(resolve=>server.once('listening',resolve));
@@ -50,7 +61,7 @@ try{
  assert.equal(response.headers.get('cache-control'),'no-store');
  const sample=await response.json();
  assert(!JSON.stringify(sample).includes('nunca-divulgar'));
- const mapping={nome:'',contacto:'telefone do cliente',local:'bairro escolhido',provincia:'',alternativo:'',horario:''};
+ const mapping={nome:'',contacto:'telefone do cliente',local:'bairro escolhido',provincia:'',alternativo:'',horario:'turno combinado'};
  const payload={revision:0,shop,mapping};
  assert.equal((await call(other,payload)).status,409);
  assert.equal((await call(owner,{...payload,uid:other.localId})).status,400);
@@ -69,13 +80,20 @@ try{
  assert.equal(sales.length,2);
  const synced=sales.find(sale=>sale.shopifyOrderId==='128');
  assert.equal(synced.local,'Matola');assert.equal(synced.contacto,'840000001');
+ assert.equal(synced.horario,'16:35');
+ assert.equal(sales.find(sale=>sale.shopifyOrderId==='347').horario,'16:35');
  assert.equal((await store.state(other.localId)).vendas.length,0);
+ const catalog=(await store.state(owner.localId)).produtos;
+ assert.equal(catalog.length,1);
+ assert.equal(catalog[0].shopifyProductId,'99');
+ assert.equal(catalog[0].costConfigured,false);
+ assert.equal((await store.state(other.localId)).produtos.length,0);
  console.log('PASS: acesso por negócio, configuração com revisão, privacidade, sincronização e reimportação sem duplicados.');
 }finally{
  server.close();
  for(const user of users){
   const ref=store.business(user.localId);
-  for(const child of ['vendas','connections','leases'])for(const doc of (await ref.collection(child).get()).docs)await doc.ref.delete();
+  for(const child of ['vendas','produtos','connections','leases'])for(const doc of (await ref.collection(child).get()).docs)await doc.ref.delete();
   await ref.delete();await auth.deleteUser(user.localId);
  }
  await deleteApp(app);

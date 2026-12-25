@@ -19,8 +19,7 @@ export function initBusinessTools({request,refresh,exportSnapshot,authenticate,d
  const workspace=initWorkspace();
  compactCatalog();
  brandPanel();
- // A failed theme request must not block access to a shop.
- request('/account/appearance').then(brandPanel).catch(()=>{});
+ let themeSession=0;
  const staff=initStaffTools({request,reload});
  const link=document.createElement('a');
  link.href='/equipa/';
@@ -37,11 +36,17 @@ export function initBusinessTools({request,refresh,exportSnapshot,authenticate,d
   for(const formId of ['vendaForm','adForm','outroForm','opForm','produtoForm','scheduleForm','reconcileForm']){
    const form=$(formId);if(!form)continue;for(const input of form.querySelectorAll('input,select,textarea,button')){if(disabled && !input.disabled){input.disabled=true;input.dataset.accessDisabled='true';}else if(!disabled && input.dataset.accessDisabled){input.disabled=false;delete input.dataset.accessDisabled;}}
   }
-  const selector='[onclick^="markStatus"],[onclick^="delete"],[onclick^="editVenda"],[onclick^="editProduto"],[onclick^="editAd"],[onclick^="editOutro"],[onclick^="editOp"],[onclick^="window.openReschedule"],[onclick^="mover"],#connectShopify,#connectMeta,#syncShopify,#syncMeta,#disconnectShopify,#disconnectMeta,#chooseMetaAccount,#verifyOrderCounts,#importReportHistory,#stopReportHistory,#summaryNewOrder,#summaryReschedule,#summaryCarryButton,#carryOrdersButton,#registerExpense,#linkShopifyProducts,#catalogLinkSave,#reconcileNames,#shopifyNativeImportBtn,#shopifyNativeFile,#cloudImport,[onclick^="importarBackup"],[onclick^="guardarMapeamentoShopify"]';
+  const selector='[onclick^="markStatus"],[onclick^="delete"],[onclick^="editVenda"],[onclick^="editProduto"],[onclick^="editAd"],[onclick^="editOutro"],[onclick^="editOp"],[onclick^="window.openReschedule"],[onclick^="mover"],#connectShopify,#connectMeta,#syncShopify,#syncMeta,#disconnectShopify,#disconnectMeta,#chooseMetaAccount,#verifyOrderCounts,#importReportHistory,#stopReportHistory,#summaryNewOrder,#summaryReschedule,#summaryCarryButton,#carryOrdersButton,#registerExpense,#addCatalogProduct,#linkShopifyProducts,#catalogLinkSave,#reconcileNames,#shopifyNativeImportBtn,#shopifyNativeFile,#cloudImport,[onclick^="importarBackup"],[onclick^="guardarMapeamentoShopify"]';
   for(const button of document.querySelectorAll(selector)){if(disabled && !button.disabled){button.disabled=true;button.dataset.accessDisabled='true';}else if(!disabled && button.dataset.accessDisabled){button.disabled=false;delete button.dataset.accessDisabled;}}
  }
  let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;queueMicrotask(()=>{pending=false;readonly();});}).observe(document.body,{childList:true,subtree:true});
- function apply(value){account=value;guidance(value);workspace.update(value);staff.apply(value);teamLink.hidden=link.hidden=!value.canDiagnose;deliverySettings.apply(value);privacy.apply(value);notice.querySelector('span').textContent=value.access.legalRequired?'Lê os termos e a privacidade publicados no menu de conta para continuar.':'O acesso está apenas para consulta. Podes consultar e exportar os teus dados.';notice.hidden=value.access.canWrite;
+ function apply(value){
+  if(account?.uid!==value.uid){
+   const current=++themeSession;
+   // Respostas de sessões anteriores não alteram o tema da loja.
+   request('/account/appearance').then(theme=>{if(themeSession===current)brandPanel(theme);}).catch(()=>{});
+  }
+  account=value;guidance(value);workspace.update(value);staff.apply(value);teamLink.hidden=link.hidden=!value.canDiagnose;deliverySettings.apply(value);privacy.apply(value);notice.querySelector('span').textContent=value.access.legalRequired?'Lê os termos e a privacidade publicados no menu de conta para continuar.':'O acesso está apenas para consulta. Podes consultar e exportar os teus dados.';notice.hidden=value.access.canWrite;
   const status={pilot:'Piloto',pending:'Aguarda ativação',active:'Ativo',trial:'Teste autorizado',expired:'Validade terminada',suspended:'Suspenso'}[value.access.status] || value.access.status;
   const plan=value.plans.find(plan=>plan.id===value.access.planId)?.name || value.access.planId;
   $('businessPlanDescription').textContent='Acesso da loja · '+(plan && plan!==status?plan+' · ':'')+status;$('businessPlanExpiry').textContent=value.access.expiresAt?'Validade: '+new Date(value.access.expiresAt).toLocaleString('pt-MZ',{timeZone:'Africa/Maputo'}):value.access.mode==='pilot'?'O painel continua em modo piloto. Ainda não há cobrança automática.':'A ativação é confirmada pela administração.';
@@ -55,7 +60,7 @@ export function initBusinessTools({request,refresh,exportSnapshot,authenticate,d
  async function reload(){const value=await request('/account');apply(value);return value;}
  window.addEventListener('account-access-changed',()=>void reload());
  return {apply,reload,canWrite:()=>account?.access.canWrite!==false,reset(){
-  workspace.reset();staff.reset();teamLink.hidden=link.hidden=true;$('businessCode').textContent='';
+  themeSession++;brandPanel();workspace.reset();staff.reset();teamLink.hidden=link.hidden=true;$('businessCode').textContent='';
   deliverySettings.reset();account=null;notice.hidden=true;
  }};
 }

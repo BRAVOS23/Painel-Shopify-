@@ -174,15 +174,6 @@ main{padding-top:26px}
 #payments .ops-row>strong{color:var(--accent)}
 #baseAddress{font-size:18px;color:var(--accent);font-weight:600;overflow-wrap:anywhere}
 #moreOffers,#nextPayments{margin-top:14px}
-.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.brand-preview{padding:clamp(20px,3vw,32px);display:flex;flex-direction:column;justify-content:center;align-items:start;gap:18px;background:#123731;color:white;border-radius:18px;margin-top:18px;--mark:#a4efd1}
-.brand-preview[data-palette=ocean]{background:#153657;--mark:#a5e5ff}
-.brand-preview[data-palette=plum]{background:#372750;--mark:#e4d2ff}
-.brand-preview div{display:flex;align-items:center;gap:12px;font-size:18px;font-weight:600}
-.brand-preview i,.brand-preview span{background:var(--mark);color:#102d30;border-radius:10px;font-weight:600;display:inline-flex;align-items:center;padding:9px}
-.brand-preview span{padding:11px 20px}
-.brand-preview small{color:var(--mark);text-transform:uppercase;letter-spacing:.1em}
-.brand-preview strong{font-size:25px;letter-spacing:-.04em}
 dialog{border:1px solid var(--line);box-shadow:0 24px 75px #112e3f2b}
 dialog::backdrop{background:#071f24a1;backdrop-filter:blur(4px)}
 #pauseError{color:#913336;margin:8px 0}
@@ -209,20 +200,210 @@ dialog::backdrop{background:#071f24a1;backdrop-filter:blur(4px)}
  #platformBusinesses:has(article){padding-inline:14px}
  .ops-heading,.ops-row{flex-wrap:wrap}
  .ops-heading label{width:100%}
- .ops-fields,.design-grid,#subscriptionForm:not([hidden]),#subscriptionForm #grantOffer:not([hidden]){grid-template-columns:1fr}
- .design-grid{gap:0}
+ .ops-fields,#subscriptionForm:not([hidden]),#subscriptionForm #grantOffer:not([hidden]){grid-template-columns:1fr}
  .ops-box,#subscriptionForm,details{padding:16px}
  .ops-row small{overflow-wrap:anywhere}
 }
 @media(max-width:400px){.admin-business{grid-template-columns:1fr}.ops-tabs svg{width:17px;height:17px}#team .ops-tabs button{font-size:11px}}
 @media(prefers-reduced-motion:reduce){#team *{transition:none!important;animation:none!important}}
 
+/* Área da equipa */
+body{--text:#152624;--muted:#5b6b69;--line:#dae5e2;--accent:#066550;background:#f6f8f7}
+header{background:#102e29}
+.bar,main{width:min(1400px,94%)}
+.bar{min-height:62px}
+.title .cloud-actions button{min-height:40px}
+.title .cloud-actions button:last-child{background:#123f35;border-color:#123f35}
+.title .cloud-actions button:last-child:hover{background:#07523e}
+#platformHealth{font-weight:500}
+.staff-count{font-size:13px;color:var(--muted);margin-top:16px}
+.staff-body>.muted:not(#platformHealth){font-size:12px;color:var(--muted)}
+#team .staff-body .staff-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#team .staff-stats button{border:1px solid var(--line);background:white;text-align:left;color:#51615e;padding:14px 16px;border-radius:14px;font-weight:500;box-shadow:0 2px 4px #14292304}
+#team .staff-stats button strong{font-size:25px;display:flex;justify-content:space-between;align-items:center;font-variant-numeric:tabular-nums;color:var(--text)}
+#team .staff-stats button strong::after{content:'→';font-weight:400;color:#688881;font-size:17px}
+#team .staff-stats button:hover{border-color:#4b8c7b}
+#team .staff-stats button[aria-pressed=true]{background:#103e33;color:#cff4e8;border-color:#103e33}
+#team .staff-stats button[aria-pressed=true] strong{color:white}
+#team .staff-stats button[aria-pressed=true] strong::after{color:#9ff0cf}
+#team .staff-stats button[data-filter=request]:not([aria-pressed=true]) strong{color:#926218}
+#team .staff-stats button[data-filter=activeOrTrial]:not([aria-pressed=true]) strong{color:var(--accent)}
+#platformBusinesses{margin-top:8px}
+.admin-business>div:first-child{position:relative;padding-left:50px}
+.shop-initial{position:absolute;inset:0 auto auto 0;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#e2f4ec;color:#135745;font-weight:600;font-size:17px;font-style:normal}
+.admin-business:nth-child(3n+2) .shop-initial{background:#e9edf7;color:#35476d}
+.admin-business:nth-child(3n+3) .shop-initial{background:#f5ebda;color:#715117}
+.admin-business .access-state small[data-due]{color:#916011}
+#team .admin-business button{font-size:12px;padding:8px 11px;min-height:38px}
+.staff-body:not(.audit-only)>details{display:none}
+.staff-body.audit-only details{margin:0}
+.staff-body.audit-only summary{display:none}
+.staff-body.audit-only #loadPlatformAudit{margin:0}
+#team #platformAudit p{position:relative;overflow:auto}
+#team #platformAudit small{font-size:12px}
+#team #platformAudit button{float:right;display:block;margin:0 0 8px 14px;min-height:38px}
+#team #identifier{width:fit-content;background:transparent;border-color:transparent;padding:0}
+#team #identifier strong,#team #identifier code{font-size:12px;color:var(--muted)}
+#access a{display:inline-flex;margin-top:10px;font-size:13px}
+#access p{font-size:14px}
+#access #login button{width:100%;margin-top:4px}
+#access #login input{min-height:48px}
+#admin :is(.ops-box,.staff-stats,.ops-heading,.staff-filters){min-width:0}
+#admin .ops-box:first-child{margin-top:0}
+#admin .ops-row{gap:10px}
+#admin .ops-row small{margin-top:3px}
+#admin .ops-row>div{flex:1}
+#admin .ops-row>b{display:inline-block}
+#admin :is(.ops-row strong,#platformAudit p){font-size:14px}
+#admin [data-view=connections]{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#admin [data-view=connections] .ops-box{margin-top:0}
+#admin [data-view=connections] .ops-box:first-child{grid-column:1/-1}
+#admin [data-view=connections] .ops-row>div{flex-basis:130px}
+#admin [data-view=connections] .ops-box a{font-weight:600;display:inline-block;margin-top:6px}
+#admin [data-view=connections] .ops-box p{font-size:13px}
+#admin #endpoints small{user-select:all}
+#admin #opsFeedback{grid-column:1/-1}
+#admin #opsFeedback button{min-height:36px;padding:6px 12px}
+#admin #opsFeedback:empty{display:none}
+#admin #subscriptionForm:not([hidden]){border-color:#8bb6a6}
+#admin #subscriptionForm input[readonly]{background:#f1f5f4;color:var(--muted)}
+#admin #subscriptionForm .cloud-actions{margin-top:8px}
+#admin #subscriptionForm label{min-width:0}
+#admin #subscriptionForm .muted{font-size:13px}
+@media(min-width:1100px){
+ #team:has(#admin:not([hidden])) :is(.title,#identifier){margin-left:222px}
+ #admin{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 22px;margin-top:18px}
+ #admin>[data-view]{grid-column:2;min-width:0}
+ .ops-tabs{position:sticky;top:22px;grid-column:1;grid-row:1/3;align-self:start;flex-direction:column;gap:4px;margin:-78px 0 0;padding:12px 10px}
+ .ops-tabs::before,.ops-tabs button:nth-child(4)::before{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-size:10px;font-weight:600}
+ .ops-tabs::before{content:'Gestão';padding:7px 12px}
+ .ops-tabs button{justify-content:flex-start;gap:12px;padding:10px 12px;min-height:45px;font-size:13px}
+ .ops-tabs button:nth-child(4){margin-top:38px;position:relative}
+ .ops-tabs button:nth-child(4)::before{position:absolute;content:'Plataforma';top:-34px;left:0;right:0;padding:10px 12px 0;border-top:1px solid var(--line);text-align:left;pointer-events:none}
+ .ops-tabs button[aria-pressed=true]{background:#e1f2eb;color:#105641;box-shadow:none}
+ .ops-tabs button[aria-pressed=true] svg{color:#126448}
+ .admin-business{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr) auto}
+}
+@media(max-width:1099px){
+ .ops-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:920px){
+ #admin [data-view=connections]{grid-template-columns:1fr}
+ #team .admin-business button{min-height:44px}
+}
+@media(max-width:680px){
+ #team .staff-body .staff-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #team .staff-stats button{padding:10px 12px;font-size:12px}
+ #team .staff-stats button strong{font-size:21px;margin-top:5px}
+ .admin-business>div:first-child{padding-left:42px}
+ .shop-initial{width:32px;height:32px;font-size:14px}
+ #team #platformAudit button{float:none;margin:4px 0}
+ .ops-row{align-items:start}
+ .ops-row>div{flex-basis:140px}
+ #team .staff-filters{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ #team .staff-filters label:first-child{grid-column:1/-1}
+ #team .staff-filters label{min-width:0}
+ #team .staff-filters button{padding-inline:10px;min-height:48px}
+ #team #identifier{gap:7px}
+}
+
+/* Editor da aparência */
+.theme-head,.preview-tools,.device-options,.theme-parts,.mock-heading,.mock-line{display:flex;align-items:center;gap:10px}
+.theme-head,.preview-tools,.mock-heading,.mock-line{justify-content:space-between}
+.theme-head{border:1px solid var(--line);border-radius:15px;background:#fff;padding:16px 18px;flex-wrap:wrap}
+.theme-head>div:first-child{flex:1;min-width:min(260px,100%)}
+.theme-head p,.design-stage>p,.inspector p{font-size:12px;color:var(--muted)}
+.theme-head p{margin-top:3px}
+.design-grid{display:grid;grid-template-columns:clamp(255px,25%,315px) minmax(0,1fr);align-items:start;gap:16px;margin-top:16px}
+.inspector,.design-stage{border:1px solid var(--line);border-radius:16px;min-width:0;background:white;box-shadow:0 2px 6px #19393103}
+.inspector{padding:16px}
+.design-stage{padding:16px;position:sticky;top:14px;max-height:calc(100dvh - 30px);display:flex;flex-direction:column;gap:12px}
+.theme-parts,.device-options{padding:4px;border-radius:11px;background:#edf2f1;gap:3px}
+.theme-parts{margin-bottom:18px}
+#team :is(.theme-parts,.device-options) button{flex:1;white-space:nowrap;min-height:36px;padding:7px 10px;background:none;color:var(--muted);border:0;font-size:12px}
+#team :is(.theme-parts,.device-options) button[aria-pressed=true]{background:white;color:#135742;box-shadow:0 1px 5px #19383113}
+#team .inspector :is(label,select,input){font-size:13px}
+#team .inspector select,#team .inspector input{padding:10px;min-height:42px}
+#team .inspector label{margin:13px 0}
+#team .inspector h2{font-size:16px}
+#team .inspector .check-line{display:flex;gap:8px;align-items:center}
+#team .inspector input[type=checkbox]{min-height:0;width:17px;height:17px;margin:0;accent-color:var(--accent)}
+#team #defaultTheme{padding:6px 0;min-height:38px;width:100%;border-color:transparent;color:var(--muted);font-size:12px}
+#colourControls>div{display:flex;gap:8px;margin-bottom:6px}
+#team #colourControls input{margin:0}
+#team #customAccent{width:52px;height:42px;padding:2px;cursor:pointer}
+#team #accentCode{font-family:monospace}
+.swatches{display:flex;height:24px;overflow:hidden;border-radius:7px}
+.swatches i{flex:1;background:var(--tone-rail)}
+.swatches i:nth-child(2){background:var(--tone-lightDeep)}
+.swatches i:nth-child(3){background:var(--tone-light)}
+.swatches i:nth-child(4){background:var(--tone-bright)}
+.swatches i:nth-child(5){background:var(--tone-lightSoft)}
+.preview-tools{flex-wrap:wrap;gap:10px}
+.preview-tools label{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;font-size:12px}
+#team .preview-tools select{width:auto;font-size:12px;padding:7px 10px;margin:0;min-height:36px}
+#themeInputs{max-height:410px;overflow:auto;scrollbar-width:thin;padding:0 6px;margin:0 -6px}
+#themeInputs label{display:block}
+#themePreview{--paper:#fff;--wash:#f3f6f5;--ink:#172825;--sub:#536763;--stroke:#dbe6e3;--key:var(--tone-light);--tint:var(--tone-lightSoft);--radius:12px;--input:8px;display:grid;grid-template-columns:minmax(98px,23%) minmax(0,1fr);min-height:0;overflow:auto;scrollbar-width:thin;border:1px solid var(--line);border-radius:12px;background:var(--wash);color:var(--ink);font-size:12px;line-height:1.45;container-type:inline-size;width:100%;margin:auto}
+#themePreview.night{--paper:#191a19;--wash:#0c0d0c;--ink:#f6f9f8;--sub:#b0b8b7;--stroke:#343736;--key:var(--tone-dark);--tint:var(--tone-darkSoft)}
+#themePreview[data-typeface=system]{font-family:system-ui,sans-serif}
+#themePreview[data-typeface=classic] :is(h3,.mock-rail strong,.mock-card>strong){font-family:Georgia,serif}
+#themePreview[data-typeface=humanist]{font-family:'Trebuchet MS','Gill Sans','Liberation Sans',sans-serif}
+#themePreview[data-corners=square]{--radius:6px;--input:4px}
+#themePreview[data-corners=round]{--radius:18px;--input:14px}
+#themePreview.narrow{max-width:340px;box-shadow:0 0 0 4px #dce5e1;border:2px solid #263c37;border-radius:20px}
+#themePreview [role=button]{cursor:pointer;overflow-wrap:anywhere}
+#themePreview [role=button]:hover{outline:1px dashed currentColor;outline-offset:2px}
+.mock-rail{padding:18px 10px;background:linear-gradient(150deg,var(--tone-railTop),var(--tone-rail) 55%);color:white;font-size:11px}
+#themePreview.night .mock-rail{background:#141716}
+.mock-rail>div:first-child{display:flex;align-items:center;gap:6px}
+#brandIcon{background:var(--tone-bright);color:var(--tone-rail);flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:9px}
+#brandIcon svg{width:18px;height:18px}
+.mock-nav{display:flex;flex-direction:column;gap:6px;margin-top:22px}
+.mock-nav span{padding:8px;border-radius:var(--input);min-width:0}
+#themePreview[data-screen=home] [data-sample=home],#themePreview[data-screen=orders] [data-sample=orders]{background:var(--tone-bright);color:var(--tone-rail);font-weight:600}
+.mock-main{padding:16px;min-width:0}
+#admin .mock-main h3{font-size:19px;letter-spacing:-.035em}
+.mock-heading span{background:var(--key);color:var(--paper);font-weight:600;font-size:11px;text-align:center;border-radius:var(--input);padding:8px 10px}
+.mock-card,.mock-stats>div{background:var(--paper);border:1px solid var(--stroke);border-radius:var(--radius);padding:13px;min-width:0}
+.mock-stats,.mock-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.mock-stats>div>span,.mock-line small,.mock-fields span{display:block;color:var(--sub);font-size:11px}
+.mock-stats>div:not(.mock-card) strong{font-size:15px;display:block;margin-top:4px}
+.mock-stats:first-of-type>div:first-child,.mock-heading+.mock-stats>div:first-child{background:var(--tone-light);color:white}
+.mock-heading+.mock-stats>div:first-child span{color:white}
+.mock-card{margin-top:10px}
+.mock-stats .mock-card{margin-top:0}
+.mock-line,.quick span{padding-top:8px;margin-top:8px;border-top:1px solid var(--stroke)}
+.mock-line>div{flex:1}
+.mock-line time{color:var(--key);background:var(--tint);border-radius:var(--input);padding:4px}
+.sample-chart{margin:12px auto 0;background:conic-gradient(var(--key) 0 68%,#efa856 68% 88%,#e27673 88%);width:78px;aspect-ratio:1/1;border-radius:50%;border:1px solid transparent;mask:radial-gradient(closest-side,transparent 64%,#000 66%)}
+.mock-fields{font-size:11px}
+.mock-fields span{padding:7px;border:1px solid var(--stroke);border-radius:var(--input);margin-top:3px}
+@container(max-width:470px){
+ .mock-rail{grid-column:1/-1;padding:10px}
+ .mock-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:10px;gap:1px;text-align:center;font-size:10px}
+ .mock-nav span{padding:5px 2px}
+ .mock-main{grid-column:1/-1;padding:10px}
+}
+@container(max-width:300px){
+ .mock-fields,.mock-stats{grid-template-columns:1fr}
+}
+@media(max-width:850px){
+ .design-grid{grid-template-columns:minmax(0,1fr)}
+ .design-stage{position:static;max-height:none;padding:12px}
+ #themePreview{max-height:560px}
+ #team .inspector select,#team .inspector input,#team .preview-tools select{font-size:16px}
+ #team :is(.theme-parts,.device-options) button{min-height:40px}
+ .theme-head .cloud-actions{width:100%}
+ #themeInputs{max-height:310px}
+}
+
 .demo{background:#fff3cb;text-align:center;padding:14px;font-size:14px}.demo button{margin:6px} .demo b{background:none;font-size:14px} .bar span{font-size:14px}</style>
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 </head>
 <body>
  <header><div class="bar">
-  <a class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#a9f3d5"/><path d="M10 23V16M17 23V11M24 23V7" stroke="#104b41" stroke-width="4" stroke-linecap="round"/></svg>Painel do Negócio</a>
+  <a class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#a9f3d5"/><path d="M8 12 17 7l9 5v10l-9 5-9-5zM8 12l9 5 9-5M17 17v10M12 10l9 5v4" stroke="#104b41" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>Painel do Negócio</a>
   <span id="role">Área da equipa</span>
  </div></header>
  <aside class="demo"><strong>Demonstração offline</strong> · Lojas fictícias. Sem cobranças. Reabre o ficheiro para repor os exemplos.
@@ -239,13 +420,358 @@ dialog::backdrop{background:#071f24a1;backdrop-filter:blur(4px)}
    <iframe title="Simulador de preços" sandbox="allow-scripts allow-modals"></iframe>
   </dialog>
  </main>
-<script>const marks={
+<script>// Os destinos e as propriedades são definidos pelo painel. A configuração
+// partilhada pelas lojas pode substituir apenas textos e escolhas desta lista.
+const designGroups={
+ menu:'Marca e navegação',summary:'Resumo',order:'Novo pedido',fields:'Campos do pedido',hints:'Exemplos de preenchimento'
+};
+const designFields={
+ name:['menu','Painel do Negócio','.workspace-rail .brand h1',22],
+ home:['menu','Resumo','#tabBtnResumo',14],
+ orders:['menu','Pedidos','#tabBtnVendas',14],
+ products:['menu','Produtos','#tabBtnProdutos',14],
+ results:['menu','Resultados','#tabBtnMetricas',14],
+ overview:['summary','Visão geral','.summary-heading h2',32],
+ newOrder:['summary','Novo pedido','#summaryNewOrder, #ordersNewOrder',18],
+ open:['summary','Pedidos em aberto','.summary-stat:has(#summaryOpen) .stat-label',30],
+ done:['summary','Entregas concluídas','.summary-stat:has(#summaryDone) .stat-label',30],
+ revenue:['summary','Receita de entregas','.summary-stat:has(#summaryRevenue) .stat-label',30],
+ profit:['summary','Lucro estimado','.summary-stat:has(#summaryProfit) .stat-label',30],
+ upcoming:['summary','Próximas entregas','.summary-worklist h2',32],
+ breakdown:['summary','Estado dos pedidos','.summary-breakdown h2',32],
+ shortcuts:['summary','Acções rápidas','.summary-shortcuts h2',32],
+ rescheduled:['summary','Pedidos remarcados','#summaryReschedule span:first-of-type',32],
+ catalog:['summary','Ver produtos e stock','#summaryProducts span:first-of-type',32],
+ connections:['summary','Gerir Shopify e Meta Ads','#summaryConnections span:first-of-type',32],
+ customerTitle:['order','Cliente e entrega','#orderCustomerTitle',36],
+ itemsTitle:['order','Produto e valor','#orderItemsTitle',36],
+ overviewTitle:['order','Resumo do pedido','#orderOverviewTitle',36]
+};
+const orderLabels={
+ vContacto:['Contacto (nome e número)','Ex. Felizarda 865460006'],
+ vLocal:['Local de entrega','Ex. Fomento, Matola'],
+ vProvincia:['Província','Ex. Maputo'],
+ vData:['Data'],vHorario:['Hora de entrega','Ex. 13h'],
+ vGrupo:['Grupo de entrega'],vProduto:['Produto','Ex. Mochila'],
+ vQuantidade:['Quantidade'],vValor:['Valor do pedido (MT)'],
+ vFonte:['Origem do pedido'],vDescricao:['Nota','Ex. Ligar antes de chegar'],
+ vDelivery:['Nome do entregador','Ex. Dulcídio'],
+ vComissao:['Custo de entrega por pedido (MT)'],vStatus:['Estado do pedido']
+};
+for(const [id,[label,example]] of Object.entries(orderLabels)){
+ designFields[id]=['fields',label,'#vendaForm label[for="'+id+'"]',42];
+ if(example)designFields[id+'Hint']=['hints',example,'#'+id,68];
+}
+
+const designOptions={
+ palette:{jade:'Jade e menta',ocean:'Azul oceano',plum:'Ameixa e lilás'},
+ mark:{parcel:'Encomenda',bag:'Saco de compras',bars:'Gráfico'},
+ typeface:{default:'Padrão do painel',system:'Sistema',classic:'Títulos clássicos',humanist:'Humanista'},
+ corners:{default:'Padrão do painel',square:'Discretos',round:'Arredondados'}
+};
+const defaultDesign={palette:'jade',mark:'parcel',typeface:'default',corners:'default',accent:'',text:{},revision:0};
+const accentPattern=/^#[0-9a-f]{6}$/i;
+const plain=value=>value && typeof value==='object' && !Array.isArray(value);
+function invalid(message='Tema inválido.'){
+ throw Object.assign(new Error(message),{status:400});
+}
+function checkedDesign(input){
+ if(!plain(input) || !Object.keys(input).every(key=>Object.hasOwn(defaultDesign,key)) ||
+    !Number.isSafeInteger(input.revision) || input.revision<0 ||
+    !Object.hasOwn(input,'palette') || !Object.hasOwn(input,'mark'))invalid();
+ const data={...defaultDesign,...input};
+ for(const [key,options] of Object.entries(designOptions)){
+  if(typeof data[key]!=='string' || !Object.hasOwn(options,data[key]))invalid();
+ }
+ if(typeof data.accent!=='string' || (data.accent && !accentPattern.test(data.accent)))invalid('A cor deve ter 6 algarismos hexadecimais.');
+ if(!plain(data.text))invalid();
+ const text={};
+ for(const [key,raw] of Object.entries(data.text)){
+  if(!Object.hasOwn(designFields,key) || typeof raw!=='string')invalid();
+  const [,label,,limit]=designFields[key];
+  const value=raw.trim().normalize('NFC');
+  if(!value || raw.length>limit || /[<>\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(raw))
+   invalid('Revê o texto de “'+label+'”. Usa até '+limit+' caracteres, sem código nem quebras de linha.');
+  if(value!==label)text[key]=value;
+ }
+ for(const group of ['menu','fields']){
+  const names=new Set();
+  for(const [key,[section,label]] of Object.entries(designFields)){
+   if(section!==group || key==='name')continue;
+   const name=(text[key] || label).toLowerCase().replace(/\s+/g,' ');
+   if(names.has(name))invalid('Escolhe nomes diferentes para cada opção de '+designGroups[group]+'.');
+   names.add(name);
+  }
+ }
+ return {...data,accent:data.accent.toLowerCase(),text};
+}
+
+// Aproxima a cor de preto ou branco até ter contraste nos dois modos.
+function blend(hex,target,amount){
+ return '#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*(1-amount)+target*amount).toString(16).padStart(2,'0')).join('');
+}
+function luminance(hex){
+ const [r,g,b]=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)
+  .map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+ return r*.2126+g*.7152+b*.0722;
+}
+function accentColors(hex){
+ if(!accentPattern.test(hex))return {};
+ let light=hex,dark=hex;
+ for(let i=1;i<=20 && luminance(light)>.125;i++)light=blend(hex,0,i/20);
+ for(let i=1;i<=20 && luminance(dark)<.5;i++)dark=blend(hex,255,i/20);
+ return {light,dark,lightDeep:blend(light,0,.22),darkDeep:blend(dark,255,.25),
+  lightSoft:blend(light,255,.91),darkSoft:blend(dark,0,.24),rail:blend(light,0,.63),railTop:blend(light,0,.32),
+  bright:blend(dark,255,.36)};
+}
+const marks={
  parcel:'<path d="M3 7 12 2l9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5v4"/>',
  bars:'<path stroke-width="3.5" d="M5 19v-5m7 5V9m7 10V4"/>',
  bag:'<path d="M4 7h16l1 14H3L4 7zM9 10V6a3 3 0 0 1 6 0v4m-6 5 2 2 4-4"/>'
 };
 function symbol(name='parcel'){
  return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+(marks[name] || marks.parcel)+'</svg>';
+}
+
+const swatches={jade:'#00775a',ocean:'#155b93',plum:'#694399'};
+const optionList=items=>Object.entries(items).map(([id,label])=>'<option value="'+id+'">'+label+'</option>').join('');
+const themeTab=(id,text)=>'<button type="button" data-part="'+id+'" aria-pressed="false">'+text+'</button>';
+const sampleText=(id,tag='span')=>'<'+tag+' data-sample="'+id+'"></'+tag+'>';
+const cards=['open','done','revenue','profit'];
+const sampleFields=(ids)=>ids.map(id=>'<div>'+sampleText(id,'strong')+sampleText(id+'Hint')+'</div>').join('');
+
+// As prévias contam apenas com exemplos incluídos no painel.
+function initThemeEditor({section,request,feedback}){
+ section.innerHTML=`
+ <div class="theme-head">
+  <div><strong id="themeVersion">Tema da plataforma</strong><p>As alterações publicadas chegam a todas as lojas na próxima entrada.</p></div>
+  <div class="cloud-actions"><button type="button" id="discardTheme">Descartar</button>
+  <button id="publishTheme" type="submit" class="btn-primary" form="appearance">Publicar nas lojas</button></div>
+ </div>
+ <div class="design-grid">
+  <form id="appearance" class="inspector" autocomplete="off">
+   <div class="theme-parts">${themeTab('style','Estilo')}${themeTab('words','Textos')}</div>
+   <div id="themeStyle">
+    <h2>Identidade visual</h2>
+    <label>Paleta<select id="palette">${optionList(designOptions.palette)}</select></label>
+    <div class="swatches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <label class="check-line"><input type="checkbox" id="useAccent"> Escolher outra cor</label>
+    <div id="colourControls" hidden>
+     <div><input id="customAccent" type="color" aria-label="Escolher uma cor"><input id="accentCode" aria-label="Cor hexadecimal" maxlength="7" spellcheck="false"></div>
+     <p>Ajustamos o contraste para preservar a leitura em ambos os modos.</p>
+    </div>
+    <label>Símbolo<select id="mark">${optionList(designOptions.mark)}</select></label>
+    <label>Tipo de letra<select id="typeface">${optionList(designOptions.typeface)}</select></label>
+    <label>Cantos de campos e blocos<select id="corners">${optionList(designOptions.corners)}</select></label>
+   </div>
+   <div id="themeWords" hidden>
+    <label>O que queres alterar?<select id="wordGroup">${optionList(designGroups)}</select></label>
+    <p>Deixa o campo vazio para usar o texto original. Os cálculos e os dados das lojas mantêm-se.</p>
+    <div id="themeInputs"></div>
+   </div>
+   <button type="button" id="defaultTheme">Repor tema original</button>
+  </form>
+  <div class="design-stage">
+   <div class="preview-tools">
+    <label>Pré-visualização<select id="previewPage"><option value="summary">Resumo</option><option value="order">Novo pedido</option></select></label>
+    <div class="device-options">
+     <button type="button" aria-pressed="false" id="previewMobile">Telemóvel</button>
+     <button type="button" aria-pressed="false" id="previewDark">Escuro</button>
+    </div>
+   </div>
+   <div id="themePreview">
+    <div class="mock-rail"><div><i id="brandIcon"></i>${sampleText('name','strong')}</div><div class="mock-nav">${['home','orders','products','results'].map(id=>sampleText(id)).join('')}</div></div>
+    <div class="mock-main">
+     <div id="mockSummary">
+      <div class="mock-heading">${sampleText('overview','h3')}${sampleText('newOrder')}</div>
+      <div class="mock-stats">${cards.map((id,i)=>'<div>'+sampleText(id)+'<strong>'+['16','43','32 400 MT','8 950 MT'][i]+'</strong></div>').join('')}</div>
+      <div class="mock-card">${sampleText('upcoming','strong')}
+       <div class="mock-line"><time>09:30</time><div>Matola<small>Mochila · 1 un.</small></div><strong>1 250 MT</strong></div>
+       <div class="mock-line"><time>11:00</time><div>Maputo<small>Sapatilhas · 1 un.</small></div><strong>990 MT</strong></div>
+      </div>
+      <div class="mock-stats">
+       <div class="mock-card">${sampleText('breakdown','strong')}<div class="sample-chart"></div></div>
+       <div class="mock-card quick">${sampleText('shortcuts','strong')}${['rescheduled','catalog','connections'].map(id=>sampleText(id)).join('')}</div>
+      </div>
+     </div>
+     <div id="mockOrder" hidden>
+      <div class="mock-heading">${sampleText('newOrder','h3')}</div>
+      <div class="mock-card">${sampleText('customerTitle','strong')}<div class="mock-fields">${sampleFields(['vContacto','vLocal','vProvincia','vData','vHorario'])}</div></div>
+      <div class="mock-card">${sampleText('itemsTitle','strong')}<div class="mock-fields">${sampleFields(['vProduto','vQuantidade','vValor','vGrupo'])}</div></div>
+      <div class="mock-card"><strong>Origem, nota e entregador</strong><div class="mock-fields">${sampleFields(['vFonte','vStatus','vDescricao','vDelivery','vComissao'])}</div></div>
+      <div class="mock-card">${sampleText('overviewTitle','strong')}<div class="mock-line"><span>1 unidade</span><strong>1 250 MT</strong></div></div>
+     </div>
+    </div>
+   </div>
+   <p>Exemplo com dados fictícios. Selecciona um texto da pré-visualização para o editar.</p>
+  </div>
+ </div>`;
+ const get=id=>section.querySelector('#'+id);
+ const form=get('appearance'),preview=get('themePreview'),controls=get('themeInputs');
+ const active=()=>!section.hidden && !section.closest('#admin').hidden;
+ const samples={vDataHint:'24/12/2026',vGrupoHint:'Semana da data escolhida',vQuantidadeHint:'1',vValorHint:'1 250,00',vFonteHint:'WhatsApp',vComissaoHint:'150,00',vStatusHint:'Pendente'};
+ let published=null,dirty=false,loading=false,writing=false,session=0,read=0;
+ for(const [id,[group,label,,limit]] of Object.entries(designFields)){
+  const field=document.createElement('label'),input=document.createElement('input');
+  input.id='word-'+id;
+  input.placeholder=label;
+  input.maxLength=limit;
+  input.dataset.group=group;
+  field.textContent=group==='hints'?designFields[id.slice(0,-4)][1]:label;
+  field.append(input);
+  controls.append(field);
+ }
+ function switchPart(part){
+  get('themeStyle').hidden=part!=='style';
+  get('themeWords').hidden=part!=='words';
+  for(const tab of form.querySelectorAll('[data-part]'))tab.setAttribute('aria-pressed',String(tab.dataset.part===part));
+ }
+ for(const tab of form.querySelectorAll('[data-part]'))tab.onclick=()=>switchPart(tab.dataset.part);
+ function groupChanged(){
+  const group=get('wordGroup').value;
+  for(const input of controls.querySelectorAll('input'))input.parentElement.hidden=input.dataset.group!==group;
+  if(group!=='menu')get('previewPage').value=group==='summary'?'summary':'order';
+ }
+ function selectWord(id){
+  switchPart('words');
+  get('wordGroup').value=designFields[id][0];groupChanged();paint();
+  const field=get('word-'+id);
+  field.focus();field.select();
+ }
+ for(const output of preview.querySelectorAll('[data-sample]')){
+  const key=output.dataset.sample;
+  if(!Object.hasOwn(designFields,key))continue;
+  output.tabIndex=0;output.setAttribute('role','button');
+  output.onclick=()=>{if(!loading && !writing)selectWord(key);};
+  output.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();output.click();}};
+ }
+ for(const id of ['previewDark','previewMobile']){
+  const toggle=get(id);
+  toggle.onclick=()=>{
+   const enabled=toggle.getAttribute('aria-pressed')!=='true';
+   toggle.setAttribute('aria-pressed',String(enabled));
+   preview.classList.toggle(id==='previewDark'?'night':'narrow',enabled);
+  };
+ }
+ function readDraft(){
+  const next={...defaultDesign,text:{},revision:published?.revision || 0};
+  for(const name of Object.keys(designOptions))next[name]=get(name).value;
+  if(get('useAccent').checked)next.accent=get('accentCode').value.trim().toLowerCase() || '#';
+  for(const [key,[,label]] of Object.entries(designFields)){
+   const copy=get('word-'+key).value.trim();
+   if(copy && copy!==label)next.text[key]=copy;
+  }
+  return next;
+ }
+ function paint(){
+  const draft=readDraft(),summary=get('previewPage').value==='summary';
+  get('mockOrder').hidden=summary;get('mockSummary').hidden=!summary;
+  preview.dataset.screen=summary?'home':'orders';
+  preview.dataset.typeface=draft.typeface;
+  preview.dataset.corners=draft.corners;
+  get('brandIcon').innerHTML=symbol(draft.mark);
+  const colors=accentColors(get('useAccent').checked?get('customAccent').value:swatches[draft.palette]);
+  for(const node of [preview,form.querySelector('.swatches')]){
+   for(const [key,value] of Object.entries(colors))node.style.setProperty('--tone-'+key,value);
+  }
+  for(const output of preview.querySelectorAll('[data-sample]')){
+   const key=output.dataset.sample;
+   output.textContent=draft.text[key] || designFields[key]?.[1] || samples[key];
+   if(output.hasAttribute('role'))output.setAttribute('aria-label','Editar texto “'+output.textContent+'”');
+  }
+  get('colourControls').hidden=!get('useAccent').checked;
+  get('palette').disabled=loading || writing || get('useAccent').checked;
+  const canonical=value=>JSON.stringify({...value,text:Object.entries(value.text).sort()});
+  dirty=!!published && canonical(draft)!==canonical(published);
+  for(const control of [get('discardTheme'),get('publishTheme')])control.disabled=loading || writing || !dirty;
+  get('themeVersion').textContent=loading?'A carregar o tema…':(published?.revision?'Tema '+published.revision:'Tema original')+
+   (dirty?' · Alterações por publicar':' · Em uso');
+ }
+ function fill(design){
+  for(const name of Object.keys(designOptions))get(name).value=design[name];
+  for(const key of Object.keys(designFields))get('word-'+key).value=design.text[key] || '';
+  get('useAccent').checked=!!design.accent;
+  get('accentCode').value=get('customAccent').value=design.accent || swatches[design.palette];
+  paint();
+ }
+ function lock(){
+  for(const field of form.elements)field.disabled=loading || writing;
+  get('discardTheme').disabled=writing || loading || !dirty;
+  form.setAttribute('aria-busy',String(writing || loading));
+  if(!loading)paint();
+ }
+ get('previewPage').onchange=paint;
+ form.oninput=event=>{
+  if(event.target===get('wordGroup'))groupChanged();
+  if(event.target===get('palette'))get('accentCode').value=get('customAccent').value=swatches[event.target.value];
+  if(event.target===get('customAccent'))get('accentCode').value=event.target.value;
+  if(event.target===get('accentCode') && /^#[\da-f]{6}$/i.test(event.target.value))get('customAccent').value=event.target.value;
+  feedback.textContent='';
+  paint();
+ };
+ get('defaultTheme').onclick=()=>{
+  fill(defaultDesign);feedback.textContent=dirty?'Tema original em pré-visualização. Publica para o aplicar.':'Este é o tema original.';
+ };
+ get('discardTheme').onclick=()=>{
+  fill(published);feedback.textContent='Rascunho descartado.';
+ };
+ function retry(message){
+  const refresh=document.createElement('button');
+  refresh.type='button';refresh.textContent='Recarregar tema';
+  refresh.onclick=()=>{dirty=false;void open();};
+  feedback.textContent=message+' ';feedback.append(refresh);
+ }
+ async function open(restore){
+  section.querySelector('.theme-head').after(feedback);
+  if(writing)return;
+  if(dirty && !restore){feedback.textContent='Retomaste as alterações por publicar.';return;}
+  const id=++read;
+  loading=true;lock();get('themeVersion').textContent='A carregar o tema…';
+  feedback.textContent='A carregar o tema…';
+  try{
+   const result=await request('/account/appearance');
+   if(id!==read || !active())return;
+   published=checkedDesign(result);
+   fill(restore?checkedDesign(restore):published);
+   feedback.textContent=restore?'Versão anterior em pré-visualização. Publica para a aplicar.':'';
+   loading=false;lock();
+  }catch(e){if(id===read && active()){get('themeVersion').textContent='Tema indisponível';retry(e.message);}}
+ }
+ // A tecla Enter num texto não deve publicar um rascunho em todas as lojas.
+ form.addEventListener('keydown',event=>{
+  if(event.key==='Enter' && event.target.matches('input[type=text],input:not([type])'))event.preventDefault();
+ });
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  if(loading || writing || !dirty || !active())return;
+  const id=session;
+  try{
+   const draft=checkedDesign(readDraft());
+   writing=true;lock();
+   feedback.textContent='A publicar o tema…';
+   const result=await request('/admin/appearance',{method:'POST',body:JSON.stringify(draft)});
+   if(session!==id)return;
+   published=checkedDesign(result);
+   fill(published);
+   if(active())feedback.textContent='Tema publicado. Volta a entrar na loja para ver as alterações.';
+  }catch(error){
+   if(id===session && active()){
+    if(error.status===409)retry(error.message+' Ao recarregar, perdes o rascunho.');
+    else feedback.textContent=error.message;
+   }
+  }finally{if(session===id){writing=false;lock();}}
+ };
+ function reset(){
+  session++;read++;published=null;
+  dirty=loading=writing=false;
+  form.reset();groupChanged();switchPart('style');fill(defaultDesign);
+  get('previewPage').value='summary';
+  preview.classList.remove('night','narrow');
+  for(const id of ['previewMobile','previewDark'])get(id).setAttribute('aria-pressed','false');
+  lock();
+ }
+ reset();
+ return {open,reset,hasDraft:()=>dirty};
 }
 const el=id=>document.getElementById(id);
 const notes={
@@ -301,27 +827,14 @@ function initConsole({request,tools}){
   </form>
   <div class="ops-box"><h2>Os teus cupões</h2><div id="offerList"></div><button id="moreOffers" hidden>Ver mais cupões</button></div>
  </section>
- <section data-view="design" hidden>
-  <p>Escolhe as cores e o símbolo que aparecem no painel de todas as lojas após a próxima entrada. Cada utilizador mantém a escolha entre modo claro e escuro.</p>
-  <div class="design-grid">
-   <form id="appearance" class="ops-box"><h2>Identidade visual</h2>
-    <label>Paleta<select id="palette"><option value="jade">Jade e menta</option><option value="ocean">Azul oceano</option><option value="plum">Ameixa e lilás</option></select></label>
-    <label>Símbolo<select id="mark"><option value="parcel">Encomenda</option><option value="bag">Saco de compras</option><option value="bars">Gráfico</option></select></label>
-    <button class="btn-primary" disabled>Publicar nas lojas</button>
-   </form>
-   <div class="brand-preview"><small>Pré-visualização</small>
-    <div><i id="brandIcon"></i>Painel do Negócio</div><strong>Visão geral</strong><span>Novo pedido</span>
-   </div>
-  </div>
- </section>
+ <section data-view="design" hidden></section>
  <section data-view="connections" hidden>
   <div class="ops-box"><h2>Endereço do painel</h2><p id="baseAddress"></p><p id="domainStatus"></p>
    <p>Para mudar o domínio, confirma o DNS e o certificado na Cloudflare. Actualiza também o endereço do servidor e as ligações autorizadas nos dois serviços.</p>
    <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">Abrir Cloudflare ↗</a>
   </div>
-  <div class="ops-box"><h2>Configuração do servidor</h2><div id="appServices"></div>
-   <p>Para confirmar a ligação de uma loja específica, abre Lojas e escolhe Ver integrações.</p></div>
-  <div class="ops-box"><h2>Endereços das integrações</h2><div id="endpoints"></div></div>
+  <div class="ops-box"><h2>Configuração do servidor</h2><div id="appServices"></div></div>
+  <div class="ops-box"><h2>Endereços das integrações</h2><p>Usa estes endereços na configuração das aplicações. Verifica as autorizações de cada loja em Lojas → Ver integrações.</p><div id="endpoints"></div></div>
  </section>
  <dialog id="pauseShop" aria-labelledby="pauseTitle">
   <form><h2 id="pauseTitle"></h2><p id="pauseInfo"></p>
@@ -330,13 +843,19 @@ function initConsole({request,tools}){
   </form>
  </dialog>
  <p id="opsFeedback" role="status"></p>`);
- let session=0,serial=0,shopsById=new Map(),payments=[],afterPayments,afterOffers,designVersion=0,selected;
+ let session=0,serial=0,shopsById=new Map(),payments=[],afterPayments,afterOffers,selected;
  const feedback=el('opsFeedback');
- function select(view){
+ const editor=initThemeEditor({section:host.querySelector('[data-view="design"]'),request,feedback});
+ host.addEventListener('recover-theme',({detail})=>{
+  if(editor.hasDraft() && !confirm('Substituir as alterações por publicar por esta versão?'))return;
+  select('design',detail);
+ });
+ function select(view,restore){
   serial++;
   for(const tab of nav.children)tab.setAttribute('aria-pressed',String(tab.dataset.tab===view));
   for(const panel of host.querySelectorAll('[data-view]'))panel.hidden=panel.dataset.view!==view;
   feedback.textContent='';
+  host.querySelector('[data-view="'+(view==='log'?'stores':view)+'"]').append(feedback);
   el('heading').textContent=notes[view][1];
   if(view==='log'){
    // Keep the existing audit viewer in one place, including its pagination.
@@ -347,7 +866,7 @@ function initConsole({request,tools}){
   }else shops.classList.remove('audit-only');
   if(view==='offers')void loadOffers();
   if(view==='sales')void loadReceipts();
-  if(view==='design')void loadDesign();
+  if(view==='design')void editor.open(restore);
   if(!host.hidden)window.scrollTo({top:0,behavior:'instant'});
  }
  const valid=id=>id===serial && !host.hidden;
@@ -365,11 +884,14 @@ function initConsole({request,tools}){
  host.addEventListener('platform-health',({detail:info})=>{
   const base=info.baseUrl || '';
   el('baseAddress').textContent=base || 'Endereço do servidor por definir';
-  el('domainStatus').textContent=base===location.origin?'Este é o endereço configurado no servidor.':'O endereço aberto difere do configurado. Confirma as ligações antes de divulgar o domínio.';
+  el('domainStatus').textContent=!base?'Confirma o endereço do painel na configuração do servidor.':base===location.origin?'Este é o endereço configurado no servidor.':'O endereço aberto difere do configurado. Confirma as ligações antes de divulgar o domínio.';
   const list=el('appServices');
   list.replaceChildren();
   for(const [label,ready] of [['Firebase',info.firebaseConfigured],['Shopify',info.shopifyConfigured],['Meta Ads',info.metaConfigured],['Email de apoio',info.supportConfigured],['Documentos legais',info.legalApproved]]){
-   record(list,label,ready?'Configuração presente':'Falta configurar ou validar',button('b',ready?'Configurado':'Pendente'));
+   const status=button('b',ready?'Configurado':'Pendente');
+   status.dataset.state=ready?'active':'pending';
+   const hints={'Firebase':'Confere o projecto e o início de sessão.','Shopify':'Confere o endereço de regresso e as notificações na aplicação Shopify.','Meta Ads':'Confere o endereço autorizado no Meta for Developers.','Email de apoio':'Confere o contacto de apoio que aparece no painel.','Documentos legais':'Confere os documentos antes de activar a cobrança.'};
+   record(list,label,hints[label],status);
   }
   const endpoints=el('endpoints');
   endpoints.replaceChildren();
@@ -404,6 +926,7 @@ function initConsole({request,tools}){
  };
  function renderSales(){
   const month=el('revenueMonth').value;
+  if(!month){el('revenueMonth').value=maputo(new Date().toISOString()).slice(0,7);return renderSales();}
   const shown=payments.filter(item=>maputo(item.at).startsWith(month)).sort((a,b)=>b.at.localeCompare(a.at));
   const list=el('payments');list.replaceChildren();
   const methods={paypal:'PayPal',mpesa:'M-Pesa',emola:'e-Mola',bank:'Transferência'};
@@ -420,23 +943,32 @@ function initConsole({request,tools}){
  async function loadReceipts(more=false){
   const id=serial;
   el('nextPayments').disabled=true;
-  if(!more){payments=[];afterPayments=null;renderSales();}
+  if(!more){
+   payments=[];afterPayments=null;el('nextPayments').hidden=true;
+   for(const key of ['opsGross','opsCount','opsPayers'])el(key).textContent='—';
+   el('payments').textContent='A consultar o histórico…';
+  }
   try{
    const data=await request('/admin/receipts'+(more?'?after='+encodeURIComponent(afterPayments):''));
    if(!valid(id))return;
    payments.push(...data.receipts);afterPayments=data.after;renderSales();
-  }catch(e){if(valid(id))feedback.textContent=e.message;}
-  finally{el('nextPayments').disabled=false;}
+  }catch(e){
+   if(valid(id)){
+    if(!more)el('payments').textContent='Histórico indisponível. Volta a abrir Recebimentos para tentar novamente.';
+    feedback.textContent=e.message;
+   }
+  }finally{if(valid(id))el('nextPayments').disabled=false;}
  }
  el('revenueMonth').onchange=renderSales;
  el('nextPayments').onclick=()=>loadReceipts(true);
  async function loadOffers(more=false){
   const id=serial,list=el('offerList');
   el('moreOffers').disabled=true;
-  if(!more)list.replaceChildren();
+  if(!more){list.textContent='A procurar cupões…';el('moreOffers').hidden=true;}
   try{
    const response=await request('/admin/promotions'+(more?'?after='+encodeURIComponent(afterOffers):''));
    if(!valid(id))return;
+   if(!more)list.replaceChildren();
    afterOffers=response.after;
    el('moreOffers').hidden=!afterOffers;
    for(const offer of response.offers){
@@ -454,8 +986,8 @@ function initConsole({request,tools}){
     record(list,offer.code+' · '+offer.percent+'%',state+' · '+offer.used+' de '+offer.limit+' lojas · até '+maputo(offer.expiresAt),toggle);
    }
    if(!list.children.length)list.textContent='Ainda não criaste nenhum cupão.';
-  }catch(e){if(valid(id))feedback.textContent=e.message;}
-  finally{el('moreOffers').disabled=false;}
+  }catch(e){if(valid(id)){if(!more)list.textContent='Não foi possível consultar os cupões.';feedback.textContent=e.message;}}
+  finally{if(valid(id))el('moreOffers').disabled=false;}
  }
  el('moreOffers').onclick=()=>loadOffers(true);
  el('offerForm').onsubmit=async event=>{
@@ -471,47 +1003,10 @@ function initConsole({request,tools}){
   }catch(e){if(valid(id))feedback.textContent=e.message;}
   finally{submit.disabled=false;}
  };
- function preview(){
-  const preview=host.querySelector('.brand-preview');
-  preview.dataset.palette=el('palette').value;
-  el('brandIcon').innerHTML=symbol(el('mark').value);
- }
- el('appearance').onchange=preview;
- // Evita perder a escolha do utilizador se a leitura do tema for lenta.
- function lockDesign(busy){
-  for(const field of el('appearance').elements)field.disabled=busy;
-  el('appearance').setAttribute('aria-busy',String(busy));
- }
- async function loadDesign(){
-  const id=serial;
-  lockDesign(true);
-  feedback.textContent='A carregar o tema…';
-  try{
-   const result=await request('/account/appearance');
-   if(!valid(id))return;
-   el('palette').value=result.palette;el('mark').value=result.mark;
-   designVersion=result.revision;
-   preview();
-   feedback.textContent='';
-   lockDesign(false);
-  }catch(e){if(valid(id))feedback.textContent=e.message;}
- }
- el('appearance').onsubmit=async event=>{
-  event.preventDefault();
-  if(el('palette').disabled)return;
-  const id=serial;
-  lockDesign(true);
-  try{
-   const result=await post(request,'/admin/appearance',{palette:el('palette').value,mark:el('mark').value,revision:designVersion});
-   if(!valid(id))return;
-   designVersion=result.revision;
-   feedback.textContent='Tema publicado. Volta a entrar na loja para ver as alterações.';
-  }catch(e){if(valid(id))feedback.textContent=e.message;}
-  finally{if(valid(id))lockDesign(false);}
- };
  function reset(){
   session++;selected=null;payments=[];shopsById.clear();
-  for(const id of ['pauseShop','appearance','offerForm']){const node=el(id);if(node.close){node.close();node.querySelector('form').reset();}else node.reset();}
+  editor.reset();
+  for(const id of ['pauseShop','offerForm']){const node=el(id);if(node.close){node.close();node.querySelector('form').reset();}else node.reset();}
   for(const id of ['opsFeedback','offerList','payments','opsGross','opsCount','opsPayers','appServices','endpoints','domainStatus','baseAddress','pauseTitle','pauseInfo','pauseError'])el(id).replaceChildren();
   el('revenueMonth').value=maputo(new Date().toISOString()).slice(0,7);
   el('offerExpiry').min=maputo(new Date().toISOString());
@@ -550,7 +1045,7 @@ function initStaffTools({request,reload,workspace=null}){
    </div>
    <div class="staff-filters">
     <label>Procurar nas contas carregadas<input id="staffSearch" type="search" placeholder="Nome, email ou código"></label>
-    <label>Mostrar<select id="staffFilter"><option value="">Todas as contas</option><option value="request">Com pedido de acesso</option><option value="expired">Acesso expirado</option><option value="suspended">Suspensas</option></select></label>
+    <label>Mostrar<select id="staffFilter"><option value="">Todas as contas</option><option value="request">Com pedido de acesso</option><option value="activeOrTrial">Activas ou em teste</option><option value="due">Expiram em 7 dias</option><option value="expired">Acesso expirado</option><option value="suspended">Suspensas</option></select></label>
     <button class="btn-ghost" id="reloadBusinesses">Actualizar lista</button>
    </div>
    <p class="muted">Os registos indicam o volume de dados por negócio. As leituras facturadas são medidas separadamente no Firebase.</p>
@@ -588,6 +1083,19 @@ function initStaffTools({request,reload,workspace=null}){
  if(embedded)panel.querySelector('.dialog-close').onclick=()=>panel.close();
  let account=null,rows=[],after=null,auditAfter=null,session=0,listRequest=0;
  const form=$('subscriptionForm'),message=$('platformAdminMessage');
+ const counter=document.createElement('p');
+ if(!embedded){
+  const stats=panel.querySelector('.staff-stats');
+  stats.insertAdjacentHTML('beforeend','<div>Expiram em 7 dias<strong id="staffDue">—</strong></div>');
+  for(const [index,action] of ['','request','activeOrTrial','due'].entries()){
+   const block=stats.children[index],filter=document.createElement('button');
+   filter.type='button';filter.dataset.filter=action;
+   filter.append(...block.childNodes);block.replaceWith(filter);
+   filter.onclick=()=>{$('staffSearch').value='';$('staffFilter').value=action;draw();};
+  }
+  counter.className='staff-count';counter.setAttribute('role','status');
+  $('platformBusinesses').before(counter);
+ }
  const technical=document.createElement('dialog');
  technical.className='app-dialog';
  technical.innerHTML=`<div class="dialog-head"><h2>Diagnóstico técnico</h2><button class="dialog-close" aria-label="Fechar">×</button></div>
@@ -678,27 +1186,43 @@ function initStaffTools({request,reload,workspace=null}){
  }
  function draw(){
   const pending=row=>row.activationRequestStatus==='pending';
+  const available=row=>!row.accountStatus && !row.paused && ['active','trial'].includes(row.access.status);
+  const due=row=>available(row) && Date.parse(row.access.expiresAt)>Date.now() &&
+   Date.parse(row.access.expiresAt)<=Date.now()+7*86400000;
+  const matches={request:pending,activeOrTrial:available,due,suspended:row=>row.paused || row.access.status==='suspended'};
+  const rank=row=>pending(row)?0:due(row)?1:2;
   const search=$('staffSearch').value.trim().toLowerCase(),filter=$('staffFilter').value;
   panel.dispatchEvent(new CustomEvent('business-list',{detail:{rows,after}}));
   $('staffTotal').textContent=rows.length;
   $('staffRequests').textContent=rows.filter(pending).length;
-  $('staffActive').textContent=rows.filter(row=>['active','trial'].includes(row.access.status)).length;
+  $('staffActive').textContent=rows.filter(available).length;
+  if(!embedded){
+   $('staffDue').textContent=rows.filter(due).length;
+   for(const field of panel.querySelectorAll('[data-filter]'))field.setAttribute('aria-pressed',String(filter===field.dataset.filter));
+  }
   const list=$('platformBusinesses');
   list.replaceChildren();
-  for(const row of rows){
-   if(filter && !(filter==='request'?pending(row):row.access.status===filter))continue;
+  for(const row of [...rows].sort((a,b)=>rank(a)-rank(b))){
+   if(filter && !(Object.hasOwn(matches,filter)?matches[filter](row):row.access.status===filter))continue;
    if(search && ![row.email,row.businessName,row.uid].some(value=>value?.toLowerCase().includes(search)))continue;
    const item=document.createElement('article');
    item.className='admin-business';
    item.innerHTML=`<div><strong></strong><small></small></div><div class="access-state"><b></b><small></small></div>
     <div class="cloud-actions"><button class="btn-ghost">Gerir acesso</button><button class="btn-ghost">Ver integrações</button></div><p class="muted" role="status"></p>`;
    item.querySelector('strong').textContent=row.businessName || row.email || row.uid;
+   if(!embedded){
+    const monogram=document.createElement('i');
+    monogram.className='shop-initial';monogram.setAttribute('aria-hidden','true');
+    monogram.textContent=(row.businessName || row.email || row.uid).trim().slice(0,1).toUpperCase();
+    item.firstElementChild.prepend(monogram);
+   }
    const [contact,plan]=item.querySelectorAll('small');
    contact.textContent=row.businessName && row.email?row.email:row.uid;
    const badge=item.querySelector('b');
    badge.textContent=row.accountStatus?'Em encerramento':row.paused?'Suspenso':pending(row)?'Pedido de acesso':labels[row.access.status];
    badge.dataset.state=row.paused?'suspended':pending(row)?'pending':row.access.status;
    plan.textContent=(account.plans.find(p=>p.id===row.access.planId)?.name || 'Sem plano')+(row.access.expiresAt?' · '+date(row.access.expiresAt):'');
+   if(due(row)){plan.dataset.due='true';plan.textContent+=' · Renovar em breve';}
    const usage=document.createElement('small');
    const counts=row.usage?.counts;
    const groups=['fluxo','vendas','produtos','ads','operacional'];
@@ -717,9 +1241,10 @@ function initStaffTools({request,reload,workspace=null}){
    grant.onclick=()=>edit(row);
    health.onclick=async()=>{
     const note=item.querySelector('p');
-    health.disabled=true;
+    if(note.textContent){note.textContent='';health.textContent='Ver integrações';return;}
+    health.disabled=true;health.textContent='A consultar…';
     try{note.textContent=await diagnose(row.uid);}catch(error){note.textContent=error.message;}
-    finally{health.disabled=false;}
+    finally{health.disabled=false;health.textContent='Fechar diagnóstico';}
    };
    if(!embedded && !row.protected && !row.accountStatus){
     const action=document.createElement('button');
@@ -729,7 +1254,9 @@ function initStaffTools({request,reload,workspace=null}){
    }
    list.append(item);
   }
-  if(!list.children.length)list.textContent='Nenhuma conta encontrada nesta lista.';
+  const quantity=list.children.length;
+  counter.textContent=(quantity===1?'1 negócio':quantity+' negócios')+(after?' nesta página e nas anteriores. Carrega mais para completar a pesquisa.':'')+(filter || search?' · Lista filtrada':'');
+  if(!list.children.length)list.textContent=filter==='request'?'Sem pedidos de acesso nesta lista.':filter==='due'?'Nenhum acesso desta lista expira nos próximos 7 dias.':'Nenhuma conta encontrada nesta lista.';
  }
  async function businesses(reset=true){
   const current=++listRequest;
@@ -803,7 +1330,25 @@ function initStaffTools({request,reload,workspace=null}){
    for(const event of result.events){
     const p=document.createElement('p');
     const action=({'integrations.checked':'Consulta de integrações','subscription.changed':'Alteração de acesso','access.paused':'Loja suspensa','access.resumed':'Loja reaberta','promotion.created':'Criação de cupão','promotion.changed':'Alteração de cupão','appearance.changed':'Alteração do tema'})[event.action] || event.action;
-    p.textContent=[new Date(event.at).toLocaleString('pt-MZ',{timeZone:'Africa/Maputo'}),action,'Equipa '+event.actorId,event.targetUid?'Negócio '+event.targetUid:'',event.reason,event.next?.code,event.next?.coupon,event.next?.palette,labels[event.next?.status],event.next?.method==='paypal'?'PayPal confirmado manualmente · '+event.next.amount+' MT · '+event.next.reference:''].filter(Boolean).join(' · ');
+    const dateText=new Date(event.at).toLocaleString('pt-MZ',{timeZone:'Africa/Maputo'});
+    const context=rows.find(row=>row.uid===event.targetUid);
+    const info=[event.reason,event.next?.code,event.next?.coupon,labels[event.next?.status],event.next?.method==='paypal'?'PayPal confirmado manualmente · '+event.next.amount+' MT · '+event.next.reference:''].filter(Boolean);
+    const heading=document.createElement('strong');
+    heading.textContent=[action,context?.businessName,dateText].filter(Boolean).join(' · ');
+    const source=document.createElement('small');
+    source.textContent=['Equipa '+event.actorId,event.targetUid?'Negócio '+event.targetUid:''].filter(Boolean).join(' · ');
+    p.append(heading,document.createElement('br'));
+    if(event.action==='appearance.changed' && event.next){
+     info.push('Tema '+event.next.revision+' · '+(Object.keys(event.next.text || {}).length)+' textos personalizados');
+     if(!embedded && event.previous){
+      const restore=document.createElement('button');
+      restore.type='button';restore.textContent='Ver versão anterior';
+      restore.onclick=()=>panel.dispatchEvent(new CustomEvent('recover-theme',{detail:event.previous}));
+      p.append(restore);
+     }
+    }
+    if(info.length)p.append(info.join(' · '),document.createElement('br'));
+    p.append(source);
     log.append(p);
    }
    if(!log.children.length)log.textContent='Sem registos.';
@@ -817,6 +1362,7 @@ function initStaffTools({request,reload,workspace=null}){
   if(embedded)panel.close();else panel.hidden=true;
   $('staffSearch').value=$('staffFilter').value='';
   $('platformBusinesses').replaceChildren();$('platformAudit').replaceChildren();
+  if(!embedded){counter.textContent='';$('staffDue').textContent='';}
   form.hidden=true;form.reset();$('grantTitle').textContent='Gerir acesso';
   for(const id of ['staffTotal','staffActive','staffRequests','platformHealth','platformAdminMessage','diagnosis'])$(id).textContent='';
   $('moreBusinesses').hidden=$('moreEvents').hidden=true;
@@ -847,8 +1393,9 @@ async function request(path,options={}){
  if(path==='/admin/health')return {mode:'commercial',baseUrl:'https://painel.example',firebaseConfigured:true,legalApproved:false};
  if(path==='/account/appearance')return design;
  if(path==='/admin/appearance'){
-  design={...input,revision:design.revision+1};
-  events.unshift({at:new Date().toISOString(),action:'appearance.changed',actorId:'gestao',next:design});
+  const previous=design;
+  design=checkedDesign({...input,revision:design.revision+1});
+  events.unshift({at:new Date().toISOString(),action:'appearance.changed',actorId:'gestao',previous,next:design});
   return design;
  }
  if(path==='/admin/receipts')return {receipts:events.filter(e=>e.action==='subscription.changed' && e.next.status==='active' && e.next.amount>0 && e.next.method!=='manual').map(e=>({...e.next,uid:e.targetUid,at:e.at}))};

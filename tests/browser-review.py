@@ -49,6 +49,14 @@ with sync_playwright() as p:
     expect(page.locator('#vendasViewEntregas')).to_be_visible()
     assert page.locator('.pedido-card:focus').count()==1
     page.click('#tabBtnVendas');page.click('#subnavVendasPedidos')
+    # A ajuda segue a página secundária que está realmente aberta.
+    for tab,text in [('subnavVendasEntregas','preparar as entregas'),('subnavVendasPedidos','encontrar um pedido'),('subnavVendasRelatorios','conta no relatório'),('ordersNewOrder','preencher o pedido')]:
+        page.click('#'+tab)
+        page.click('#areaHelp')
+        expect(page.locator('#helpForVendas summary')).to_contain_text(text)
+        page.keyboard.press('Escape')
+        expect(page.locator('#areaHelp')).to_have_attribute('aria-expanded','false')
+    page.click('#subnavVendasPedidos')
     # Cancelar uma edição limpa o formulário antes de criar outro pedido.
     page.evaluate("editVenda('nav_current')")
     expect(page.locator('#vendaSubmitBtn')).to_have_text('Atualizar')

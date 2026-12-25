@@ -46,11 +46,19 @@ try{
    assert.equal((await api(user,path,{})).status,403);
  }
  assert.equal((await api(admin,'/admin/businesses/'+admin.uid+'/pause',{})).status,403);
+ assert.equal((await api(admin,'/admin/appearance',{revision:0,palette:'jade',mark:'bag',text:{vContacto:'<script>Nome</script>'}})).status,400);
+ assert.equal((await api(admin,'/admin/appearance',{revision:0,palette:'jade',mark:'bag',text:{price:'10'}})).status,400);
  const fixture={offerCode,url:'http://127.0.0.1:'+server.address().port+'/equipa/',admin:admin.email,support:support.email,
   customer:customer.email,uid:customer.uid,password,reference,expiry:expire(31).slice(0,10)};
  const child=spawn('python',['tests/browser-team.py'],{env:{...process.env,TEAM_FIXTURE:JSON.stringify(fixture)},stdio:'inherit'});
  const code=await new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',resolve);});
  if(code!==0)throw new Error('Falhou a verificação da área da equipa.');
+ const design=(await api(customer,'/account/appearance'));
+ assert.equal(design.status,200);
+ const published=await design.json();
+ assert.equal(published.revision,1);
+ assert.equal(published.text.vContacto,'Nome e telefone');
+ assert.equal(published.accent,'#155b93');
  const offer=(await db.doc('platformPromotions/'+offerCode).get()).data();
  assert.equal(offer.used,1);
  const revision=(await store.business(customer.uid).get()).data().subscription.revision;

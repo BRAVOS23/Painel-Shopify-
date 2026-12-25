@@ -20,6 +20,7 @@
     "test:worker:crypto": "node tests/worker-crypto.mjs",
     "test:commercial": "node tests/commercial-integration.mjs",
     "test:recovery": "node tests/recovery-integration.mjs",
+    "test:profile": "npm run build && node tests/profile-integration.mjs",
     "test:stock": "npm run build && node tests/stock-integration.mjs",
     "test:import": "npm run build && node tests/import-integration.mjs",
     "test:team": "npm run build && node tests/browser-team.mjs",

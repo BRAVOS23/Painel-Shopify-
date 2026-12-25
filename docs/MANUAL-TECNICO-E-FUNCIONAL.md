@@ -67,9 +67,21 @@ O painel é um piloto publicado e utilizado pelo proprietário. Não é uma plat
 
 ### 2.1 Acesso e conta
 
-Login por email/palavra-passe, criação de conta, recuperação de acesso e verificação de email. A API de produção exige email verificado. Cada UID Firebase representa um negócio, com uma ligação Shopify e uma conta de anúncios Meta. Não existe gestão de várias lojas num login, membros convidados ou equipas; uma segunda loja deve usar outra conta para separar dados.
+Cria uma conta com email e palavra-passe. Em produção, confirma o email antes de entrar. Cada conta Firebase tem um identificador (UID) e representa um negócio, com uma ligação Shopify e uma conta de anúncios Meta. Para gerir outra loja, usa uma conta separada.
 
-Uma sessão reconhecida com dados indisponíveis mostra recuperação com Tentar novamente e Entrar noutra conta, sem confundir falhas de login com integração. O menu ⋯ contém Conta, Integrações e Dados: aparência, instalação PWA, plano/acesso, taxa padrão de entrega, termos/privacidade, exportação, encerramento e migrações. A administração aparece apenas para UIDs configurados no servidor. Sair é impedido enquanto há alterações por guardar.
+**Recuperar a palavra-passe**
+
+No ecrã de entrada, escolhe **Recuperar acesso**, indica o email da conta e selecciona **Enviar email de recuperação**. Se já tens sessão iniciada, usa **Perfil → Conta → Recuperar acesso por email**. Abre a ligação enviada pelo Firebase e define uma nova palavra-passe. Verifica também a pasta de spam. A mensagem no ecrã de entrada é igual para endereços registados e desconhecidos, para proteger a privacidade das contas.
+
+**Foto de perfil**
+
+Em **Perfil → Conta → Adicionar foto**, escolhe uma imagem JPG, PNG ou WebP até 5 MB e 25 megapíxeis. Ajusta o enquadramento de uma foto rectangular, revê o resultado e escolhe **Guardar foto**. Depois podes trocar ou remover a foto. O navegador envia apenas uma cópia reduzida em JPEG de 192 × 192 píxeis. A fotografia fica guardada em privado na conta e aparece nos outros dispositivos ao voltares a entrar. A exportação da conta inclui essa cópia. O encerramento da conta elimina-a.
+
+**Definições**
+
+O menu **Perfil** contém **Conta**, **Integrações** e **Dados**. Permite gerir o negócio, a aparência, a instalação da aplicação, o acesso, a taxa de entrega, os termos, a privacidade, a exportação, as migrações e o encerramento da conta. A área da equipa aparece para os utilizadores autorizados no servidor. Aguarda a gravação das alterações antes de sair.
+
+Se a sessão for reconhecida e os dados estiverem indisponíveis, usa **Tentar novamente** ou **Entrar noutra conta**.
 
 ### 2.2 Resumo
 
@@ -83,7 +95,7 @@ Entregas concentra a organização por mês e grupos Semana 1 a Semana 4, Remark
 
 A seleção de vários pedidos para PDF pertence à semana/grupo em consulta e é limpa ao mudar de semana. Reagendamento individual ou em lote pode atravessar meses, conservando a data original e o percurso. Os atalhos de Resumo para uma semana levam à organização de Entregas.
 
-Relatórios contém indicadores de pedidos, conclusões, cancelamentos, remarcados, taxa de sucesso, gráficos de evolução/estado/origem, unidades e entregas por pessoa. A receita e os valores financeiros não são apresentados como destaque nesta vista; a análise financeira fica em Resultados. Verificar contagem na Shopify revê estados já guardados. Importar pedidos criados no período carrega histórico em falta por lotes; são operações diferentes.
+Relatórios contém indicadores de pedidos, conclusões, cancelamentos, remarcados, taxa de sucesso, gráficos de evolução/estado/origem, unidades e entregas por pessoa. A receita e os valores financeiros não são apresentados como destaque nesta vista; a análise financeira fica em Resultados. **Verificar estados e horários na Shopify** actualiza estados e preenche horários em falta nos pedidos já guardados. Importar pedidos criados no período carrega histórico em falta por lotes; são operações diferentes.
 
 O seletor de período é partilhado entre Lista e Relatórios; cada um mostra a sua tarefa em separado. O intervalo inicial é este mês. A antiga aba Meses anteriores e o respetivo código de leitura permanecem como legado, sem entrada na navegação. A nova consulta usa o período da lista. Não reintroduzir essa aba ou caixas semanais dentro da Lista sem uma revisão de produto.
 
@@ -436,9 +448,9 @@ Serve também para preencher província em pedidos antigos que a importação an
 
 server/status-audit.mjs consulta estados de IDs **já guardados no painel**, sem limitar a leitura à janela incremental de 59 dias. Lê até cinco pedidos Shopify por chamada e atualiza até dez linhas locais, retomando offset quando necessário.
 
-Só consulta estado financeiro, processamento, cancelamento e timestamps. Não cria processamento, não marca pagamento, não cancela na Shopify e não cria pedidos locais novos. Conserva dados operacionais e confirmações explícitas conforme a regra de reconciliação.
+A verificação consulta o estado financeiro, o processamento, o cancelamento, a referência do pedido e os dados do formulário. Só preenche o horário quando o pedido ainda não tem hora, preferência ou reagendamento. A leitura deixa a Shopify intacta e conserva os dados operacionais e as confirmações explícitas do painel. A verificação e a prévia consultam as propriedades dos primeiros 20 artigos de cada pedido. Se o campo vier exclusivamente num artigo posterior, usa a importação por período, que lê até 100 artigos por pedido.
 
-Há progresso no relatório e um botão Verificar contagem na Shopify. Ao abrir Relatórios, uma passagem pendente pode ser retomada automaticamente. O Cron também trata a primeira verificação de ligações antigas e jobs incompletos. O navegador atualiza o estado em blocos para reduzir leituras e para ao ficar oculto; o Cron pode continuar.
+O relatório mostra o progresso da operação **Verificar estados e horários na Shopify**. Ao abrir Relatórios, uma passagem pendente pode ser retomada automaticamente. O Cron também trata a primeira verificação de ligações antigas e jobs incompletos. O navegador atualiza o estado em blocos para reduzir leituras e para ao ficar oculto; o Cron pode continuar.
 
 Pedidos ausentes/inacessíveis são contabilizados como indisponíveis, com os registos locais preservados. O job verifica accessScopes e distingue a falta de read_all_orders de outros casos de indisponibilidade. A reautorização para acesso histórico pede a permissão e permite repetir a passagem.
 
@@ -935,6 +947,10 @@ Verificar sumário, caracteres, tabelas, páginas partidas e links do ficheiro f
 ## Configurar o formulário e rever importações
 
 Em **Perfil → Integrações → Shopify → Configurar campos do formulário**, liga primeiro a loja e faz uma encomenda de teste. **Ler formulário da loja** usa até cinco pedidos recentes para apresentar os campos. Confere os dois contactos, local, província e horário antes de guardar. A configuração é da loja e aplica-se às próximas sincronizações. Só guarda as correspondências dos nomes dos campos. A aplicação não muda o formulário na Shopify.
+
+Se uma entrega aparecer sem horário, escolhe em **Horário de entrega** o campo onde o cliente escreveu a hora. Confirma a prévia e guarda. Em **Pedidos → Relatórios → Verificar estados e horários na Shopify**, volta a consultar os pedidos antigos. Regressa a **Entregas** para verificar a hora. Se a loja usar um campo próprio, esse nome fica associado apenas à sua ligação.
+
+O painel reconhece uma hora como “às 9h30min” e apresenta “09:30”. Preserva um intervalo ou uma instrução no campo de horário como preferência. Se faltar esse campo, aceita também uma linha explícita nas notas, como “Hora de entrega: 15h30”. O momento em que o cliente fez a encomenda nunca serve de hora de entrega.
 
 Em **Perfil → Dados → Importar pedidos e outros dados**, experimenta o exemplo ou escolhe um CSV. Revê a prévia e os avisos de repetição, dados em falta e produtos desconhecidos. A correspondência de CSV fica neste navegador, separada por utilizador. Confirma os pedidos válidos e espera por **Dados guardados**. Se o ficheiro ou os dados da loja mudarem, confere a prévia novamente.
 

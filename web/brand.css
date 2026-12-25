@@ -46,3 +46,28 @@
 .team-link:not([hidden]){display:inline-flex;justify-content:center;align-items:center;color:var(--on-brand);background:var(--brand);border-radius:10px;min-height:44px;text-decoration:none;font-weight:600}
 
 .entry-wordmark .business-mark{display:grid;place-content:center;padding:0}
+
+/* Apenas escolhas publicadas pela equipa. O modo claro ou escuro continua a ser individual. */
+@media screen {
+ :root[data-accent][data-palette]:has(.wrap:not([hidden])) {
+  --rail-dark:var(--accent-rail);--rail-lighter:var(--accent-railTop);--rail-bright:var(--accent-bright);
+  --brand-surface:var(--accent-lightDeep);--brand-highlight:var(--accent-light);
+  --brand:var(--accent-light);--brand-deep:var(--accent-lightDeep);--brand-soft:var(--accent-lightSoft);--on-brand:white;
+ }
+ :root[data-accent][data-theme=dark]:has(.wrap:not([hidden])) {
+  --brand:var(--accent-dark);--brand-deep:var(--accent-darkDeep);--brand-soft:var(--accent-darkSoft);--on-brand:#0b1211;
+ }
+ :root[data-typeface=system]{--panel-typeface:system-ui,sans-serif}
+ :root[data-typeface=humanist]{--panel-typeface:'Trebuchet MS','Gill Sans','Liberation Sans',sans-serif}
+ :root:is([data-typeface=system],[data-typeface=humanist]) :is(.wrap,.app-dialog),
+ :root:is([data-typeface=system],[data-typeface=humanist]) :is(.wrap,.app-dialog) :is(h1,h2,h3,button,input,textarea,select,label) {
+  font-family:var(--panel-typeface)!important;
+ }
+ :root[data-typeface=classic] :is(.wrap,.app-dialog) :is(h1,h2,h3){font-family:Georgia,'Times New Roman',serif!important;letter-spacing:-.02em}
+ :root[data-corners=square]{--block-radius:6px;--field-radius:4px}
+ :root[data-corners=round]{--block-radius:22px;--field-radius:16px}
+ :root:is([data-corners=square],[data-corners=round]) .wrap :is(.panel,.summary-stat,.card,.produto-card,.pedido-card){border-radius:var(--block-radius)!important}
+ :root:is([data-corners=square],[data-corners=round]) .wrap :is(.btn-primary,.btn-ghost,.field input:not([type=checkbox],[type=radio]),.field textarea,.field select){border-radius:var(--field-radius)!important}
+ .workspace-rail .brand h1,.workspace-rail .maintabs button,#secVendas .subnav #ordersNewOrder {overflow-wrap:anywhere;white-space:normal;min-width:0}
+ #vendaForm label,#secResumo .stat-label,#secResumo h2,#secResumo .summary-action span{overflow-wrap:anywhere}
+}

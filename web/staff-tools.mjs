@@ -28,7 +28,7 @@ export function initStaffTools({request,reload,workspace=null}){
    </div>
    <div class="staff-filters">
     <label>Procurar nas contas carregadas<input id="staffSearch" type="search" placeholder="Nome, email ou código"></label>
-    <label>Mostrar<select id="staffFilter"><option value="">Todas as contas</option><option value="request">Com pedido de acesso</option><option value="expired">Acesso expirado</option><option value="suspended">Suspensas</option></select></label>
+    <label>Mostrar<select id="staffFilter"><option value="">Todas as contas</option><option value="request">Com pedido de acesso</option><option value="activeOrTrial">Activas ou em teste</option><option value="due">Expiram em 7 dias</option><option value="expired">Acesso expirado</option><option value="suspended">Suspensas</option></select></label>
     <button class="btn-ghost" id="reloadBusinesses">Actualizar lista</button>
    </div>
    <p class="muted">Os registos indicam o volume de dados por negócio. As leituras facturadas são medidas separadamente no Firebase.</p>
@@ -66,6 +66,19 @@ export function initStaffTools({request,reload,workspace=null}){
  if(embedded)panel.querySelector('.dialog-close').onclick=()=>panel.close();
  let account=null,rows=[],after=null,auditAfter=null,session=0,listRequest=0;
  const form=$('subscriptionForm'),message=$('platformAdminMessage');
+ const counter=document.createElement('p');
+ if(!embedded){
+  const stats=panel.querySelector('.staff-stats');
+  stats.insertAdjacentHTML('beforeend','<div>Expiram em 7 dias<strong id="staffDue">—</strong></div>');
+  for(const [index,action] of ['','request','activeOrTrial','due'].entries()){
+   const block=stats.children[index],filter=document.createElement('button');
+   filter.type='button';filter.dataset.filter=action;
+   filter.append(...block.childNodes);block.replaceWith(filter);
+   filter.onclick=()=>{$('staffSearch').value='';$('staffFilter').value=action;draw();};
+  }
+  counter.className='staff-count';counter.setAttribute('role','status');
+  $('platformBusinesses').before(counter);
+ }
  const technical=document.createElement('dialog');
  technical.className='app-dialog';
  technical.innerHTML=`<div class="dialog-head"><h2>Diagnóstico técnico</h2><button class="dialog-close" aria-label="Fechar">×</button></div>
@@ -156,27 +169,43 @@ export function initStaffTools({request,reload,workspace=null}){
  }
  function draw(){
   const pending=row=>row.activationRequestStatus==='pending';
+  const available=row=>!row.accountStatus && !row.paused && ['active','trial'].includes(row.access.status);
+  const due=row=>available(row) && Date.parse(row.access.expiresAt)>Date.now() &&
+   Date.parse(row.access.expiresAt)<=Date.now()+7*86400000;
+  const matches={request:pending,activeOrTrial:available,due,suspended:row=>row.paused || row.access.status==='suspended'};
+  const rank=row=>pending(row)?0:due(row)?1:2;
   const search=$('staffSearch').value.trim().toLowerCase(),filter=$('staffFilter').value;
   panel.dispatchEvent(new CustomEvent('business-list',{detail:{rows,after}}));
   $('staffTotal').textContent=rows.length;
   $('staffRequests').textContent=rows.filter(pending).length;
-  $('staffActive').textContent=rows.filter(row=>['active','trial'].includes(row.access.status)).length;
+  $('staffActive').textContent=rows.filter(available).length;
+  if(!embedded){
+   $('staffDue').textContent=rows.filter(due).length;
+   for(const field of panel.querySelectorAll('[data-filter]'))field.setAttribute('aria-pressed',String(filter===field.dataset.filter));
+  }
   const list=$('platformBusinesses');
   list.replaceChildren();
-  for(const row of rows){
-   if(filter && !(filter==='request'?pending(row):row.access.status===filter))continue;
+  for(const row of [...rows].sort((a,b)=>rank(a)-rank(b))){
+   if(filter && !(Object.hasOwn(matches,filter)?matches[filter](row):row.access.status===filter))continue;
    if(search && ![row.email,row.businessName,row.uid].some(value=>value?.toLowerCase().includes(search)))continue;
    const item=document.createElement('article');
    item.className='admin-business';
    item.innerHTML=`<div><strong></strong><small></small></div><div class="access-state"><b></b><small></small></div>
     <div class="cloud-actions"><button class="btn-ghost">Gerir acesso</button><button class="btn-ghost">Ver integrações</button></div><p class="muted" role="status"></p>`;
    item.querySelector('strong').textContent=row.businessName || row.email || row.uid;
+   if(!embedded){
+    const monogram=document.createElement('i');
+    monogram.className='shop-initial';monogram.setAttribute('aria-hidden','true');
+    monogram.textContent=(row.businessName || row.email || row.uid).trim().slice(0,1).toUpperCase();
+    item.firstElementChild.prepend(monogram);
+   }
    const [contact,plan]=item.querySelectorAll('small');
    contact.textContent=row.businessName && row.email?row.email:row.uid;
    const badge=item.querySelector('b');
    badge.textContent=row.accountStatus?'Em encerramento':row.paused?'Suspenso':pending(row)?'Pedido de acesso':labels[row.access.status];
    badge.dataset.state=row.paused?'suspended':pending(row)?'pending':row.access.status;
    plan.textContent=(account.plans.find(p=>p.id===row.access.planId)?.name || 'Sem plano')+(row.access.expiresAt?' · '+date(row.access.expiresAt):'');
+   if(due(row)){plan.dataset.due='true';plan.textContent+=' · Renovar em breve';}
    const usage=document.createElement('small');
    const counts=row.usage?.counts;
    const groups=['fluxo','vendas','produtos','ads','operacional'];
@@ -195,9 +224,10 @@ export function initStaffTools({request,reload,workspace=null}){
    grant.onclick=()=>edit(row);
    health.onclick=async()=>{
     const note=item.querySelector('p');
-    health.disabled=true;
+    if(note.textContent){note.textContent='';health.textContent='Ver integrações';return;}
+    health.disabled=true;health.textContent='A consultar…';
     try{note.textContent=await diagnose(row.uid);}catch(error){note.textContent=error.message;}
-    finally{health.disabled=false;}
+    finally{health.disabled=false;health.textContent='Fechar diagnóstico';}
    };
    if(!embedded && !row.protected && !row.accountStatus){
     const action=document.createElement('button');
@@ -207,7 +237,9 @@ export function initStaffTools({request,reload,workspace=null}){
    }
    list.append(item);
   }
-  if(!list.children.length)list.textContent='Nenhuma conta encontrada nesta lista.';
+  const quantity=list.children.length;
+  counter.textContent=(quantity===1?'1 negócio':quantity+' negócios')+(after?' nesta página e nas anteriores. Carrega mais para completar a pesquisa.':'')+(filter || search?' · Lista filtrada':'');
+  if(!list.children.length)list.textContent=filter==='request'?'Sem pedidos de acesso nesta lista.':filter==='due'?'Nenhum acesso desta lista expira nos próximos 7 dias.':'Nenhuma conta encontrada nesta lista.';
  }
  async function businesses(reset=true){
   const current=++listRequest;
@@ -281,7 +313,25 @@ export function initStaffTools({request,reload,workspace=null}){
    for(const event of result.events){
     const p=document.createElement('p');
     const action=({'integrations.checked':'Consulta de integrações','subscription.changed':'Alteração de acesso','access.paused':'Loja suspensa','access.resumed':'Loja reaberta','promotion.created':'Criação de cupão','promotion.changed':'Alteração de cupão','appearance.changed':'Alteração do tema'})[event.action] || event.action;
-    p.textContent=[new Date(event.at).toLocaleString('pt-MZ',{timeZone:'Africa/Maputo'}),action,'Equipa '+event.actorId,event.targetUid?'Negócio '+event.targetUid:'',event.reason,event.next?.code,event.next?.coupon,event.next?.palette,labels[event.next?.status],event.next?.method==='paypal'?'PayPal confirmado manualmente · '+event.next.amount+' MT · '+event.next.reference:''].filter(Boolean).join(' · ');
+    const dateText=new Date(event.at).toLocaleString('pt-MZ',{timeZone:'Africa/Maputo'});
+    const context=rows.find(row=>row.uid===event.targetUid);
+    const info=[event.reason,event.next?.code,event.next?.coupon,labels[event.next?.status],event.next?.method==='paypal'?'PayPal confirmado manualmente · '+event.next.amount+' MT · '+event.next.reference:''].filter(Boolean);
+    const heading=document.createElement('strong');
+    heading.textContent=[action,context?.businessName,dateText].filter(Boolean).join(' · ');
+    const source=document.createElement('small');
+    source.textContent=['Equipa '+event.actorId,event.targetUid?'Negócio '+event.targetUid:''].filter(Boolean).join(' · ');
+    p.append(heading,document.createElement('br'));
+    if(event.action==='appearance.changed' && event.next){
+     info.push('Tema '+event.next.revision+' · '+(Object.keys(event.next.text || {}).length)+' textos personalizados');
+     if(!embedded && event.previous){
+      const restore=document.createElement('button');
+      restore.type='button';restore.textContent='Ver versão anterior';
+      restore.onclick=()=>panel.dispatchEvent(new CustomEvent('recover-theme',{detail:event.previous}));
+      p.append(restore);
+     }
+    }
+    if(info.length)p.append(info.join(' · '),document.createElement('br'));
+    p.append(source);
     log.append(p);
    }
    if(!log.children.length)log.textContent='Sem registos.';
@@ -295,6 +345,7 @@ export function initStaffTools({request,reload,workspace=null}){
   if(embedded)panel.close();else panel.hidden=true;
   $('staffSearch').value=$('staffFilter').value='';
   $('platformBusinesses').replaceChildren();$('platformAudit').replaceChildren();
+  if(!embedded){counter.textContent='';$('staffDue').textContent='';}
   form.hidden=true;form.reset();$('grantTitle').textContent='Gerir acesso';
   for(const id of ['staffTotal','staffActive','staffRequests','platformHealth','platformAdminMessage','diagnosis'])$(id).textContent='';
   $('moreBusinesses').hidden=$('moreEvents').hidden=true;

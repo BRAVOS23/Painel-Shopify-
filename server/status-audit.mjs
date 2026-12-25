@@ -3,11 +3,11 @@ import {readAll} from './paging.mjs';
 import {captureSaleCost} from '../web/sales.mjs';
 import {decrypt} from './security.mjs';
 import {csvOrderStatus} from '../web/sales.mjs';
-import {shopifyDeliveryTime} from '../web/orders.mjs';
+import {checkoutTime} from '../web/checkout-map.mjs';
 export const SHOPIFY_STATUS_AUDIT_VERSION=4;
-export function reconciledStatus(row,remote){
+export function reconciledStatus(row,remote,mapping){
  const incoming=csvOrderStatus(remote.financial_status,remote.fulfillment_status,remote.cancelled_at);
- const deliveryTime=shopifyDeliveryTime(remote.note_attributes);
+ const deliveryTime=checkoutTime(remote,mapping);
  const fillTime=!row.horario && !row.horarioPreferencia && !row.reagendamentos?.length && (deliveryTime.horario || deliveryTime.horarioPreferencia);
  const confirmed=incoming!=='cancelado' && row.panelConfirmed===true;
  return {...row,...(fillTime?deliveryTime:{}),...(remote.name?{shopifyOrderName:remote.name}:{}),status:incoming==='pendente'?(confirmed?'concluido':row.status==='remarcado'?'remarcado':'pendente'):incoming,panelConfirmed:confirmed,shopifyFinancialStatus:remote.financial_status,shopifyFulfillmentStatus:remote.fulfillment_status};
@@ -35,10 +35,10 @@ export function createStatusAudit(store,providers,config){
    if(ids.length){
     const states=await providers.shopifyOrderStatuses(connection.shop,token,ids),byId=new Map(states.map(order=>[String(order.id),order]));
     const owned=await store.records(uid,'vendas').where('record.shopifyOrderId','in',ids).get();
-    const stamp=JSON.stringify(states.map(order=>[order.id,order.updated_at,order.financial_status,order.fulfillment_status,order.cancelled_at,order.name,shopifyDeliveryTime(order.note_attributes)]).sort());
+    const stamp=JSON.stringify(states.map(order=>[order.id,order.updated_at,order.financial_status,order.fulfillment_status,order.cancelled_at,order.name,checkoutTime(order,connection.checkoutMap)]).sort());
     const offset=audit.rowStamp===stamp?(audit.rowOffset || 0):0;
     const products=(await readAll(store.records(uid,'produtos'),{select:['record.id','record.nome','record.aliases','record.custo','record.costConfigured'],budget:{pages:0,maxPages:5}})).docs.map(doc=>doc.data().record);
-    const items=owned.docs.filter(doc=>byId.has(doc.data().record.shopifyOrderId)).sort((a,b)=>a.id.localeCompare(b.id)).map(doc=>{const row=doc.data().record,remote=byId.get(row.shopifyOrderId);return {record:captureSaleCost(reconciledStatus(row,remote),products),sourceUpdatedAt:remote.updated_at,statusOnly:true};});
+    const items=owned.docs.filter(doc=>byId.has(doc.data().record.shopifyOrderId)).sort((a,b)=>a.id.localeCompare(b.id)).map(doc=>{const row=doc.data().record,remote=byId.get(row.shopifyOrderId);return {record:captureSaleCost(reconciledStatus(row,remote,connection.checkoutMap),products),sourceUpdatedAt:remote.updated_at,statusOnly:true};});
     const chunk=items.slice(offset,offset+10);await store.importedMany(uid,'vendas',chunk);
     if(offset+chunk.length<items.length){audit={...audit,rowOffset:offset+chunk.length,rowStamp:stamp};}
     else audit={...audit,cursor:audit.cursor+ids.length,checked:audit.checked+states.length,unavailable:audit.unavailable+ids.filter(id=>!byId.has(id)).length,rowOffset:0,rowStamp:null};

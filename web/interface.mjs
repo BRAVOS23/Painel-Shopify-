@@ -1,3 +1,4 @@
+import {fillContextHelp} from './context-help.mjs';
 import {completedSale} from './sales.mjs';
 
 const $=id=>document.getElementById(id);
@@ -123,9 +124,14 @@ export function initWorkspace(){
  help.onclick=()=>{
   const detail=document.querySelector('.section.active .area-guide:not(#firstSteps)');
   if(!detail)return;
+  if(!detail.open)fillContextHelp(detail,closeHelp,showGuide);
+  help.setAttribute('aria-controls',detail.id);
   detail.open=!detail.open;
   help.setAttribute('aria-expanded',String(detail.open));
-  if(detail.open)window.scrollTo({top:0,behavior:'instant'});
+  if(detail.open){
+   detail.querySelector('summary').focus({preventScroll:true});
+   window.scrollTo({top:0,behavior:'instant'});
+  }
  };
  const guide=$('firstSteps');
  const showGuide=()=>{
@@ -136,14 +142,15 @@ export function initWorkspace(){
   window.scrollTo({top:0,behavior:'instant'});
  };
  for(const detail of document.querySelectorAll('.area-guide:not(#firstSteps)')){
-  const steps=document.createElement('button');
-  steps.className='btn-ghost';
-  steps.textContent='Primeiros passos';
-  steps.onclick=showGuide;
-  detail.append(steps);
-  detail.querySelector('button').addEventListener('click',closeHelp);
-  detail.ontoggle=()=>{if(!detail.open)help.setAttribute('aria-expanded','false');};
+  detail.ontoggle=()=>{
+   if(!detail.open && !document.querySelector('.context-guide[open]'))help.setAttribute('aria-expanded','false');
+  };
  }
+ document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && !document.querySelector('dialog[open]') && document.querySelector('.context-guide[open]')){
+   closeHelp();help.focus({preventScroll:true});
+  }
+ });
  $('railGuide').onclick=showGuide;
  $('railTheme').onclick=()=>$('themeToggleBtn').click();
  $('railLinks').onclick=()=>$('summaryConnections').click();

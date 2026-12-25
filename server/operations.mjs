@@ -3,6 +3,7 @@ import {expiryForDay} from './access.mjs';
 import {isPlatformAdmin} from './roles.mjs';
 import {safeId} from './security.mjs';
 import {page,pageOptions} from './paging.mjs';
+import {checkedDesign,defaultDesign} from '../web/design.mjs';
 
 function fail(status,message){throw Object.assign(new Error(message),{status});}
 const fields=(body,names)=>body && typeof body==='object' && !Array.isArray(body) && Object.keys(body).every(k=>names.includes(k));
@@ -36,19 +37,18 @@ export async function redeem(tx,db,change,target,at){
  tx.update(ref,{used:offer.used+1});
  tx.create(usage,{at});
 }
-const branding=doc=>({palette:doc?.palette || 'jade',mark:doc?.mark || 'parcel',revision:doc?.revision || 0});
+const branding=doc=>checkedDesign({...defaultDesign,...doc});
 export function installOperations(app,{store,config,admin}){
  const {db}=store;
  const design=db.doc('platformSettings/design');
  app.get('/api/account/appearance',async(_req,res)=>res.json(branding((await design.get()).data())));
  app.post('/api/admin/appearance',admin,async(req,res)=>{
-  const input=req.body;
-  if(!fields(input,['palette','mark','revision']) || !['jade','ocean','plum'].includes(input.palette) ||
-   !['bars','parcel','bag'].includes(input.mark) || !Number.isInteger(input.revision))fail(400,'Tema inválido.');
+  const input=checkedDesign(req.body);
   const result=await db.runTransaction(async tx=>{
    const previous=branding((await tx.get(design)).data());
-   if(previous.revision!==input.revision)fail(409,'Alguém alterou o tema. Actualiza a página.');
-   const next=branding({...input,revision:previous.revision+1});
+   if(previous.revision!==input.revision)fail(409,'Alguém publicou outro tema. Recarrega o tema para conferir as alterações.');
+   // Os clientes anteriores só enviam a paleta e o símbolo.
+   const next=checkedDesign({...previous,...req.body,revision:previous.revision+1});
    tx.set(design,next);
    audit(tx,db,req.user,'appearance.changed',{previous,next});
    return next;

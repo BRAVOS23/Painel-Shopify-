@@ -63,6 +63,7 @@ export function initImportGuide(request){
    ['Província',row?.provincia || data.provincia],
    ['Horário',row?(row.horario || row.horarioPreferencia):values.horario]
   ];
+  if(!values.horario && !row)$('sample_horario').textContent='Este pedido não indica uma hora. Revê o campo escolhido ou consulta outro exemplo.';
   if(row)info.push(['Estado',stateLabels[row.status]],['No painel',entry.existing?'Já existe':'Novo pedido']);
   for(const [label,value] of info){addText(list,'dt',label);addText(list,'dd',value || 'Por preencher');}
  }
@@ -84,6 +85,7 @@ export function initImportGuide(request){
      plan.duplicates?'Repetições ignoradas — '+plan.duplicates+'.':'',
      plan.missingPhone?'Sem telefone identificado — '+plan.missingPhone+'. Revê o contacto.':'',
      plan.missingPlace?'Sem local de entrega — '+plan.missingPlace+'.':'',
+     plan.missingTime?'Sem horário ou preferência — '+plan.missingTime+'. Confere o campo Horário de entrega.':'',
      plan.unknown.length?'Produtos sem correspondência — '+plan.unknown.slice(0,3).join(', ')+'. Confere os custos em Produtos.':''
     ].filter(Boolean).join(' ');
     action.disabled=!backend.canWrite() || !(plan.created || plan.updated);
@@ -99,7 +101,7 @@ export function initImportGuide(request){
   current={...data,index:0,owner:key()};
   const keys=discover(samples),initial=suggestMap(keys,saved);
   const missing=checkoutFields.filter(([name])=>saved[name] && !keys.includes(saved[name]));
-  $('shopifyMapResumo').textContent=(mode==='live'?data.shop+' · ':'')+(keys.length?'Campos encontrados — '+keys.length+'.':'Não encontrámos respostas em “Note Attributes”. Usa os dados de envio da Shopify ou escolhe pedidos com o formulário preenchido.');
+  $('shopifyMapResumo').textContent=(mode==='live'?data.shop+' · ':'')+(keys.length?'Campos encontrados — '+keys.length+'.':'Não encontrámos campos do formulário neste conjunto de pedidos. Usa os dados de envio da Shopify ou escolhe pedidos com o formulário preenchido.');
   $('shopifyMapAviso').textContent='Escolhe o nome que usas no formulário. Por exemplo, associa “WhatsApp” a “Contacto principal”. Sem correspondência, usamos os dados de envio e o horário reconhecido, se existirem.'+
    (missing.length?' Não aparecem nesta amostra — '+missing.map(([,label])=>label).join(', ')+'. Confirma as escolhas.':'');
   for(const [name,label] of checkoutFields){
@@ -115,7 +117,7 @@ export function initImportGuide(request){
    const hint=addText(field,'small','');hint.id='sample_'+name;select.setAttribute('aria-describedby',hint.id);
    box.append(field);
   }
-  $('shopifyAdvice').textContent=mode==='demo'?'Quando estiveres pronto, escolhe um CSV ou lê o formulário da tua loja.':mode==='live'?'Aplica-se às próximas sincronizações desta loja. Para recuperar pedidos antigos, usa a importação por período em Relatórios.':'Usa apenas o ficheiro da tua loja. O Id identifica cada pedido. A reimportação actualiza os estados sem substituir notas editadas nem reagendamentos. As escolhas do CSV ficam neste navegador.';
+  $('shopifyAdvice').textContent=mode==='demo'?'Quando estiveres pronto, escolhe um CSV ou lê o formulário da tua loja.':mode==='live'?'Para preencher horários em falta em pedidos já guardados, usa Pedidos → Relatórios → Verificar estados e horários na Shopify. As horas locais e os reagendamentos são preservados.':'Usa apenas o ficheiro da tua loja. O Id identifica cada pedido. A reimportação actualiza os estados sem substituir notas editadas nem reagendamentos. As escolhas do CSV ficam neste navegador.';
   action.hidden=mode==='demo';
   action.textContent=mode==='live'?'Guardar para esta loja':'Guardar mapeamento e importar';
   $('shopifyClear').textContent=mode==='demo'?'Fechar exemplo':'Cancelar';
@@ -161,7 +163,7 @@ export function initImportGuide(request){
     action.disabled=true;
     await request('/shopify/form',{method:'POST',body:JSON.stringify({shop:session.shop,revision:session.revision,mapping:map})});
     if(current!==session || key()!==session.owner)return;
-    clear();message('Campos guardados para '+session.shop+'. Os próximos pedidos vão usar esta correspondência.');
+    clear();message('Campos guardados para '+session.shop+'. Para recuperar horários em falta, vai a Pedidos → Relatórios → Verificar estados e horários na Shopify.');
     return;
    }
    if(!backend.ready())throw new Error('Aguarda a gravação dos dados antes de importar.');

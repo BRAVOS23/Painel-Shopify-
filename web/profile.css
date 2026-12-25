@@ -1,0 +1,47 @@
+/* Perfil privado e recuperação por email */
+#accountMenuButton .account-miniature{width:26px;height:26px;border-radius:50%;object-fit:cover}
+#accountMenuButton:has(img:not([hidden])) .ui-icon{display:none}
+#accountDialog .account-identity{padding-top:16px}
+#profileHeader{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:8px 16px}
+#profileAvatar{display:grid;place-items:center;align-self:start;width:64px;height:64px;overflow:hidden;border-radius:50%;color:var(--brand);background:var(--brand-soft);border:1px solid var(--panel-line)}
+#profileAvatar img{width:100%;height:100%;object-fit:cover}
+#profileInitial{font-size:24px;font-weight:650}
+#profileHeader strong{font-size:16px;margin:0;letter-spacing:-.02em}
+#profileHeader #cloudIdentity{font-size:13px;display:block}
+#profileControls{display:flex;gap:2px 16px;flex-wrap:wrap}
+#profileHeader .profile-link,#profileRecovery summary{border:0;background:none;box-shadow:none;min-height:44px;padding:0;display:inline-flex;align-items:center;gap:6px;color:var(--brand);font:600 13px/1.3 var(--font-body);cursor:pointer}
+#profileHeader #profileRemove{color:var(--sand-dim)}
+#profileHeader .profile-link:hover,#profileRecovery summary:hover{text-decoration:underline;text-underline-offset:3px}
+#profileHeader svg,#profileRecovery svg{width:17px;height:17px;flex-shrink:0}
+#profileEdit,#profileRecovery[open]{padding:14px;border:1px solid var(--panel-line);border-radius:14px;background:var(--ink)}
+#profileEdit{display:grid;gap:12px;grid-template-columns:96px minmax(0,1fr);align-items:center;margin-block:10px}
+#profilePreview{width:96px;height:96px;border-radius:50%;justify-self:center}
+#profileEdit:has(#profilePreview[hidden]){grid-template-columns:1fr}
+#profileEdit .cloud-actions,#profileEdit #cropField{grid-column:1/-1}
+#cropField{font-size:13px;display:grid;gap:2px;color:var(--sand-dim)}
+#profileEdit #profileCrop{height:36px;padding:0;min-height:0;accent-color:var(--brand);background:none;box-shadow:none;border:0;width:100%;cursor:pointer}
+#profileStatus:empty,#recoveryStatus:empty{display:none}
+#profileRecovery{margin-top:4px;border-top:1px solid var(--panel-line)}
+#profileRecovery summary{display:flex;list-style:none;font-size:14px;color:var(--sand);min-height:44px;gap:9px}
+#profileRecovery summary::-webkit-details-marker{display:none}
+#profileRecovery summary svg:last-child{margin-left:auto;transition:transform .2s}
+#profileRecovery[open] summary svg:last-child{transform:rotate(180deg)}
+#profileRecovery[open] summary{min-height:24px}
+#profileRecovery p,#profileStatus,#profileEdit p{font-size:13px;line-height:1.5;color:var(--sand-dim);margin:8px 0}
+#profileRecovery #recoveryStatus,#profileStatus{color:var(--brand)}
+#profileRecovery #recoveryStatus[data-state=error],#profileStatus[data-state=error]{color:var(--red,#bc4545)}
+#profileRecovery #recoveryAddress{color:var(--sand);font-weight:600}
+#profileRecovery #profileReset{margin-top:4px}
+#accountDialog .account-identity .business-card{margin-top:6px}
+.commercial-entry .entry-signin .entry-password-label #cloudReset{min-height:44px}
+.commercial-entry .entry-signin #cloudLoginMessage[data-state=sent]:not(:empty){padding:14px;border-radius:12px;color:#06513e;background:#e6f7ee;font-size:14px}
+@media(max-width:420px){
+ #profileHeader{grid-template-columns:48px minmax(0,1fr);column-gap:10px}
+ #profileAvatar{width:48px;height:48px}
+ #profileEdit{grid-template-columns:1fr;text-align:center}
+ #profileEdit .cloud-actions{justify-content:center}
+ #profileControls{gap:0 10px}
+}
+@media(max-width:355px){
+ #accountMenuButton .account-miniature{width:20px;height:20px}
+}

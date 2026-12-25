@@ -716,7 +716,7 @@
           </div>
           <div class="field span2">
             <label for="vDelivery">Nome do entregador</label>
-            <input type="text" id="vDelivery" placeholder="Ex: Dulcídio">
+            <input type="text" id="vDelivery" placeholder="Ex. Dulcídio">
           </div>
           <div class="field span2">
             <label for="vComissao">Valor pago ao entregador (MT)</label>
@@ -785,7 +785,7 @@
         <h2>Desempenho dos pedidos
           <div id="drOverview"></div>
         </h2>
-        <div class="order-audit-control"><button class="btn-ghost" id="verifyOrderCounts" type="button">Verificar contagem na Shopify</button><button class="btn-ghost" type="button" id="importReportHistory" onclick="window.cloudBackend.importHistory(drOverview.getRange())">Importar pedidos criados no período</button><button class="btn-ghost" type="button" id="stopReportHistory" hidden onclick="window.cloudBackend.cancelHistory()">Parar importação histórica</button><p class="report-help" id="historyImportMessage" role="status"></p><p class="report-help" id="orderAuditMessage" role="status"></p></div><p class="report-help">Os indicadores mostram os pedidos já carregados no painel, dentro do período escolhido. A taxa de sucesso compara concluídos com concluídos + cancelados.</p><div class="overview">
+        <div class="order-audit-control"><button class="btn-ghost" id="verifyOrderCounts" type="button">Verificar estados e horários na Shopify</button><button class="btn-ghost" type="button" id="importReportHistory" onclick="window.cloudBackend.importHistory(drOverview.getRange())">Importar pedidos criados no período</button><button class="btn-ghost" type="button" id="stopReportHistory" hidden onclick="window.cloudBackend.cancelHistory()">Parar importação histórica</button><p class="report-help" id="historyImportMessage" role="status"></p><p class="report-help">Se faltar a hora de entrega, confirma os campos do formulário em Integrações e volta a verificar os pedidos.</p><p class="report-help" id="orderAuditMessage" role="status"></p></div><p class="report-help">Os indicadores mostram os pedidos já carregados no painel, dentro do período escolhido. A taxa de sucesso compara concluídos com concluídos + cancelados.</p><div class="overview">
           <div class="ov-card"><span class="v" id="ovTotal">0</span><span class="k">Pedidos</span></div>
           <div class="ov-card"><span class="v" style="color:var(--green)" id="ovConcluido">0</span><span class="k">Concluídos</span></div>
           <div class="ov-card"><span class="v" style="color:var(--red)" id="ovCancelado">0</span><span class="k">Cancelados</span></div>
@@ -1127,24 +1127,29 @@
       <form id="produtoForm">
         <div class="field span3">
           <label for="pNome">Nome do produto</label>
-          <input type="text" id="pNome" list="produtosExistentes" placeholder="Ex: Selante" required>
+          <input type="text" id="pNome" maxlength="250" placeholder="Ex. Garrafa térmica" required>
           <datalist id="produtosExistentes"></datalist>
         </div>
         <div class="field span2">
           <label for="pCusto">Custo por unidade (MT)</label>
           <input type="number" id="pCusto" min="0" step="0.01" placeholder="0.00" required>
         </div>
-        <div class="field" style="align-items:flex-start; min-width:0;">
-          <label for="pFoto">Foto (opcional)</label>
-          <div style="display:flex; align-items:center; gap:8px; min-width:0; max-width:100%;">
-            <img id="pFotoPreview" style="display:none; width:38px; height:38px; object-fit:cover; border-radius:8px; border:1px solid var(--panel-line); flex-shrink:0;">
-            <input type="file" accept="image/*" id="pFoto" style="font-size:12px; color:var(--sand-dim); min-width:0; max-width:100%;">
+        <div id="photoDrop">
+          <div class="photo-well">
+            <svg id="photoSymbol" width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m3 18 5-5 4 4 4-6 5 5"/></svg>
+            <img id="pFotoPreview" hidden alt="Pré-visualização da foto">
+          </div>
+          <div class="photo-info"><strong>Foto do produto</strong><small>Opcional · JPG, PNG ou WebP até 10 MB</small>
+            <input type="file" accept="image/jpeg,image/png,image/webp" id="pFoto" hidden aria-label="Foto do produto">
+            <div><button type="button" class="btn-ghost" id="choosePhoto">Escolher foto</button>
+            <button type="button" class="btn-ghost" id="photoRemove" hidden>Remover</button></div>
+            <small role="status" id="photoNotice"></small>
           </div>
         </div>
-        <div class="field" style="grid-column:1/-1;">
+        <div class="field stock-entry">
           <label class="chart-mode"><input type="checkbox" id="pStockAutomatico" onchange="atualizarProdutoLocaisTotal()"> Descontar stock ao concluir pedidos</label>
           <small class="muted" id="pStockAjuda">Em modo manual, actualiza tu as quantidades de cada local.</small>
-          <label id="pStockLabel">Stock por local</label>
+          <div class="location-heading"><strong id="pStockLabel">Stock por local</strong><span>Unidades</span></div>
           <div id="produtoLocaisRows"></div>
           <div style="display:flex; align-items:center; gap:12px; margin-top:6px; flex-wrap:wrap;">
             <button type="button" class="btn-ghost" onclick="adicionarLinhaLocalProduto()">+ Adicionar local</button>
@@ -1687,13 +1692,22 @@ document.getElementById('vendaForm').addEventListener('submit', async function(e
   const valor = parseFloat(document.getElementById('vValor').value)||0;
   const delivery = document.getElementById('vDelivery').value.trim();
   let comissao = parseFloat(document.getElementById('vComissao').value)||0;
-  const feeMode=document.getElementById('vDeliveryFeeMode')?.value || 'auto';
+  let feeMode=document.getElementById('vDeliveryFeeMode')?.value || 'auto';
   if(feeMode==='legacy')comissao=vendasData.find(row=>row.id===vendaEditId)?.comissao || 0;
-  const feeFields=feeMode==='manual'?{deliveryFeeMode:'manual',deliveryFee:comissao}:{deliveryFeeMode:'auto'};
   const edited=vendaEditId?vendasData.find(v=>v.id===vendaEditId):null;
   const status = edited?.shopifyOrderId?edited.status:document.getElementById('vStatus').value;
 
-  if(!data || !contacto){ showVendaMsg('Preencha pelo menos a data e o contacto.'); return; }
+  if(!data || !contacto){ showVendaMsg('Indica a data e o contacto do cliente.'); return; }
+  if(status==='concluido' && edited?.status!=='concluido' && feeMode==='auto'){
+    const button=document.getElementById('vendaSubmitBtn');
+    button.disabled=true;
+    try{
+      const fee=await window.askCompletionDelivery(edited || {id:'new_order'},edited?vendasData:[]);
+      if(fee===null)return;
+      if(fee!==undefined){feeMode='manual';comissao=fee;}
+    }finally{button.disabled=false;}
+  }
+  const feeFields=feeMode==='manual'?{deliveryFeeMode:'manual',deliveryFee:comissao}:{deliveryFeeMode:'auto'};
   let cancellationDecision;
   if(status==='cancelado' && edited?.status!=='cancelado'){
     const button=document.getElementById('vendaSubmitBtn');button.disabled=true;
@@ -2239,7 +2253,7 @@ function editVenda(id){
   document.getElementById('vDescricao').value = v.descricao || '';
   document.getElementById('vProduto').value = v.produto;
   document.getElementById('vQuantidade').value = v.quantidade;
-  document.getElementById('vValor').value = v.valor||'';
+  document.getElementById('vValor').value = v.valor ?? '';
   document.getElementById('vDelivery').value = v.delivery;
   window.configureDeliveryEditor?.(v,vendasData);
   document.getElementById('vStatus').value = v.status;
@@ -2832,7 +2846,7 @@ function loadOperacional(){
 function saveOperacional(){ window.cloudBackend.save('operacional', operacionaisData); }
 
 /* ---- Produtos ---- */
-let pendingFotoBase64 = null;
+
 
 /* linhas de "stock por local" dentro do formulário — não são gravadas até o Guardar */
 function novaLinhaLocalProduto(local='', quantidade=0){
@@ -2847,8 +2861,8 @@ function stockActual(id){
 function renderProdutoLocaisForm(){
   document.getElementById('produtoLocaisRows').innerHTML = produtoLocaisForm.map(r => `
     <div class="produto-local-row">
-      <input type="text" placeholder="Ex: Armazém Matola, Casa…" value="${escapeHtml(r.local)}" oninput="atualizarLinhaLocalProduto('${r.id}','local',this.value)">
-      <input type="number" min="0" step="1" placeholder="0" value="${r.quantidade||''}" oninput="atualizarLinhaLocalProduto('${r.id}','quantidade',this.value)">
+      <input type="text" maxlength="250" aria-label="Local de stock" placeholder="Ex. Armazém da Matola" value="${escapeHtml(r.local)}" oninput="atualizarLinhaLocalProduto('${r.id}','local',this.value)">
+      <input type="number" min="0" step="1" aria-label="Unidades em stock" inputmode="numeric" placeholder="0" value="${r.quantidade||''}" oninput="atualizarLinhaLocalProduto('${r.id}','quantidade',this.value)">
       <button type="button" class="icon-btn" onclick="removerLinhaLocalProduto('${r.id}')" title="Remover local">✕</button>
     </div>`).join('');
   atualizarProdutoLocaisTotal();
@@ -2873,44 +2887,15 @@ function atualizarLinhaLocalProduto(id, campo, valor){
   if(campo==='quantidade') atualizarProdutoLocaisTotal();
 }
 function adicionarLinhaLocalProduto(){
+  if(produtoLocaisForm.length>=50){showProdutoMsg('Podes ter até 50 locais por produto.');return;}
   produtoLocaisForm.push(novaLinhaLocalProduto());
   renderProdutoLocaisForm();
+  document.querySelector('#produtoLocaisRows .produto-local-row:last-child input').focus();
 }
 function removerLinhaLocalProduto(id){
   produtoLocaisForm = produtoLocaisForm.filter(r=>r.id!==id);
   renderProdutoLocaisForm();
 }
-
-// Reduz a foto para no máximo 300px e comprime em JPEG, pra não pesar no localStorage
-function processarFotoProduto(file, callback){
-  const reader = new FileReader();
-  reader.onload = function(e){
-    const img = new Image();
-    img.onload = function(){
-      const maxSize = 300;
-      let w = img.width, h = img.height;
-      if(w > h){ if(w>maxSize){ h = Math.round(h*maxSize/w); w = maxSize; } }
-      else { if(h>maxSize){ w = Math.round(w*maxSize/h); h = maxSize; } }
-      const canvas = document.createElement('canvas');
-      canvas.width = w; canvas.height = h;
-      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-      callback(canvas.toDataURL('image/jpeg', 0.72));
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-document.getElementById('pFoto').addEventListener('change', function(){
-  const file = this.files[0];
-  if(!file){ return; }
-  processarFotoProduto(file, function(base64){
-    pendingFotoBase64 = base64;
-    const preview = document.getElementById('pFotoPreview');
-    preview.src = base64;
-    preview.style.display = 'inline-block';
-  });
-});
 
 document.getElementById('produtoForm').addEventListener('submit', function(e){
   e.preventDefault();
@@ -2919,9 +2904,10 @@ document.getElementById('produtoForm').addEventListener('submit', function(e){
   const locais = produtoLocaisForm
     .map(r=>({ id:r.id, local:(r.local||'').trim(), quantidade: parseInt(r.quantidade,10)||0 }))
     .filter(r=> r.local || r.quantidade>0);
-  if(!nome){ showProdutoMsg('Preencha o nome do produto.'); return; }
+  if(!nome){ showProdutoMsg('Indica o nome do produto.'); return; }
   if(produtosData.some(p=>p.id!==produtoEditId && normalizarNomeProduto(p.nome)===normalizarNomeProduto(nome))){showProdutoMsg('Este nome já pertence a outro produto. Escolhe outro nome.');return;}
-  const foto = pendingFotoBase64;
+  if(window.productPhoto.busy){showProdutoMsg('Aguarda a preparação da foto.');return;}
+  const foto=window.productPhoto.data;
   const automatico=document.getElementById('pStockAutomatico').checked;
   if(produtoEditId){
     const actual=produtosData.find(p=>p.id===produtoEditId);
@@ -2932,7 +2918,7 @@ document.getElementById('produtoForm').addEventListener('submit', function(e){
 
   if(produtoEditId){
     const idx = produtosData.findIndex(p=>p.id===produtoEditId);
-    if(idx>-1){const old=produtosData[idx];produtosData[idx]={...old,nome,custo,locais,costConfigured:true,foto:foto || old.foto || '',aliases:[...new Set([...(old.aliases || []),...(old.nome!==nome?[old.nome]:[])])].slice(-50)};}
+    if(idx>-1){const old=produtosData[idx];produtosData[idx]={...old,nome,custo,locais,costConfigured:true,foto,aliases:[...new Set([...(old.aliases || []),...(old.nome!==nome?[old.nome]:[])])].slice(-50)};}
     const produto=produtosData[idx];
     if(automatico)produto.stockSince=produto.stockSince || 0;
     else if(produto.stockSince!==undefined){
@@ -2946,15 +2932,12 @@ document.getElementById('produtoForm').addEventListener('submit', function(e){
   } else {
     const existente = produtosData.find(p=>normalizarNomeProduto(p.nome)===normalizarNomeProduto(nome));
     if(existente){showProdutoMsg('Este produto já existe. Abre o produto no catálogo e escolhe Editar.');return;}
-    else { produtosData.push({id:uid(), nome, custo, locais, foto: foto||'',...(automatico?{stockSince:0}:{})}); showProdutoMsg('Produto cadastrado.'); }
+    else { produtosData.push({id:uid(), nome, custo, locais, foto,...(automatico?{stockSince:0}:{})}); showProdutoMsg('Produto criado.'); }
   }
   saveProdutos();
+  window.onCatalogProductSaved?.(nome);
   stockEmEdicao=null;
   document.getElementById('produtoForm').reset();
-  pendingFotoBase64 = null;
-  const preview = document.getElementById('pFotoPreview');
-  preview.style.display = 'none';
-  preview.src = '';
   produtoLocaisForm = [novaLinhaLocalProduto()];
   renderProdutoLocaisForm();
   renderProdutosAll();window.closeProductEditor?.();
@@ -2978,10 +2961,7 @@ function editProduto(id){
   document.getElementById('pStockAutomatico').checked=stockEmEdicao.activo;
   produtoLocaisForm = (p.locais && p.locais.length ? p.locais : [novaLinhaLocalProduto()]).map(r=>({...r}));
   renderProdutoLocaisForm();
-  const preview = document.getElementById('pFotoPreview');
-  pendingFotoBase64 = null;
-  if(p.foto){ preview.src = p.foto; preview.style.display = 'inline-block'; }
-  else { preview.style.display = 'none'; preview.src = ''; }
+  window.productPhoto.reset(p.foto);
   produtoEditId = id;
   document.getElementById('produtoSubmitBtn').textContent = 'Atualizar';
   document.getElementById('produtoCancelEdit').style.display = 'inline-block';
@@ -2991,11 +2971,7 @@ function cancelProdutoEdit(){
   stockEmEdicao=null;
   document.getElementById('pNome').readOnly=false;if(document.getElementById('productNameOrigin'))document.getElementById('productNameOrigin').hidden=true;
   produtoEditId = null;
-  pendingFotoBase64 = null;
   document.getElementById('produtoForm').reset();
-  const preview = document.getElementById('pFotoPreview');
-  preview.style.display = 'none';
-  preview.src = '';
   produtoLocaisForm = [novaLinhaLocalProduto()];
   renderProdutoLocaisForm();
   document.getElementById('produtoSubmitBtn').textContent = 'Guardar';
@@ -3661,7 +3637,7 @@ function renderProdutosView(){
             <div class="produto-card-nome">${escapeHtml(p.nome)}</div>
             <div class="produto-card-stock${estoque===0?' zero':''}">${estoque} em stock${p.stockShortage?' · Faltam '+p.stockShortage+' un.':''}</div>
           </div>
-          <button type="button" class="produto-expand-chev" aria-label="Ver stock por local" aria-expanded="${expandido}" onclick="event.stopPropagation();toggleProdutoCard('${p.id}')">⌄</button>
+          <button type="button" class="produto-expand-chev" aria-label="Ver stock por local" aria-expanded="${expandido}" onclick="event.stopPropagation();toggleProdutoCard('${p.id}')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
         </div>
         <div class="produto-card-extra">
           <div class="produto-card-linha"><span>Custo/un.</span><span class="mono">${p.costConfigured===false?'Definir custo':fmtMT(p.custo)}</span></div>

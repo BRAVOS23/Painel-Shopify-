@@ -79,17 +79,10 @@ export function initGuidance(request){
  guide.querySelector('[data-step=order]').onclick=order;
  guide.querySelector('[data-step=close]').onclick=()=>{guide.open=false;};
  guide.ontoggle=()=>{if(key)try{localStorage.setItem(key,guide.open?'open':'closed');}catch{}};
- const areas=[
-  ['Resumo','Resumo do mês','Confere o que tens por entregar e o valor recebido. Escolhe outro mês para consultar pedidos anteriores.','Ver entregas de hoje',()=>$('tabBtnVendas').click()],
-  ['Vendas','Pedidos e entregas','Organiza as entregas da semana. Se faltar um pedido, consulta a Lista e revê o período. Para mudar várias datas, selecciona os pedidos em Entregas.','Novo pedido',order],
-  ['Produtos','Produtos e stock','Regista o custo por unidade e as quantidades em cada armazém. Sem custo, o lucro pode parecer maior.','Novo produto',()=>window.cloudBackend.canWrite()?window.openProductEditor(false):window.openAccountMenu()],
-  ['Metricas','Resultados do negócio','Escolhe o período e compara o valor das entregas concluídas com os custos. Se ainda não há receitas, confirma os pedidos entregues.','Registar gastos',()=>$('subnavMetGastos').click()]
- ];
- for(const [id,title,info,label,action] of areas){
+ for(const id of ['Resumo','Vendas','Produtos','Metricas']){
   const help=document.createElement('details');
-  help.className='area-guide';
-  help.innerHTML=`<summary>Ajuda · ${title}</summary><p>${info}</p><button class="btn-ghost">${label}</button>`;
-  help.querySelector('button').onclick=action;
+  help.id='helpFor'+id;
+  help.className='area-guide context-guide';
   if(id==='Resumo')guide.after(help);
   else $('sec'+id).prepend(help);
  }

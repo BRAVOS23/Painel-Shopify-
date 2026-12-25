@@ -11,8 +11,11 @@ s=s[:s.index(' <main>')]+""" <aside class="demo"><strong>Demonstração offline<
  """+s[s.index('  <section id="team"'):]
 s=s.replace('id="team" hidden','id="team"').replace('Pede ao cliente o UID que aparece no Perfil.', 'Para experimentar usa o código loja01 ou loja02. Na aplicação, pede o código indicado no Perfil do cliente.')
 s=s.replace('<button hidden id="signOut">Sair</button>','')
-script=Path('web/brand.mjs').read_text().split('export function brandPanel')[0].replace('export function','function')
-script+=Path('web/console.mjs').read_text().split('\n',1)[1].replace('export function','function')
+def inline_module(name):
+    return '\n'.join(line for line in Path('web/'+name+'.mjs').read_text().splitlines() if not line.startswith('import ')).replace('export function','function').replace('export const','const')+'\n'
+
+script=inline_module('design')+inline_module('brand').split('const originalLabels=')[0]
+script+=inline_module('theme-editor')+inline_module('console')
 script+=Path('web/staff-tools.mjs').read_text().replace('export function','function').replace('crypto.randomUUID()',"'demo'")
 script+="""
 const plans=[{id:'pilot',name:'Piloto'},{id:'standard',name:'Essencial'},{id:'business',name:'Profissional'}];
@@ -32,8 +35,9 @@ async function request(path,options={}){
  if(path==='/admin/health')return {mode:'commercial',baseUrl:'https://painel.example',firebaseConfigured:true,legalApproved:false};
  if(path==='/account/appearance')return design;
  if(path==='/admin/appearance'){
-  design={...input,revision:design.revision+1};
-  events.unshift({at:new Date().toISOString(),action:'appearance.changed',actorId:'gestao',next:design});
+  const previous=design;
+  design=checkedDesign({...input,revision:design.revision+1});
+  events.unshift({at:new Date().toISOString(),action:'appearance.changed',actorId:'gestao',previous,next:design});
   return design;
  }
  if(path==='/admin/receipts')return {receipts:events.filter(e=>e.action==='subscription.changed' && e.next.status==='active' && e.next.amount>0 && e.next.method!=='manual').map(e=>({...e.next,uid:e.targetUid,at:e.at}))};

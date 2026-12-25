@@ -1,16 +1,16 @@
 import {decrypt} from './security.mjs';
 import {assertWritable} from './access.mjs';
-import {formValues,validateMap} from '../web/checkout-map.mjs';
+import {checkoutAttributes,formValues,validateMap} from '../web/checkout-map.mjs';
 
 const invalid=(message,status=400)=>Object.assign(new Error(message),{status});
 const sampleQuery=`query { orders(first:5,reverse:true,sortKey:CREATED_AT){
- nodes { name customAttributes { key value } shippingAddress { name phone address1 city province } phone }
+ nodes { name note customAttributes { key value } lineItems(first:20) { nodes { customAttributes { key value } } } shippingAddress { name phone address1 city province } phone }
 } }`;
 function sample(order){
  // Apenas informações necessárias à prévia, sem notas privadas, linhas de produto ou credenciais.
  const clean=value=>String(value || '').trim().slice(0,160);
  const shipping_address=Object.fromEntries(['name','phone','address1','city','province'].map(key=>[key,clean(order.shippingAddress?.[key])]));
- const note_attributes=[...formValues(order.customAttributes)].slice(0,80).map(([key,value])=>({key,value:clean(value)}));
+ const note_attributes=[...formValues(checkoutAttributes(order))].slice(0,80).map(([key,value])=>({key,value:clean(value)}));
  return {name:clean(order.name),phone:clean(order.phone),shipping_address,note_attributes};
 }
 export function installCheckoutMap(app,{store,providers,config}){

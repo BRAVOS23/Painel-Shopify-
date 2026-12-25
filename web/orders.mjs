@@ -16,7 +16,14 @@ export function scheduleOrder(record,{date,time=record.horario || '',group},now=
 }
 
 export function normalizeDeliveryTime(raw){
- const value=String(raw ?? '').trim();
+ // Só aceitamos uma hora isolada. Um intervalo ou uma instrução do
+ // cliente deve continuar a aparecer integralmente na agenda.
+ const text=String(raw ?? '').trim();
+ if(text.length>80)return '';
+ const value=text.replace(/^(?:às?|as)\s+/i,'').replace(/\s*h(?:oras?|rs?|s)?\.?$/i,'')
+  .replace(/(\d)\s*horas?\s+(?:e\s+)?(\d{2})/i,'$1h$2')
+  .replace(/([:h]\s*\d{2})\s*min(?:utos?)?\.?$/i,'$1')
+  .replace(/([ap])\.\s*m\.?$/i,'$1m');
  const match=/^(\d{1,2})(?:\s*[:.h]\s*(\d{2})(?::[0-5]\d)?|\s*h)?\s*(am|pm)?$/i.exec(value);
  if(!match)return '';
  const [,hour,minute='00',period]=match;
@@ -31,19 +38,39 @@ export function deliveryTimeFields(raw){
  return {horario,horarioPreferencia:horario || !value.trim()?'':value.slice(0,4000)};
 }
 
-export function shopifyDeliveryTime(attributes=[]){
- let preference='';
-
- const labels=new Set(['hora da entrega','horario da entrega','horario de entrega','hora de entrega','horario','hora preferida','horario preferido','preferencia de entrega','data e hora da entrega','data e horario de entrega','data e hora de entrega','data e horario da entrega','dia e hora de entrega','hora','delivery time','preferred delivery time','delivery date and time']);
+// Uma só lista para sugerir os campos, importar e verificar pedidos antigos.
+export const deliveryTimeLabels=[
+ 'hora da entrega','horario da entrega','hora de entrega','horario de entrega',
+ 'hora para entrega','horario para entrega','hora para a entrega','horario para a entrega',
+ 'hora entrega','horario entrega','horario','hora preferida','horario preferido','hora',
+ 'hora preferida de entrega','horario preferido de entrega','preferencia de entrega',
+ 'preferencia de horario','periodo de entrega','janela de entrega','turno de entrega',
+ 'data e hora da entrega','data e horario de entrega','data e hora de entrega',
+ 'data e horario da entrega','dia e hora de entrega','dia e hora da entrega',
+ 'delivery time','preferred delivery time','delivery date and time','delivery time slot','delivery slot'
+];
+export function deliveryTimeKey(raw){
+ const label=String(raw || '').trim();
+ if(label.startsWith('_') || label.length>120 || /[<>]/.test(label))return '';
+ return label.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+  .replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/ (opcional|obrigatorio|optional|required)$/,'');
+}
+export function shopifyDeliveryTime(attributes=[],mappedName){
+ const mapped=deliveryTimeKey(mappedName);
+ let preference='',exact='',chosen='';
  for(const attribute of attributes){
-  const label=String(attribute.name || attribute.key || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
-  if(labels.has(label)){
-   const fields=deliveryTimeFields(attribute.value);
+  const label=deliveryTimeKey(attribute?.name || attribute?.key);
+  if(!label || (label!==mapped && !deliveryTimeLabels.includes(label)))continue;
+  const fields=deliveryTimeFields(attribute.value);
+  if(label===mapped){
    if(fields.horario)return fields;
+   chosen ||= fields.horarioPreferencia;
+  }else{
+   exact ||= fields.horario;
    preference ||= fields.horarioPreferencia;
   }
  }
- return deliveryTimeFields(preference);
+ return deliveryTimeFields(chosen || exact || preference);
 }
 
 export function appendAlternateContact(contact,alternative){

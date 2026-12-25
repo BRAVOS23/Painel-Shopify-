@@ -35,7 +35,7 @@ export function createProviders(config, fetcher = fetch) {
   const fields=`id legacyResourceId name createdAt updatedAt cancelledAt displayFulfillmentStatus displayFinancialStatus currencyCode note phone
     shippingAddress { name phone address1 city province }
     customAttributes { key value }
-    lineItems(first:100) { nodes { id title quantity originalUnitPriceSet { shopMoney { amount } }
+    lineItems(first:100) { nodes { id title quantity customAttributes { key value } originalUnitPriceSet { shopMoney { amount } }
       discountAllocations { allocatedAmountSet { shopMoney { amount } } } } pageInfo { hasNextPage } }`;
   const normalize = order => {
     if (order.lineItems.pageInfo.hasNextPage) throw new Error('Pedido com mais de 100 itens: importação requer paginação adicional.');
@@ -43,7 +43,7 @@ export function createProviders(config, fetcher = fetch) {
       financial_status:String(order.displayFinancialStatus || '').toLowerCase(),fulfillment_status:order.displayFulfillmentStatus==='FULFILLED' ? 'fulfilled' : 'unfulfilled',currency:order.currencyCode,
       note:order.note,phone:order.phone,customer:{first_name:order.customer?.firstName,last_name:order.customer?.lastName},
       shipping_address:order.shippingAddress,note_attributes:order.customAttributes || [],line_items:order.lineItems.nodes.map(item => ({
-        id:item.id.split('/').pop(),title:item.title,quantity:item.quantity,price:item.originalUnitPriceSet.shopMoney.amount,
+        id:item.id.split('/').pop(),title:item.title,quantity:item.quantity,properties:item.customAttributes || [],price:item.originalUnitPriceSet.shopMoney.amount,
         discount_allocations:item.discountAllocations.map(d=>({amount:d.allocatedAmountSet.shopMoney.amount})) })) };
   };
   async function shopifyOrders(shop,token,since) {
@@ -75,9 +75,9 @@ export function createProviders(config, fetcher = fetch) {
     return data.currentAppInstallation.accessScopes.map(scope=>scope.handle);
   }
   async function shopifyOrderStatuses(shop,token,ids){
-    const data=await shopifyGraphql(shop,token,`query($ids:[ID!]!){nodes(ids:$ids){... on Order{legacyResourceId name updatedAt cancelledAt displayFinancialStatus displayFulfillmentStatus customAttributes{key value}}}}`,{ids:ids.map(id=>`gid://shopify/Order/${id}`)});
+    const data=await shopifyGraphql(shop,token,`query($ids:[ID!]!){nodes(ids:$ids){... on Order{legacyResourceId name updatedAt cancelledAt displayFinancialStatus displayFulfillmentStatus note customAttributes{key value} lineItems(first:20){nodes{customAttributes{key value}}}}}}`,{ids:ids.map(id=>`gid://shopify/Order/${id}`)});
     if(!Array.isArray(data.nodes) || data.nodes.filter(Boolean).some(order=>!order.legacyResourceId || !order.updatedAt || !order.displayFinancialStatus || !order.displayFulfillmentStatus))throw new Error('A Shopify devolveu estados incompletos; os dados guardados foram preservados.');
-    return data.nodes.filter(Boolean).map(order=>({id:String(order.legacyResourceId),name:order.name,note_attributes:order.customAttributes || [],updated_at:order.updatedAt,cancelled_at:order.cancelledAt,financial_status:String(order.displayFinancialStatus || '').toLowerCase(),fulfillment_status:order.displayFulfillmentStatus==='FULFILLED'?'fulfilled':'unfulfilled'}));
+    return data.nodes.filter(Boolean).map(order=>({id:String(order.legacyResourceId),name:order.name,note:order.note,note_attributes:order.customAttributes || [],line_items:(order.lineItems?.nodes || []).map(item=>({properties:item.customAttributes || []})),updated_at:order.updatedAt,cancelled_at:order.cancelledAt,financial_status:String(order.displayFinancialStatus || '').toLowerCase(),fulfillment_status:order.displayFulfillmentStatus==='FULFILLED'?'fulfilled':'unfulfilled'}));
   }
   async function shopifyStatus(shop,token,id,status) {
     const orderId=`gid://shopify/Order/${id}`;

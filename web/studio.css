@@ -1,0 +1,215 @@
+/* Superfícies do painel. O tema das lojas conserva o destaque escolhido pela equipa. */
+@media screen{
+:root:has(.wrap:not([hidden])){
+ --field-radius:10px;--sheet-border:color-mix(in srgb,var(--panel-line) 86%,var(--sand-dim));
+ --studio-edge:1px solid var(--panel-line);
+ --font-body:Inter,system-ui,sans-serif;
+}
+:root[data-theme=light]:has(.wrap:not([hidden])){
+ --ink:#f6f7f8;--panel-line:#e2e6e8;--sand:#1a282a;--sand-dim:#526367;--sand-dimmer:#69787b;
+ --shadow-panel:0 1px 2px #0a241509,0 3px 7px #0b231503;
+}
+:root[data-theme=dark]:is([data-palette],html):has(.wrap:not([hidden])){
+ color-scheme:dark;--ink:#080808;--ink-2:#1d1d1d;--panel:#151515;--panel-line:#303030;
+ --sand:#f6f6f6;--sand-dim:#c1c1c1;--sand-dimmer:#a1a1a1;
+ --overlay-1:#1b1b1b;--overlay-2:#212121;--overlay-3:#2a2a2a;--overlay-4:#414141;
+ --shadow-panel:0 1px 1px #0003;--shadow-popover:0 24px 68px #000a;
+ --green:#61dfab;--green-soft:#103226;--gold:#ffcf6f;--red:#ff8c91;
+}
+:root[data-theme=dark][data-palette=jade]:not([data-accent]):has(.wrap:not([hidden])){
+ --brand:#62e2ae;--brand-soft:#143427;--brand-deep:#a4f8d5;--on-brand:#0c2118
+}
+:root[data-theme=dark] .app-dialog[open]::backdrop{background:#000a}
+body:has(.wrap:not([hidden])){font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
+.wrap :is(.panel,h1,h2,h3,button),.app-dialog{font-kerning:normal}
+.wrap .section-heading h2{font-size:clamp(24px,2.15vw,32px);letter-spacing:-.037em}
+.wrap .panel h2,.app-dialog .dialog-head h2{letter-spacing:-.025em}
+.wrap :is(.card,.summary-stat) :is(.v,strong){font-variant-numeric:tabular-nums}
+.wrap .panel,.wrap .summary-stat{border-radius:16px}
+:is(.wrap,.app-dialog) :is(input:not([type=checkbox],[type=radio],[type=file],[type=hidden],[type=color]),select,textarea,.daterange-trigger){border-color:var(--sheet-border);border-radius:var(--field-radius);font-family:var(--font-body);box-shadow:0 1px 2px #080c1006}
+:is(.wrap,.app-dialog) :is(input:not([type=checkbox],[type=radio]),select,textarea,.daterange-trigger):focus-visible{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 16%,transparent)}
+:is(.wrap,.app-dialog) .btn-primary{box-shadow:inset 0 1px 0 #ffffff28,0 1px 2px #0c201d15}
+:is(.wrap,.app-dialog) .btn-ghost{box-shadow:0 1px 2px #0c201d08}
+:is(.wrap,.app-dialog) :is(input[type=checkbox],input[type=radio]){accent-color:var(--brand)}
+:is(.wrap,.app-dialog) :disabled{cursor:not-allowed}
+#secResumo .summary-stat.accent{isolation:isolate}
+#secResumo .summary-stat.accent:after{opacity:.5}
+#secResumo .summary-stat strong{letter-spacing:-.04em;font-weight:650}
+#secResumo .summary-stat .stat-label{font-weight:550}
+#produtosGrid .produto-card-top{cursor:pointer}
+#produtosGrid .produto-card-nome{font-weight:600}
+#produtosGrid .produto-card-stock{font-variant-numeric:tabular-nums}
+#produtosGrid .produto-card-stock.zero{background:color-mix(in srgb,var(--red) 10%,transparent);padding:3px 7px;border-radius:7px}
+#produtosGrid .produto-expand-chev{background:transparent;border-radius:10px}
+#produtosGrid .produto-expand-chev svg{width:17px;height:17px;transition:transform var(--motion)}
+#produtosGrid .produto-expand-chev[aria-expanded=true] svg{transform:rotate(180deg)}
+@media (min-width:1080px){
+ .workspace-rail{border-right:1px solid #ffffff0e}
+ .workspace-rail button:not([hidden]){font-weight:500;letter-spacing:-.012em}
+ .workspace-rail .maintabs button.active{font-weight:600}
+ .workspace-rail .rail-label{font-size:10px;font-weight:600;letter-spacing:.105em}
+ .workspace-rail .maintabs button.active::after{display:none}
+ :root[data-theme=dark] .workspace-rail{background:#101010;color:var(--sand);border-right:var(--studio-edge)}
+ :root[data-theme=dark] .workspace-rail :is(.rail-label,button:not(.active)){color:var(--sand-dim)}
+ :root[data-theme=dark] .workspace-rail .rail-label{color:var(--sand-dimmer)}
+ :root[data-theme=dark] .workspace-rail .maintabs button.active{background:var(--brand-soft);color:var(--brand);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 10%,transparent)}
+ .wrap header.top{height:68px;margin-bottom:24px}
+ header.top .workspace-rail .brand{height:68px}
+}
+@media (hover:hover){
+ #produtosGrid .produto-card:hover{border-color:color-mix(in srgb,var(--brand) 42%,var(--panel-line));box-shadow:0 3px 9px #0b251806}
+ #produtosGrid .produto-card:hover .produto-expand-chev{background:var(--brand-soft);color:var(--brand)}
+ .wrap :is(.btn-primary,.btn-ghost):enabled:hover,.app-dialog :is(.btn-primary,.btn-ghost):enabled:hover{transform:translateY(-1px)}
+}
+/* Criar ou editar um pedido */
+#vendasViewNovo .order-studio{padding:0;border:none;max-width:none;box-shadow:none;background:none}
+#vendasViewNovo #orderEditorTitle{margin:0 0 14px}
+#vendasViewNovo #orderEditorTitle:has(+ form #newOrderGroup:not([hidden])){display:none}
+#vendasViewNovo #vendaForm{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,30%);align-items:start;gap:18px}
+.order-sections{display:grid;gap:16px;min-width:0}
+#vendaForm .editor-block,#vendaForm #orderExtraFields,#vendaForm .order-preview{
+ min-width:0;padding:20px 22px;background:var(--panel);border:var(--studio-edge);
+ border-radius:var(--block-radius,16px);box-shadow:var(--shadow-panel);
+}
+#vendaForm .editor-block{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:15px 14px;align-items:end}
+#vendaForm .editor-block h3,#vendaForm .order-preview h3{display:flex;align-items:center;gap:9px;grid-column:1/-1;font:600 16px/1.38 var(--font-body);letter-spacing:-.025em;margin:0;color:var(--sand);overflow-wrap:anywhere}
+#vendaForm .editor-block h3 .ui-icon{color:var(--brand)}
+#vendaForm .editor-block .field{grid-column:span 2;position:relative;gap:6px;min-width:0}
+#vendaForm .editor-block .field:has(#vContacto,#vLocal,#vValor),#vendaForm #newOrderGroup{grid-column:span 3}
+#vendaForm .editor-block .field:has(#vProduto){grid-column:span 4}
+#vendaForm .editor-block .field:has(#vHorario,#vProduto){align-self:start}
+#vendaForm .editor-block:has(#newOrderGroup[hidden]) .field:has(#vValor){grid-column:1/-1}
+#vendaForm .editor-block .field>label{font-size:13px;letter-spacing:-.005em}
+#vendaForm .editor-block input,#vendaForm .editor-block select,#vendaForm #vData{font-size:14px;min-width:0;width:100%;height:44px;padding:0 12px}
+#vendaForm .editor-block #vData{justify-content:space-between}
+#vendaForm .editor-block #vQuantidade{font-variant-numeric:tabular-nums}
+#vendaForm #orderAddProduct{position:absolute;right:0;top:-10px;min-height:37px;background:none;color:var(--brand);font:600 12px var(--font-body);border:0;padding:0 1px;cursor:pointer}
+#vendaForm .field:has(#orderAddProduct:not([hidden])) label{padding-right:107px;overflow-wrap:anywhere}
+#vendaForm .editor-block small{color:var(--sand-dim);font:400 12px/1.45 var(--font-body)}
+#vendaForm #orderStock[data-warning=true]{color:var(--red)}
+#vendaForm #orderExtraFields{padding:0 21px}
+#vendaForm #orderExtraFields summary{display:flex;align-items:center;gap:10px;font-size:14px;padding:16px 0;font-weight:550;color:var(--sand);list-style:none}
+#orderExtraFields summary::-webkit-details-marker{display:none}
+#orderExtraFields summary .ui-icon:first-child{color:var(--brand)}
+#orderExtraFields summary .ui-icon:last-child{margin-left:auto;width:17px;transition:transform var(--motion)}
+#orderExtraFields[open] summary .ui-icon:last-child{transform:rotate(90deg)}
+#vendaForm #orderExtraFields .secondary-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 0 20px}
+#vendaForm .secondary-fields .field{grid-column:auto}
+#vendaForm .secondary-fields .field:has(#vDescricao,#vCancellationCost){grid-column:1/-1}
+#vendaForm .secondary-fields textarea{width:100%;resize:vertical;min-height:74px}
+#vendaForm .secondary-fields .field:has(#vComissao) input:read-only{display:none}
+#vendaForm .secondary-fields #clearOrderDeliveryFee{font-size:12px;min-height:36px}
+#vendaForm .order-preview{position:sticky;top:20px;padding:21px}
+.order-receipt{display:grid;gap:14px;margin:18px 0;padding-top:16px;border-top:var(--studio-edge)}
+.order-receipt>div{display:flex;gap:10px;align-items:start;color:var(--sand-dim);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.order-receipt .ui-icon{width:17px;height:17px;margin-top:2px}
+.order-receipt span{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.collect-amount{background:var(--brand-soft);border-radius:var(--field-radius);padding:14px 16px;margin-bottom:16px;display:grid;gap:3px;color:var(--brand-deep);font-size:13px;font-weight:500}
+.collect-amount strong{font-size:clamp(19px,1.8vw,24px);font-variant-numeric:tabular-nums;letter-spacing:-.04em;overflow-wrap:anywhere}
+#vendaForm .order-form-actions{display:grid;grid-template-columns:1fr}
+#vendaForm .order-form-actions button{width:100%}
+#vendaForm #vendaMsg:not(:empty){color:var(--brand);padding-top:12px;font-size:13px}
+/* Catálogo e fotografia */
+#productDialog{width:min(630px,calc(100vw - 24px));background:var(--panel);border-radius:var(--block-radius,20px)}
+#productDialog .dialog-head{background:var(--panel);padding:16px 22px;border-bottom:var(--studio-edge)}
+#productDialog .dialog-body{padding:18px 22px 22px;overscroll-behavior:contain}
+#productDialog .dialog-body .panel{background:none;margin:0;padding:0;border:0;box-shadow:none}
+#productDialog .dialog-body .panel>h2{display:none}
+#productDialog #produtoForm{display:grid;align-items:start;grid-template-columns:1.7fr 1fr;gap:16px}
+#produtoForm .field:has(#pNome),#produtoForm .field:has(#pCusto){grid-column:auto;min-width:0}
+#produtoForm input:not([type=checkbox]){font-size:14px}
+#photoDrop{display:flex;align-items:center;gap:16px;background:var(--overlay-1);grid-column:1/-1;padding:14px;border:1px dashed var(--sheet-border);border-radius:var(--block-radius,14px)}
+#photoDrop.dragging{border-color:var(--brand);background:var(--brand-soft)}
+.photo-well{width:88px;aspect-ratio:1;flex-shrink:0;border:var(--studio-edge);border-radius:12px;display:grid;place-items:center;overflow:hidden;color:var(--sand-dim);background:var(--panel)}
+.photo-well img{width:100%;height:100%;object-fit:cover}
+.photo-info{min-width:0;display:grid;gap:3px}
+.photo-info strong,.stock-entry strong{font-size:14px;font-weight:600;color:var(--sand)}
+.photo-info small,.stock-entry small{font-size:12px;color:var(--sand-dim);line-height:1.55}
+.photo-info>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+#photoDrop .btn-ghost{min-height:36px;padding:6px 12px;font-size:13px}
+#photoNotice:empty,#pStockResumo:empty,#produtoMsg:empty{display:none}
+#photoDrop [data-error=true],#produtoForm #produtoMsg{color:var(--red)!important}
+#produtoForm .stock-entry{grid-column:1/-1;min-width:0;gap:7px}
+#produtoForm .stock-entry .chart-mode{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer}
+#produtoForm .stock-entry .chart-mode input{width:18px;height:18px;min-height:0}
+#produtoForm .location-heading,#produtoForm .produto-local-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(78px,21%) 40px;gap:8px;align-items:center}
+#produtoForm .location-heading{margin-top:9px;font-size:12px;color:var(--sand-dim)}
+#produtoForm .produto-local-row{margin-bottom:6px}
+#produtoForm .produto-local-row input{min-width:0;width:100%}
+#produtoForm .produto-local-row button{height:40px;width:40px}
+#produtoForm .field:has(#produtoSubmitBtn){display:flex;flex-wrap:wrap;justify-content:flex-start;border-top:var(--studio-edge);padding-top:16px}
+#produtoForm #produtoMsg:not(:empty){font-size:13px!important;margin:0!important}
+#produtosGrid .produto-card.expanded .produto-expand-chev{transform:none}
+@media(max-width:960px){
+ #vendasViewNovo #vendaForm{grid-template-columns:minmax(0,1fr);gap:14px}
+ #vendaForm .order-preview{position:static}
+ #vendaForm .order-preview .order-receipt{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #vendaForm .order-preview .collect-amount{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+ #vendaForm .order-preview .order-form-actions{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+}
+@media(max-width:650px){
+ #vendaForm .editor-block,#vendaForm .order-preview{padding:16px}
+ #vendaForm .editor-block{gap:13px 11px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #vendaForm .editor-block .field,#vendaForm .editor-block .field:has(#vContacto,#vLocal,#vValor),#vendaForm #newOrderGroup,#vendaForm .editor-block .field:has(#vProduto){grid-column:1/-1}
+ #vendaForm .editor-block .field:has(#vData,#vHorario,#vQuantidade),#vendaForm .editor-block:has(#newOrderGroup) .field:has(#vValor){grid-column:span 1}
+ #vendaForm .editor-block .field:has(#vHorario){align-self:end}
+ #vendaForm .editor-block:has(#vHorario) .field:has(#vData){align-self:start}
+ #vendaForm .editor-block .field:has(#vQuantidade){align-self:end}
+ #vendaForm #orderExtraFields .secondary-fields{grid-template-columns:minmax(0,1fr)}
+ #vendaForm .order-preview .order-receipt{grid-template-columns:1fr;gap:10px;margin:12px 0}
+ #vendaForm #orderExtraFields{padding:0 15px}
+ #vendaForm .editor-block input,#vendaForm .editor-block select,#vendaForm #vData,#produtoForm input:not([type=checkbox]){font-size:16px;padding-inline:9px}
+ #vendaForm .editor-block .field>label{font-size:13px}
+ #vendaForm #orderAddProduct{min-height:42px;top:-12px}
+ #productDialog .dialog-head{padding:10px 15px}
+ #productDialog .dialog-body{padding:15px}
+ #productDialog #produtoForm{grid-template-columns:1fr;gap:14px}
+ #photoDrop{padding:11px;gap:11px}
+ #photoDrop .photo-well{width:60px}
+ #photoDrop .btn-ghost{min-height:42px}
+ #produtoForm .location-heading,#produtoForm .produto-local-row{grid-template-columns:minmax(0,1fr) 70px 38px;gap:6px}
+ #produtoForm #produtoSubmitBtn{flex:1}
+}
+@media(max-width:370px){
+ #vendaForm .editor-block .field:has(#vData,#vHorario,#vQuantidade),#vendaForm .editor-block:has(#newOrderGroup) .field:has(#vValor){grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){.wrap *,.app-dialog *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+}
+@media screen {
+ #vendaForm .editor-block .field:has(#vQuantidade){align-self:start}
+ #vendaForm .editor-block .field:has(#vHorario){align-self:start}
+ :root[data-theme=dark] #secResumo .summary-stat:nth-child(3) .stat-label svg{background:#162538;color:#9bbff5}
+ :root[data-theme=dark] #secResumo .summary-stat:nth-child(4) .stat-label svg{background:#262039;color:#c6afff}
+ .section .context-guide[open]{background:var(--panel);padding:15px 20px 18px;border-radius:var(--block-radius,15px);border:1px solid color-mix(in srgb,var(--brand) 30%,var(--panel-line));box-shadow:var(--shadow-panel)}
+ .section .context-guide[open] summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:15px;line-height:1.4;font-size:16px;letter-spacing:-.018em;padding:0 0 6px}
+ .context-guide summary::-webkit-details-marker{display:none}
+ .section .context-guide summary:focus{outline:0}
+ .section .context-guide summary:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
+ .context-guide summary::after{content:"×";color:var(--sand-dim);font-size:22px;font-weight:400}
+ .wrap .section .context-guide p{color:var(--sand);max-width:86ch;font-size:14px;line-height:1.65;margin:0 0 12px}
+ .context-guide p span{display:block;color:var(--sand-dim);margin-top:4px}
+ .context-guide .context-links{display:flex;flex-wrap:wrap;gap:7px}
+ .context-guide .context-links .btn-ghost{margin:0;min-height:40px;font-size:13px;line-height:1.4;padding:8px 12px}
+ .context-guide .context-links .btn-ghost:first-child{color:var(--brand-deep);background:var(--brand-soft);border-color:transparent}
+ .context-guide .context-links .btn-ghost:last-child{color:var(--sand-dim);box-shadow:none;border-color:transparent}
+ @media(max-width:650px){
+  .section .context-guide[open]{padding:14px}
+  .section .context-guide .btn-ghost{min-height:44px}
+  .section .context-guide .context-links{gap:4px}
+ }
+}
+@media screen {
+ #shopifyCatalogDialog{width:min(680px,calc(100vw - 24px))}
+ #shopifyCatalogDialog .dialog-body{display:grid;gap:12px;background:var(--panel)}
+ #shopifyCatalogDialog .dialog-body p{margin:0;font-size:14px;line-height:1.5}
+ #shopifyCatalogDialog .catalog-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ #shopifyCatalogDialog .catalog-pair{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;padding:12px 0;border-bottom:var(--studio-edge)}
+ #shopifyCatalogDialog .catalog-pair strong,#shopifyCatalogDialog .catalog-pair span{font-size:14px;overflow-wrap:anywhere;font-weight:550}
+ #shopifyCatalogDialog .catalog-pair span{color:var(--brand)}
+ #shopifyCatalogDialog .catalog-pair select{width:100%;min-width:0}
+ #shopifyCatalogDialog .cloud-actions{margin:0}
+ #catalogRemoteMessage{color:var(--sand-dim)}
+ @media(max-width:520px){
+  #shopifyCatalogDialog .catalog-pair{grid-template-columns:minmax(0,1fr);gap:5px}
+ }
+}

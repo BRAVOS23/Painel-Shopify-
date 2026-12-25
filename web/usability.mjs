@@ -1,3 +1,4 @@
+import {initOrderEditor,initProductPhoto} from './editors.mjs';
 import {initOrderReports} from './order-reports.mjs';
 import {initShopifyCatalog} from './shopify-catalog.mjs';
 import {initManualBackupRestore} from './manual-cleanup.mjs';
@@ -13,13 +14,6 @@ export function initUsability(){
  search.append(selection);
  toolbar.replaceWith($('pedidosSelecaoBar'));
  $('pedidosBusca').oninput=()=>window.renderPedidos();$('pedidosEstado').onchange=()=>window.renderPedidos();
- const orderForm=$('vendaForm'),extra=document.createElement('details');extra.className='form-secondary';extra.id='orderExtraFields';extra.innerHTML='<summary>Mais detalhes: origem, nota e entregador</summary><div class="secondary-fields"></div>';
- for(const id of ['vFonte','vDescricao','vDelivery','vComissao','vStatus'])extra.querySelector('div').append($(id).closest('.field'));
- const statusHelp=document.createElement('small');statusHelp.id='shopifyEditStatusHelp';statusHelp.className='muted';statusHelp.hidden=true;statusHelp.textContent='Para atualizar também a Shopify, usa Concluir ou Cancelar no pedido.';extra.querySelector('#vStatus').after(statusHelp);
- orderForm.insertBefore(extra,$('vendaSubmitBtn').closest('.field'));
- // Contacto e local vêm primeiro; a data, o produto e o valor continuam visíveis.
- const first=orderForm.firstElementChild;for(const id of ['vContacto','vLocal'])orderForm.insertBefore($(id).closest('.field'),first);
- $('vContacto').required=true;
  // Um formulário de gastos de cada vez, sem alterar as categorias contabilísticas.
  const expenseView=$('metricasViewCadastros'),panels=[...expenseView.children],types=document.createElement('div');types.className='expense-types';types.setAttribute('role','group');types.setAttribute('aria-label','Categoria do gasto');
  const choices=[['ads','Anúncios','Regista o gasto manual com publicidade. Se já vier do Meta Ads, evita registar o mesmo valor duas vezes.'],['outros','Outros','Embalagens, combustível, taxas e outras despesas do negócio.'],['operacional','Loja','Mensalidade da Shopify, domínio, aplicações e outros custos da loja.']];
@@ -32,9 +26,11 @@ export function initUsability(){
  const productPanel=$('produtoForm').closest('.panel'),productDialog=document.createElement('dialog');productDialog.id='productDialog';productDialog.className='app-dialog product-dialog';productDialog.setAttribute('aria-labelledby','productDialogTitle');productDialog.innerHTML='<div class="dialog-head"><h2 id="productDialogTitle">Novo produto</h2><button type="button" class="dialog-close" aria-label="Fechar produto">×</button></div><div class="dialog-body"></div>';
  productDialog.querySelector('.dialog-body').append(productPanel);document.body.append(productDialog);
  productDialog.querySelector('.dialog-close').onclick=()=>productDialog.close();productDialog.addEventListener('close',()=>{if(!productDialog.open)window.cancelProdutoEdit();});$('produtoCancelEdit').onclick=()=>productDialog.close();
- window.openProductEditor=editing=>{if(!editing)window.cancelProdutoEdit();$('productDialogTitle').textContent=editing?'Editar produto':'Novo produto';if(!productDialog.open)productDialog.showModal();$('pNome').focus();};
+ window.openProductEditor=editing=>{if(!editing)window.cancelProdutoEdit();$('productDialogTitle').textContent=editing?'Editar produto':'Novo produto';$('produtoMsg').textContent='';if(!productDialog.open)productDialog.showModal();productDialog.querySelector('.dialog-body').scrollTop=0;$(editing && $('pNome').readOnly?'pCusto':'pNome').focus({preventScroll:true});};
  window.closeProductEditor=()=>productDialog.close();
- const productToolbar=$('produtosBusca').closest('.toolbar');productToolbar.classList.add('product-toolbar');productToolbar.append(button('Adicionar produto',()=>window.openProductEditor(false),'btn-primary'));
+ window.productPhoto=initProductPhoto();
+ initOrderEditor();
+ const productToolbar=$('produtosBusca').closest('.toolbar');productToolbar.classList.add('product-toolbar');const addProduct=button('Adicionar produto',()=>window.openProductEditor(false),'btn-primary');addProduct.id='addCatalogProduct';productToolbar.append(addProduct);
  // Resultados: receita/lucro primeiro, taxas depois, detalhes de custos recolhíveis.
  const results=$('metricasViewResultados').querySelector('.panel'),oldGrid=results.querySelector('.cards4'),primary=document.createElement('div'),efficiency=document.createElement('div');primary.className='metrics-primary';efficiency.className='metrics-efficiency';
  for(const id of ['metReceita','metLucroLiquido'])primary.append($(id).closest('.card'));

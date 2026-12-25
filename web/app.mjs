@@ -1,3 +1,4 @@
+import {initProfile} from './profile.mjs';
 import {symbol} from './brand.mjs';
 import {initImportGuide} from './import-guide.mjs';
 import {stockCatalog,stockBalance,restoreStock} from './stock.mjs';
@@ -14,7 +15,7 @@ import {initBusinessTools} from './business-tools.mjs';
 import {validateRecord} from './record-schema.mjs';
 import {sourceCounts} from './order-reports.mjs';
 import {countOrders,csvOrderStatus,completedSale,effectiveSales,saleCost,captureSaleCost} from './sales.mjs';
-import {productResolver,effectiveExpenseProduct,metaProductResolver} from './catalog.mjs';
+import {normalizeProduct,productResolver,effectiveExpenseProduct,metaProductResolver} from './catalog.mjs';
 import {initAccountMenu,initExperience} from './experience.mjs';
 import {initializeApp} from 'firebase/app';
 import {getAuth,connectAuthEmulator,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendEmailVerification,sendPasswordResetEmail,reauthenticateWithCredential,EmailAuthProvider,deleteUser} from 'firebase/auth';
@@ -31,6 +32,7 @@ try{const response=await fetch('/api/config',{signal:AbortSignal.timeout(15000)}
 if(!config){startup.replaceChildren();const heading=document.createElement('h1');heading.textContent='Não foi possível abrir o painel';heading.style.fontSize='22px';const text=document.createElement('p');text.textContent='Verifica a ligação à internet e tenta novamente.';text.style.cssText='margin:16px 0;color:var(--sand-dim)';const retry=document.createElement('button');retry.type='button';retry.className='btn-primary';retry.textContent='Tentar novamente';retry.onclick=()=>location.reload();startup.append(heading,text,retry);}
 else{
 const auth=getAuth(initializeApp(config.firebase));
+auth.languageCode='pt';
 if(config.emulators)connectAuthEmulator(auth,`http://${location.hostname}:9099`,{disableWarnings:true});
 const groups=['fluxo','vendas','produtos','ads','operacional'];
 const clean=record=>Object.fromEntries(Object.entries(record).filter(([key])=>key!=='_revision'));
@@ -116,8 +118,13 @@ const sessionNotice=document.createElement('section');sessionNotice.className='c
 document.getElementById('sessionLoadRetry').onclick=()=>{if(auth.currentUser)void loadSession(auth.currentUser);};
 document.getElementById('sessionSwitchAccount').onclick=()=>signOut(auth);
 initAccountMenu();
+const profile=initProfile({request:api,recover:recoverAccess});
 const status=text=>{const element=document.getElementById('cloudSaveStatus');element.textContent=text;element.dataset.state=text==='Dados guardados'?'saved':text==='A guardar…' || text==='A carregar…'?'saving':'error';const label=document.getElementById('accountSaveLabel');if(label)label.textContent=text==='Dados guardados'?'Guardado automaticamente':text;};
-function loginMessage(text){document.getElementById('cloudLoginMessage').textContent=text;}
+function loginMessage(text,sent=false){
+ const output=document.getElementById('cloudLoginMessage');
+ output.textContent=text;
+ output.dataset.state=sent?'sent':'';
+}
 function authMessage(error){if(['auth/user-not-found','auth/wrong-password','auth/invalid-credential'].includes(error.code))return 'Email ou palavra-passe incorrectos.';return ({'auth/email-already-in-use':'Este email já tem uma conta.','auth/weak-password':'Usa uma palavra-passe com pelo menos 8 caracteres.','auth/too-many-requests':'Aguarda alguns minutos antes de tentares novamente.','auth/network-request-failed':'Não foi possível contactar o serviço de login.'})[error.code] || 'Não foi possível entrar. Verifica os dados e a ligação.';}
 async function api(path,options={}){
  if(!navigator.onLine)throw new Error('Sem ligação à internet. Volta a tentar quando a ligação regressar.');
@@ -168,6 +175,15 @@ window.cloudBackend={
  ready:()=>!dirty() && !busy && !failure,
  catalogPage:after=>api('/shopify/products'+(after?'?'+new URLSearchParams({after}):'')),
  async linkCatalog(bindings){if(dirty() || busy)throw new Error('Aguarda a gravação dos dados.');const result=await api('/shopify/products/link',{method:'POST',body:JSON.stringify({bindings:bindings.map(item=>({...item,revision:baseline.produtos.find(row=>row.id===item.productId)?._revision || 0}))})});await refresh();return result;},
+ // A pesquisa do formulário devolve só o saldo, sem copiar as imagens do catálogo a cada tecla.
+ orderProduct(key){
+  const products=desired.produtos || [];
+  const matches=products.filter(p=>[p.nome,...(p.aliases || [])].some(name=>normalizeProduct(name)===key));
+  if(matches.length!==1)return null;
+  const [p]=matches;
+  const product=p.stockSince>0?stockCatalog(products,desired.vendas || []).find(x=>x.id===p.id):p;
+  return {units:(product.locais || []).reduce((sum,r)=>sum+r.quantidade,0),automatic:product.stockSince!==undefined};
+ },
  read:name=>clone(desired[name] || []),
  save(name,records){if(platformUi && !platformUi.canWrite()){status('Acesso apenas para consulta. Pede a renovação no menu de conta.');return false;}desired[name]=clone(records);mutation++;status('A guardar…');if(!failure)void flush();},
  async saveCompletionDelivery(records){
@@ -242,28 +258,44 @@ window.addEventListener('beforeunload',event=>{if(dirty()){event.preventDefault(
 document.getElementById('cloudRetry').onclick=()=>{failure=null;void flush();};
 const entryForm=login.querySelector('form'),entryEmail=login.querySelector('#cloudEmail'),entryPassword=login.querySelector('#cloudPassword');
 const reveal=login.querySelector('#entryReveal'),entrySignup=login.querySelector('#cloudSignup'),entryRecovery=login.querySelector('#cloudReset');
-let registering=false;
+let registering=false,recovering=false,lastRecovery;
+async function recoverAccess(email){
+ const now=Date.now();
+ if(lastRecovery?.email===email && now-lastRecovery.at<60000)return 'Já pediste uma ligação. Consulta a caixa de entrada ou aguarda um minuto antes de repetir.';
+ try{await sendPasswordResetEmail(auth,email);}
+ catch(error){
+  // Do not expose whether the email is registered, even with enumeration protection off.
+  if(error.code==='auth/invalid-email')throw new Error('Confirma o endereço de email.');
+  if(error.code==='auth/too-many-requests')throw new Error('Aguarda alguns minutos antes de pedir uma nova ligação.');
+  if(error.code!=='auth/user-not-found')throw new Error('Não foi possível enviar o email. Verifica a ligação e tenta novamente.');
+ }
+ lastRecovery={email,at:now};
+ return 'Se este email estiver associado a uma conta, vais receber uma ligação para redefinir a palavra-passe. Verifica também a pasta de spam.';
+}
 function setEntryVisibility(visible){
  entryPassword.type=visible?'text':'password';
  reveal.setAttribute('aria-label',visible?'Ocultar palavra-passe':'Mostrar palavra-passe');
  reveal.innerHTML=entryIcon(visible?'hidden':'eye');
 }
 reveal.onclick=()=>setEntryVisibility(entryPassword.type==='password');
-function entryMode(create){
+function entryMode(create,recovery=false){
  registering=create;
+ recovering=recovery;
+ entryPassword.disabled=recovery;
+ entryPassword.parentElement.hidden=entryRecovery.parentElement.hidden=recovery;
  setEntryVisibility(false);
  entryPassword.value='';
  entryPassword.autocomplete=create?'new-password':'current-password';
  entryPassword.placeholder=create?'Pelo menos 8 caracteres':'A tua palavra-passe';
- login.querySelector('#entryTitle').textContent=create?'Cria a tua conta':'Entra no teu painel';
- login.querySelector('#entryHint').textContent=create?'Indica o teu email e escolhe uma palavra-passe.':'Usa os dados da tua conta para continuar.';
- login.querySelector('.entry-submit span').textContent=create?'Criar conta':'Entrar';
- login.querySelector('.entry-signup span').textContent=create?'Já tens conta?':'Ainda não tens conta?';
- entrySignup.textContent=create?'Entrar':'Criar conta';
+ login.querySelector('#entryTitle').textContent=recovery?'Recuperar acesso':create?'Cria a tua conta':'Entra no teu painel';
+ login.querySelector('#entryHint').textContent=recovery?'Indica o email da tua conta para receberes uma ligação de recuperação.':create?'Indica o teu email e escolhe uma palavra-passe.':'Usa os dados da tua conta para continuar.';
+ login.querySelector('.entry-submit span').textContent=recovery?'Enviar email de recuperação':create?'Criar conta':'Entrar';
+ login.querySelector('.entry-signup span').textContent=recovery?'':create?'Já tens conta?':'Ainda não tens conta?';
+ entrySignup.textContent=recovery?'Voltar à entrada':create?'Entrar':'Criar conta';
  entryRecovery.hidden=create;
  loginMessage('');
 }
-entrySignup.onclick=()=>{entryMode(!registering);entryEmail.focus();};
+entrySignup.onclick=()=>{entryMode(!registering && !recovering);entryEmail.focus();};
 async function entryRequest(run){
  if(entryForm.hasAttribute('aria-busy'))return;
  loginMessage('');
@@ -283,6 +315,11 @@ entryForm.onsubmit=event=>{
  event.preventDefault();
  void entryRequest(async()=>{
   const email=entryEmail.value.trim(),password=entryPassword.value;
+  if(recovering){
+   try{loginMessage(await recoverAccess(email),true);}
+   catch(error){loginMessage(error.message);}
+   return;
+  }
   if(!registering){await signInWithEmailAndPassword(auth,email,password);return;}
   const result=await createUserWithEmailAndPassword(auth,email,password);
   if(!config.emulators){
@@ -293,13 +330,8 @@ entryForm.onsubmit=event=>{
   }
  });
 };
-entryRecovery.onclick=()=>{
- if(!entryEmail.reportValidity()){loginMessage('Indica o teu email para receberes as instruções de recuperação.');return;}
- void entryRequest(async()=>{
-  await sendPasswordResetEmail(auth,entryEmail.value.trim());
-  loginMessage('Se houver uma conta com este email, vais receber instruções para recuperar o acesso.');
- });
-};
+entryRecovery.onclick=()=>{entryMode(false,true);entryEmail.focus();};
+entryEmail.addEventListener('input',()=>{if(recovering)loginMessage('');});
 document.getElementById('cloudLogout').onclick=async()=>{if(dirty() || busy){status('Aguarde a gravação dos dados antes de sair.');return;}await signOut(auth);location.reload();};
 document.getElementById('cloudImport').onclick=()=>{
  if(groups.some(name=>desired[name].length)){status('A importação inicial só está disponível num negócio sem dados.');return;}
@@ -391,6 +423,7 @@ async function recoverClosure(current){
 }
 async function loadSession(current){
  startup.remove();
+ profile.reset();
  const changedOwner=user?.uid!==current?.uid;
  const activeSession=++session;if(changedOwner && loaded){window.resetBusinessWorkspace?.();metaAccountsLoaded=false;metaRateEditing=false;}user=current;
  entryPassword.value='';setEntryVisibility(false);stateTag=null;shopifyConnectionKnown=null;shopifyAuditInfo=null;countAuditAutoTried=false;
@@ -404,7 +437,9 @@ async function loadSession(current){
   const snapshot=await loadSnapshot();if(activeSession!==session)return;if(!snapshot)throw new Error('Não foi possível obter o estado inicial.');adopt(snapshot);
   if(!loaded){await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/assets/dashboard.js?v='+(document.querySelector('meta[name="painel-build"]')?.content || '');script.onload=resolve;script.onerror=reject;document.body.append(script);});setupIntegrations();initExperience();initImportGuide(api);platformUi=initBusinessTools({request:api,refresh,exportSnapshot:async()=>{if(dirty() || busy)throw new Error('Aguarda a gravação antes de exportar.');const value=await loadSnapshot() || clone(baseline);return Object.fromEntries(groups.map(name=>[name,value[name].map(clean)]));},authenticate:async password=>reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(auth.currentUser.email,password)),deleteLogin:async password=>{try{await deleteUser(auth.currentUser);}catch(error){if(error.code!=='auth/requires-recent-login')throw error;await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(auth.currentUser.email,password));await deleteUser(auth.currentUser);}}});loaded=true;}
   else window.applyCloudState(desired);
+  if(activeSession!==session)return;
   platformUi?.apply(account);
+  void profile.load(account);
   document.getElementById('cloudIdentity').textContent=current.email+(config.emulators?' · Desenvolvimento local':'');
   sessionNotice.hidden=true;loginMessage('');login.hidden=true;wrap.hidden=false;status(dirty() || busy?'A guardar…':'Dados guardados');
   try{await connections();}catch{document.getElementById('shopifyConnectionMessage').textContent='Não foi possível atualizar o estado das integrações. Tenta novamente no menu de utilizador.';}

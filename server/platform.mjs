@@ -16,7 +16,7 @@ export function installPlatformRoutes(app,{store,config}){
  };
  const admin=(req,_res,next)=>{if(!isAdmin(req))throw Object.assign(new Error('Acesso reservado à administração.'),{status:403});next();};
  installOperations(app,{store,config,admin});
- app.get('/api/account',async(req,res)=>res.json({uid:req.user.uid,email:req.user.email,businessName:req.business.businessName || '',deliveryPolicy:req.business.deliveryPolicy || null,access:accountAccess(req.business,config),admin:isAdmin(req),canDiagnose:canDiagnose(req),activationPending:req.business.activationRequestStatus==='pending',plans:PLAN_CATALOG,pricingConfigured:false,supportEmail:config.supportEmail || null,legalApproved:config.legalApproved===true,legalVersion:LEGAL_VERSION,activationRequestedAt:req.business.activationRequestedAt || null,accountStatus:req.business.accountStatus || null}));
+ app.get('/api/account',async(req,res)=>res.json({uid:req.user.uid,email:req.user.email,hasPhoto:req.business.hasPhoto===true,photoRevision:req.business.photoRevision || 0,businessName:req.business.businessName || '',deliveryPolicy:req.business.deliveryPolicy || null,access:accountAccess(req.business,config),admin:isAdmin(req),canDiagnose:canDiagnose(req),activationPending:req.business.activationRequestStatus==='pending',plans:PLAN_CATALOG,pricingConfigured:false,supportEmail:config.supportEmail || null,legalApproved:config.legalApproved===true,legalVersion:LEGAL_VERSION,activationRequestedAt:req.business.activationRequestedAt || null,accountStatus:req.business.accountStatus || null}));
  app.post('/api/account/business',async(req,res)=>{
   const name=req.body?.name;
   if(typeof name!=='string' || !name.trim() || name.length>80 || Object.keys(req.body).length!==1)

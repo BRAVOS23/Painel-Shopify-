@@ -13,14 +13,25 @@
 
 ## As seis áreas da administração
 
-- **Lojas** mostra as contas carregadas. Usa **Mais negócios** para alargar a pesquisa. **Suspender** bloqueia alterações e sincronizações, inclusive no piloto, mantendo a consulta e a exportação. **Reabrir** repõe as condições anteriores. Uma assinatura expirada ou suspensa no próprio plano requer uma nova validade em **Gerir acesso**.
+- **Lojas** coloca os pedidos de acesso e as renovações próximas no topo das contas carregadas. Selecciona os cartões para filtrar por pedidos de acesso, lojas activas ou em teste e acessos que expiram nos próximos sete dias. O cartão **Contas carregadas** limpa a pesquisa e o filtro. Usa **Mais negócios** para alargar a pesquisa. **Suspender** bloqueia alterações e sincronizações, inclusive no piloto, mantendo a consulta e a exportação. **Reabrir** repõe as condições anteriores. Uma assinatura expirada ou suspensa no próprio plano requer uma nova validade em **Gerir acesso**.
 - **Recebimentos** soma as activações pagas que a equipa registou no mês de Maputo, depois dos descontos e antes das comissões. Não inclui as vendas das lojas nem os testes gratuitos. Se houver mais páginas, os totais são parciais até carregares o resto. Guarda os comprovativos separadamente e confere o saldo junto do meio de pagamento. A eliminação de uma conta retira os movimentos dessa loja do histórico.
 - **Promoções** permite criar, pausar ou reactivar um cupão de 1 a 90%. Define o limite de lojas e o último dia. Partilha o código e confirma o preço com o cliente antes da cobrança. Depois de verificares o recebimento, escolhe o cupão em **Lojas → Gerir acesso**, indica o preço original e o valor efectivamente pago em MT. Cada loja pode usar o mesmo código uma vez. O servidor confere o valor e os limites ao gravar.
-- **Aparência** permite experimentar e publicar um símbolo e uma paleta para todas as lojas. O cliente vê a alteração ao voltar a entrar. A preferência individual de modo claro ou escuro continua disponível.
+- **Aparência** permite personalizar o painel de todas as lojas. A preferência individual de modo claro ou escuro continua disponível.
 - **Domínio e ligações** indica o endereço e os serviços configurados. Podes copiar os endereços de regresso e das notificações. A associação do domínio e o DNS continuam na Cloudflare. A configuração presente não garante uma sessão válida em cada loja. Para investigar uma loja, usa **Ver integrações**.
 - **Histórico** permite rever consultas técnicas, mudanças de acesso, cupões e publicação do tema. Os técnicos só têm acesso ao diagnóstico por UID. Usa o diagnóstico para orientar a loja sem pedir a sua palavra-passe.
 
 A [demonstração offline](Demonstracao-equipa.html) usa apenas dados inventados. Recria-a com `python3 scripts/demo-equipa.py` depois de alterar a interface ou o simulador.
+
+## Personalizar o painel
+
+1. Abre **Aparência → Estilo**. Escolhe uma paleta ou indica uma cor personalizada. O painel ajusta o contraste nos modos claro e escuro. Escolhe também o símbolo, o tipo de letra e o formato dos cantos.
+2. Experimenta os botões **Telemóvel** e **Escuro**. A pré-visualização mostra dados fictícios e ilustra o Resumo e o Novo pedido. Os tamanhos e as posições no painel real adaptam-se ao dispositivo.
+3. Selecciona um texto directamente no exemplo ou abre **Textos**. Podes alterar 41 textos, incluindo o nome apresentado no painel, os quatro menus, cartões e atalhos do Resumo, os títulos do formulário de pedido, os 14 rótulos dos seus campos e sete exemplos de preenchimento. Deixa um texto vazio para repor o original. O editor mantém a função dos campos, as unidades e os cálculos. Evita mudar o sentido de um valor ao dar-lhe outro nome.
+4. Podes mudar de secção e voltar ao rascunho enquanto a página continua aberta. Ao sair ou recarregar perdes as alterações por publicar. **Descartar** regressa à versão publicada. **Repor tema original** prepara uma pré-visualização do tema de origem.
+5. Quando estiveres satisfeito, usa **Publicar nas lojas**. A publicação afecta todas as contas na próxima entrada e fica registada no Histórico. Se outra pessoa tiver entretanto publicado uma alteração, o servidor pede que recarregues o tema antes de prosseguir.
+6. Para recuperar uma versão, abre **Histórico** e escolhe **Ver versão anterior** na publicação correspondente. Confere a pré-visualização e publica. Podes repetir este processo para desfazer a recuperação.
+
+O editor actua nas áreas indicadas do Painel do Negócio. O site público, a loja Shopify, os emails e os documentos comerciais mantêm a sua configuração própria. Nunca coloques dados privados nos textos da plataforma.
 
 ## Recebimentos e renovação
 
