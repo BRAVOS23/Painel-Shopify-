@@ -1,3 +1,4 @@
+import {initRecoveryEntry,initRecoverySettings} from './recovery-email.mjs';
 import {initProfile} from './profile.mjs';
 import {symbol} from './brand.mjs';
 import {initImportGuide} from './import-guide.mjs';
@@ -119,6 +120,7 @@ document.getElementById('sessionLoadRetry').onclick=()=>{if(auth.currentUser)voi
 document.getElementById('sessionSwitchAccount').onclick=()=>signOut(auth);
 initAccountMenu();
 const profile=initProfile({request:api,recover:recoverAccess});
+const clearRecovery=initRecoverySettings(auth,api);
 const status=text=>{const element=document.getElementById('cloudSaveStatus');element.textContent=text;element.dataset.state=text==='Dados guardados'?'saved':text==='A guardar…' || text==='A carregar…'?'saving':'error';const label=document.getElementById('accountSaveLabel');if(label)label.textContent=text==='Dados guardados'?'Guardado automaticamente':text;};
 function loginMessage(text,sent=false){
  const output=document.getElementById('cloudLoginMessage');
@@ -259,6 +261,7 @@ document.getElementById('cloudRetry').onclick=()=>{failure=null;void flush();};
 const entryForm=login.querySelector('form'),entryEmail=login.querySelector('#cloudEmail'),entryPassword=login.querySelector('#cloudPassword');
 const reveal=login.querySelector('#entryReveal'),entrySignup=login.querySelector('#cloudSignup'),entryRecovery=login.querySelector('#cloudReset');
 let registering=false,recovering=false,lastRecovery;
+const backup=initRecoveryEntry(auth,entryMode,loginMessage,entryIcon,config.recoveryAvailable);
 async function recoverAccess(email){
  const now=Date.now();
  if(lastRecovery?.email===email && now-lastRecovery.at<60000)return 'Já pediste uma ligação. Consulta a caixa de entrada ou aguarda um minuto antes de repetir.';
@@ -293,6 +296,7 @@ function entryMode(create,recovery=false){
  login.querySelector('.entry-signup span').textContent=recovery?'':create?'Já tens conta?':'Ainda não tens conta?';
  entrySignup.textContent=recovery?'Voltar à entrada':create?'Entrar':'Criar conta';
  entryRecovery.hidden=create;
+ backup.show(recovery);
  loginMessage('');
 }
 entrySignup.onclick=()=>{entryMode(!registering && !recovering);entryEmail.focus();};
@@ -316,6 +320,7 @@ entryForm.onsubmit=event=>{
  void entryRequest(async()=>{
   const email=entryEmail.value.trim(),password=entryPassword.value;
   if(recovering){
+   if(backup.active())return backup.run();
    try{loginMessage(await recoverAccess(email),true);}
    catch(error){loginMessage(error.message);}
    return;
@@ -423,6 +428,7 @@ async function recoverClosure(current){
 }
 async function loadSession(current){
  startup.remove();
+ clearRecovery();
  profile.reset();
  const changedOwner=user?.uid!==current?.uid;
  const activeSession=++session;if(changedOwner && loaded){window.resetBusinessWorkspace?.();metaAccountsLoaded=false;metaRateEditing=false;}user=current;

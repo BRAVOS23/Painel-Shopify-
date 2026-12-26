@@ -887,10 +887,10 @@ function initConsole({request,tools}){
   el('domainStatus').textContent=!base?'Confirma o endereço do painel na configuração do servidor.':base===location.origin?'Este é o endereço configurado no servidor.':'O endereço aberto difere do configurado. Confirma as ligações antes de divulgar o domínio.';
   const list=el('appServices');
   list.replaceChildren();
-  for(const [label,ready] of [['Firebase',info.firebaseConfigured],['Shopify',info.shopifyConfigured],['Meta Ads',info.metaConfigured],['Email de apoio',info.supportConfigured],['Documentos legais',info.legalApproved]]){
+  for(const [label,ready] of [['Firebase',info.firebaseConfigured],['Shopify',info.shopifyConfigured],['Meta Ads',info.metaConfigured],['Email de apoio',info.supportConfigured],['Email alternativo',info.recoveryConfigured],['Documentos legais',info.legalApproved]]){
    const status=button('b',ready?'Configurado':'Pendente');
    status.dataset.state=ready?'active':'pending';
-   const hints={'Firebase':'Confere o projecto e o início de sessão.','Shopify':'Confere o endereço de regresso e as notificações na aplicação Shopify.','Meta Ads':'Confere o endereço autorizado no Meta for Developers.','Email de apoio':'Confere o contacto de apoio que aparece no painel.','Documentos legais':'Confere os documentos antes de activar a cobrança.'};
+   const hints={'Firebase':'Confere o projecto e o início de sessão.','Shopify':'Confere o endereço de regresso e as notificações na aplicação Shopify.','Meta Ads':'Confere o endereço autorizado no Meta for Developers.','Email alternativo':'Configura o remetente verificado na Brevo e o acesso do servidor ao Firebase Auth. Testa a recuperação com uma conta de teste.','Email de apoio':'Confere o contacto de apoio que aparece no painel.','Documentos legais':'Confere os documentos antes de activar a cobrança.'};
    record(list,label,hints[label],status);
   }
   const endpoints=el('endpoints');

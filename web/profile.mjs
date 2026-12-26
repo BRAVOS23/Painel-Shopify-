@@ -47,8 +47,8 @@ export function initProfile({request,recover}){
   <p id="profileStatus" role="status"></p>
   <details id="profileRecovery">
    <summary>${icon('M5 10h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2M7 10V7a5 5 0 0 1 10 0v3m-5 4v3')} Recuperar acesso por email ${icon('M6 9l6 6 6-6')}</summary>
-   <p>Envia uma ligação para <span id="recoveryAddress"></span> e escolhe uma nova palavra-passe.</p>
-   <button id="profileReset" type="button" class="btn-ghost">Enviar email de recuperação</button>
+   <p>Email principal<br><span id="recoveryAddress"></span></p>
+   <button id="profileReset" type="button" class="btn-ghost">Enviar ligação de recuperação</button>
    <p id="recoveryStatus" role="status"></p>
   </details>`);
  $('profileName').after(email);

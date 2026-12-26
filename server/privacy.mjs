@@ -1,3 +1,4 @@
+import {recoveryRef} from './recovery-email.mjs';
 import {photoRef} from './profile.mjs';
 import {isPlatformAdmin} from './roles.mjs';
 import {LEGAL_VERSION} from './access.mjs';
@@ -36,6 +37,7 @@ export function createPrivacy(store,config){
    }
    const business=(await businessRef.get()).data();
    const finalBatch=store.db.batch();
+   finalBatch.delete(recoveryRef(store,uid));
    if(business?.hasPhoto)finalBatch.delete(photoRef(businessRef));
    finalBatch.set(businessRef,{ownerId:uid,accountStatus:'closed',closedAt:new Date().toISOString(),dataVersion:(business?.dataVersion || 0)+1});
    await finalBatch.commit();
@@ -50,8 +52,9 @@ export function installPrivacyRoutes(app,{store,config}){
  app.get('/api/account/closure',async(req,res)=>{const job=(await store.db.doc('accountClosures/'+req.user.uid).get()).data();res.json(job?{status:job.status,deleted:job.deleted,stage:job.stage}: {status:'none'});});
  app.get('/api/account/export',async(req,res)=>{
   const [shop,meta]=await Promise.all(['shopify','meta'].map(provider=>store.connection(req.user.uid,provider).get()));
+  const recovery=(await recoveryRef(store,req.user.uid).get()).data();
   const photo=req.business.hasPhoto?(await photoRef(store.business(req.user.uid)).get()).data()?.photo:null;
-  res.json({version:1,exportedAt:new Date().toISOString(),profile:{uid:req.user.uid,...(photo?{photo}:{}),businessName:req.business.businessName || '',email:req.user.email || null,createdAt:req.business.createdAt || null,currency:req.business.currency || 'MZN',timezone:req.business.timezone || 'Africa/Maputo',deliveryPolicy:req.business.deliveryPolicy || null,legal:req.business.legal || null,subscription:req.business.subscription?{planId:req.business.subscription.planId,status:req.business.subscription.status,expiresAt:req.business.subscription.expiresAt,method:req.business.subscription.method,reference:req.business.subscription.reference || '',...(req.business.subscription.amount!==undefined?{amount:req.business.subscription.amount,currency:'MZN'}:{})}:null},connections:{shopify:publicConnection(shop.data()),meta:publicConnection(meta.data())}});
+  res.json({version:1,exportedAt:new Date().toISOString(),profile:{uid:req.user.uid,...(recovery?.alternate?{recoveryEmail:recovery.alternate}:{}),...(recovery?.draft?.email?{pendingRecoveryEmail:recovery.draft.email}:{}),...(photo?{photo}:{}),businessName:req.business.businessName || '',email:req.user.email || null,createdAt:req.business.createdAt || null,currency:req.business.currency || 'MZN',timezone:req.business.timezone || 'Africa/Maputo',deliveryPolicy:req.business.deliveryPolicy || null,legal:req.business.legal || null,subscription:req.business.subscription?{planId:req.business.subscription.planId,status:req.business.subscription.status,expiresAt:req.business.subscription.expiresAt,method:req.business.subscription.method,reference:req.business.subscription.reference || '',...(req.business.subscription.amount!==undefined?{amount:req.business.subscription.amount,currency:'MZN'}:{})}:null},connections:{shopify:publicConnection(shop.data()),meta:publicConnection(meta.data())}});
  });
  app.post('/api/account/legal',async(req,res)=>{
   if(!config.legalApproved || req.body.version!==LEGAL_VERSION || req.body.accept!==true)throw Object.assign(new Error('Os documentos ainda não estão publicados ou a versão mudou.'),{status:409});

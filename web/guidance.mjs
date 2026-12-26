@@ -1,3 +1,4 @@
+import {infoButton} from './info.mjs';
 const $=id=>document.getElementById(id);
 
 export function enableUidCopy(code,button,message){
@@ -22,25 +23,26 @@ export function enableUidCopy(code,button,message){
 export function initGuidance(request){
  const identity=document.querySelector('.account-identity');
  identity.insertAdjacentHTML('beforeend',`
-  <div class="business-card">
-   <strong>O teu UID (código de utilizador)</strong>
+  <div id="accountCode" class="business-card">
+   <div class="mini-heading"><strong>O teu UID</strong></div>
    <code id="businessCode"></code>
    <div class="cloud-actions">
     <button type="button" id="copyBusinessUid" class="btn-ghost">Copiar UID</button>
     <small id="businessUidStatus" role="status"></small>
    </div>
-   <p class="muted">Este código identifica a tua conta. O plano da loja é independente das permissões da equipa.</p>
   </div>`);
+ $('accountCode').querySelector('.mini-heading').append(infoButton('Código de utilizador (UID)','Identifica a tua conta quando pedes apoio. As permissões da equipa são independentes do plano da loja. Nunca partilhes a palavra-passe nem códigos recebidos por email.'));
  const showUid=enableUidCopy($('businessCode'),$('copyBusinessUid'),$('businessUidStatus'));
  const pane=$('accountPaneConta');
  pane.prepend(identity);
  const business=document.createElement('form');
  business.className='business-card';
- business.innerHTML=`<label>Nome do negócio<input id="businessName" required maxlength="80" autocomplete="organization"></label>
- <p class="muted">Meticais (MT) · Hora de Maputo</p>
- <button class="btn-ghost">Guardar nome</button><p role="status"></p>`;
+ business.innerHTML=`<div class="mini-heading"><label for="businessName">Nome do negócio</label></div>
+ <input id="businessName" placeholder="Nome da loja" required maxlength="80" autocomplete="organization">
+ <button type="submit" class="btn-ghost" aria-label="Guardar nome">Guardar</button><p role="status"></p>`;
+ business.querySelector('.mini-heading').append(infoButton('Nome do negócio','Este nome aparece no topo do painel. Os valores são apresentados em meticais (MT) e os horários seguem a hora de Maputo.'));
  identity.after(business,$('deliverySettings'));
- const name=$('businessName'),save=business.querySelector('button'),message=business.querySelector('[role=status]');
+ const name=$('businessName'),save=business.querySelector('[type=submit]'),message=business.querySelector('[role=status]');
  let owner,editing=false;
  name.oninput=()=>{editing=true;message.textContent='';};
  business.onsubmit=async event=>{

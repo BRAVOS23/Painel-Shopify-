@@ -1,3 +1,4 @@
+import {installPublicRecovery,installAccountRecovery} from './recovery-email.mjs';
 import {installProfile} from './profile.mjs';
 import {installCheckoutMap} from './checkout-map.mjs';
 import {createHistoryImport} from './history.mjs';
@@ -22,7 +23,7 @@ export function createApi({store,auth,providers,sync,config,framework,limits=new
   });
   app.get('/api/public-info',(_req,res)=>res.json({supportEmail:config.supportEmail || null,operatorName:config.operatorName || null,legalApproved:config.legalApproved===true,legalVersion:LEGAL_VERSION,pricingConfigured:false,billingAutomated:false}));
   app.get('/api/health',(_req,res)=>res.json({ok:true,mode:config.emulators ? 'emulator' : 'production'}));
-  app.get('/api/config',(_req,res)=>res.json({firebase:{apiKey:config.webApiKey,authDomain:config.authDomain,projectId:config.projectId},emulators:config.emulators}));
+  app.get('/api/config',(_req,res)=>res.json({recoveryAvailable:Boolean(config.recoveryMailer),firebase:{apiKey:config.webApiKey,authDomain:config.authDomain,projectId:config.projectId},emulators:config.emulators}));
   app.post('/webhooks/shopify',framework.raw({type:'application/json',limit:'5mb'}),async(req,res)=>{
     if(!validWebhook(req.body,req.get('X-Shopify-Hmac-Sha256'),config.shopifySecret)) return res.sendStatus(401);
     let shop;
@@ -43,6 +44,7 @@ export function createApi({store,auth,providers,sync,config,framework,limits=new
     res.sendStatus(200);
   });
   app.use(framework.json({limit:'1mb'}));
+  installPublicRecovery(app,{store,config,auth,limits});
   app.use('/api',async(req,res,next)=>{
     try {
       const token=req.get('Authorization')?.match(/^Bearer (.+)$/)?.[1];
@@ -64,6 +66,7 @@ export function createApi({store,auth,providers,sync,config,framework,limits=new
   installPlatformRoutes(app,{store,config});
   installPrivacyRoutes(app,{store,config});
   installProfile(app,{store,config});
+  installAccountRecovery(app,{store,config});
   installCheckoutMap(app,{store,providers,config});
   app.get('/api/state',async(req,res)=>{
     const tag='"'+req.user.uid+':'+(req.business.dataVersion || 0)+'"';

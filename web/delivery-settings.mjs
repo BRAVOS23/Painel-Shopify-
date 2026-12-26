@@ -1,9 +1,41 @@
+import {infoButton} from './info.mjs';
 import {effectiveSales,completedSale} from './sales.mjs';
 import {deliveryAllocations,needsDeliveryAmount} from './delivery.mjs';
 const $=id=>document.getElementById(id);
 export function initDeliverySettings({request,refresh}){
- let policy=null,owner=null,editing=false,legacyAmount=0,autoFee=null,canWrite=true;
- const card=document.createElement('section');card.id='deliverySettings';card.className='business-card';card.innerHTML='<h3>Taxa de entrega padrão</h3><p class="muted">Define o valor combinado com o entregador, por pedido concluído. Conta uma vez mesmo com vários produtos. Podes usar um valor diferente ao editar um pedido.</p><form id="deliveryPolicyForm"><label class="chart-mode"><input type="checkbox" id="deliveryPolicyEnabled">Usar uma taxa padrão</label><label for="deliveryPolicyAmount">Valor por entrega (MT)</label><input id="deliveryPolicyAmount" type="number" min="0" max="1000000" step="0.01" required><p class="muted">Aplica-se às próximas conclusões. Alterar ou desligar a taxa mantém os valores já guardados. Pedidos antigos importados já concluídos, com data anterior à configuração atual, ficam sem taxa automática.</p><div class="cloud-actions"><button type="submit" class="btn-primary">Guardar taxa</button><button type="button" class="btn-ghost" id="removeDeliveryPolicy">Remover taxa padrão</button></div></form><p id="deliveryPolicyMessage" role="status"></p>';$('accountPaneConta').append(card);
+ let policy=null,owner=null,canWrite=false,legacyAmount=0,autoFee=null;
+ let editedRevision=null,conflict=false,busy=false;
+ const card=document.createElement('section');
+ card.id='deliverySettings';
+ card.className='business-card';
+ card.innerHTML=`
+  <form id="deliveryPolicyForm">
+   <div class="delivery-policy-row">
+    <h3><label for="deliveryPolicyEnabled">Taxa de entrega padrão</label></h3>
+    <span class="chart-mode">
+     <input type="checkbox" role="switch" id="deliveryPolicyEnabled" aria-controls="deliveryPolicyFields deliveryPolicyConfirm">
+     <span aria-hidden="true"></span>
+    </span>
+   </div>
+   <div id="deliveryPolicyFields" hidden>
+    <label for="deliveryPolicyAmount">Valor por entrega (MT)</label>
+    <input id="deliveryPolicyAmount" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" disabled>
+    <button type="submit" class="btn-primary">Guardar taxa</button>
+   </div>
+   <div id="deliveryPolicyConfirm" hidden>
+    <p id="deliveryPolicyQuestion"></p>
+    <button type="button" id="keepDeliveryPolicy" class="btn-ghost">Manter taxa</button>
+    <button type="button" id="removeDeliveryPolicy" class="btn-primary">Desligar taxa</button>
+   </div>
+   <p id="deliveryPolicyMessage" role="status"></p>
+   <button type="button" id="reloadDeliveryPolicy" class="btn-ghost" hidden>Consultar taxa actual</button>
+  </form>`;
+ card.querySelector('h3').after(infoButton('Taxa de entrega padrão',
+  'É o valor que pagas ao entregador por pedido concluído, mesmo que leve vários produtos. Podes indicar outro valor no próprio pedido. A taxa aplica-se às próximas conclusões. Os custos já guardados mantêm-se e os pedidos antigos importados já concluídos ficam de fora.'));
+ $('accountPaneConta').append(card);
+ const form=$('deliveryPolicyForm'),toggle=$('deliveryPolicyEnabled'),amount=$('deliveryPolicyAmount');
+ const submit=form.querySelector('[type=submit]'),remove=$('removeDeliveryPolicy'),keep=$('keepDeliveryPolicy');
+ const message=$('deliveryPolicyMessage'),reload=$('reloadDeliveryPolicy');
  const feeDialog=document.createElement('dialog');feeDialog.className='app-dialog';feeDialog.id='completionDeliveryDialog';feeDialog.setAttribute('aria-labelledby','completeDeliveryTitle');feeDialog.innerHTML='<div class="dialog-head"><h2 id="completeDeliveryTitle">Custo da entrega</h2><button type="button" class="dialog-close" aria-label="Fechar custo da entrega">×</button></div><form class="dialog-body delivery-cost-form"><p>Quanto pagaste ao entregador por este pedido?</p><label for="completeDeliveryAmount">Valor da entrega (MT)</label><input id="completeDeliveryAmount" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" required><p class="muted">Conta uma vez por pedido. Se não houve custo, coloca 0.</p><div class="schedule-actions"><button type="button" class="btn-ghost">Voltar</button><button type="submit" class="btn-primary">Guardar e concluir</button></div></form>';document.body.append(feeDialog);
  let resolveFee=null;
  feeDialog.addEventListener('close',()=>{resolveFee?.(null);resolveFee=null;});
@@ -25,15 +57,126 @@ export function initDeliverySettings({request,refresh}){
  const input=$('vComissao'),mode=document.createElement('select');mode.id='vDeliveryFeeMode';mode.setAttribute('aria-label','Custo de entrega do pedido');mode.innerHTML='<option value="auto">Usar taxa padrão</option><option value="manual">Definir valor deste pedido</option><option value="legacy" hidden>Manter custo já registado</option>';input.before(mode);input.closest('.field').querySelector('label').textContent='Custo de entrega por pedido (MT)';
  const clearFee=document.createElement('button');clearFee.id='clearOrderDeliveryFee';clearFee.type='button';clearFee.className='btn-ghost';clearFee.textContent='Retirar custo deste pedido';input.after(clearFee);clearFee.onclick=()=>{mode.value='manual';autoFee=null;input.value='0';syncMode();};
  const cancellationField=document.createElement('div');cancellationField.className='field';cancellationField.hidden=true;cancellationField.innerHTML='<label for="vCancellationCost">Gasto no cancelamento (MT)</label><input id="vCancellationCost" disabled type="number" min="0" max="1000000" step="0.01" inputmode="decimal"><label for="vCancellationCostDate">Data do gasto</label><input id="vCancellationCostDate" disabled type="date"><small class="muted">Coloca 0 para retirar um gasto registado por engano. Conta uma vez por pedido.</small>';input.closest('.field').after(cancellationField);
- function syncMode(){mode.options[0].textContent=autoFee!==null?'Taxa guardada: '+autoFee.toLocaleString('pt-MZ')+' MT':policy?.enabled?'Taxa padrão: '+policy.amount.toLocaleString('pt-MZ')+' MT':'Sem taxa padrão (configurar em Conta)';input.readOnly=mode.value!=='manual';if(mode.value==='auto')input.value=String(autoFee ?? (policy?.enabled?policy.amount:0));if(mode.value==='legacy')input.value=String(legacyAmount);}
+ function syncMode(){
+  const manual=mode.value==='manual';
+  mode.options[0].textContent=autoFee!==null?'Taxa guardada: '+autoFee.toLocaleString('pt-MZ')+' MT':
+   policy?.enabled?'Taxa padrão: '+policy.amount.toLocaleString('pt-MZ')+' MT':'Indicar ao concluir';
+  mode.querySelector('[value=legacy]').textContent='Manter custo de '+legacyAmount.toLocaleString('pt-MZ')+' MT';
+  input.readOnly=input.hidden=!manual;
+  clearFee.hidden=!manual && !(mode.value==='legacy'?legacyAmount>0:autoFee>0);
+  if(mode.value==='auto')input.value=String(autoFee ?? (policy?.enabled?policy.amount:0));
+  if(mode.value==='legacy')input.value=String(legacyAmount);
+ }
  mode.onchange=syncMode;$('vendaForm').addEventListener('reset',()=>queueMicrotask(()=>{autoFee=null;cancellationField.hidden=true;for(const field of cancellationField.querySelectorAll('input')){field.required=false;field.disabled=true;}syncMode();}));
  window.configureDeliveryEditor=(row=null,rows=[])=>{const cancellation=rows.find(item=>row && (item.id===row.id || (row.shopifyOrderId && item.shopifyOrderId===row.shopifyOrderId)) && item.cancellationCost!==undefined);cancellationField.hidden=!row || (row.status!=='cancelado' && row.cancellationCost===undefined);for(const field of cancellationField.querySelectorAll('input')){field.disabled=cancellationField.hidden;field.required=!cancellationField.hidden;} $('vCancellationCost').value=String(row?.cancellationCost ?? cancellation?.cancellationCost ?? 0);$('vCancellationCostDate').value=row?.cancellationCostDate || cancellation?.cancellationCostDate || new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Maputo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());const group=row?effectiveSales(rows).filter(item=>item.id===row.id || (row.shopifyOrderId && item.shopifyOrderId===row.shopifyOrderId)):[];autoFee=row?.deliveryFeeMode==='auto' && Number.isFinite(row.deliveryFee)?row.deliveryFee:null;legacyAmount=group.reduce((sum,item)=>sum+(item.comissao || 0),0);const legacy=(legacyAmount>0 && row?.deliveryFeeMode!=='manual') || (row && completedSale(row) && row.deliveryFeeMode===undefined);mode.querySelector('[value=legacy]').hidden=!legacy;mode.value=row?.deliveryFeeMode==='manual'?'manual':legacy?'legacy':'auto';syncMode();if(row){if(mode.value==='manual'){const allocations=deliveryAllocations(group);input.value=String(row.deliveryFeeMode==='manual'?row.deliveryFee:group.reduce((sum,item)=>sum+(allocations.get(item.id) || item.comissao || 0),0));}else if(Number.isFinite(row.deliveryFee))input.value=String(row.deliveryFee);}};
  const shortcut=document.createElement('button');shortcut.type='button';shortcut.className='btn-ghost delivery-settings-shortcut';shortcut.textContent='Configurar taxa de entrega';shortcut.onclick=()=>{window.openAccountMenu('Conta');card.scrollIntoView({block:'start'});};$('metGastoEntrega').closest('.card').append(shortcut);
- function policyControls(){const enabled=$('deliveryPolicyEnabled').checked;$('deliveryPolicyEnabled').disabled=!canWrite;$('deliveryPolicyAmount').disabled=!canWrite || !enabled;$('deliveryPolicyAmount').required=enabled;$('deliveryPolicyForm').querySelector('[type=submit]').disabled=!canWrite;$('removeDeliveryPolicy').disabled=!canWrite || (!policy?.enabled && !policy?.amount);}
- function showPolicy(){$('deliveryPolicyEnabled').checked=policy?.enabled===true;$('deliveryPolicyAmount').value=policy && (policy.enabled || policy.amount)?String(policy.amount || 0):'';policyControls();}
- async function savePolicy(enabled,amount,removed=false){for(const button of $('deliveryPolicyForm').querySelectorAll('button'))button.disabled=true;try{const result=await request('/delivery-policy',{method:'POST',body:JSON.stringify({enabled,amount,revision:policy?.revision || 0})});policy=result.policy;editing=false;showPolicy();$('deliveryPolicyMessage').textContent=removed?'Taxa padrão removida. Para corrigir um custo já aplicado, edita o pedido e usa Retirar custo deste pedido.':'Taxa guardada. Os custos já registados nos pedidos foram mantidos.';syncMode();await refresh();}catch(error){$('deliveryPolicyMessage').textContent=error.message;}finally{policyControls();}}
- $('deliveryPolicyForm').oninput=()=>{editing=true;policyControls();};
- $('deliveryPolicyForm').onsubmit=async event=>{event.preventDefault();if(!$('deliveryPolicyForm').reportValidity())return;const enabled=$('deliveryPolicyEnabled').checked;await savePolicy(enabled,enabled?Number($('deliveryPolicyAmount').value):0,!enabled);};
- $('removeDeliveryPolicy').onclick=()=>savePolicy(false,0,true);
- return {apply(account){if(owner!==account.uid){editing=false;owner=account.uid;}policy=account.deliveryPolicy || null;canWrite=account.access.canWrite;if(!editing)showPolicy();else policyControls();},reset(){policy=null;owner=null;editing=false;canWrite=false;$('deliveryPolicyForm').reset();$('deliveryPolicyMessage').textContent='';showPolicy();}};
+ function policyControls(){
+  const disabled=!canWrite || busy || conflict;
+  const confirm=!toggle.checked && policy?.enabled===true && !conflict;
+  toggle.disabled=disabled;
+  $('deliveryPolicyFields').hidden=!toggle.checked;
+  amount.disabled=disabled || !toggle.checked;
+  amount.required=!amount.disabled;
+  submit.hidden=!canWrite;
+  submit.disabled=amount.disabled || (policy?.enabled && amount.valueAsNumber===policy.amount);
+  $('deliveryPolicyConfirm').hidden=!confirm;
+  remove.disabled=keep.disabled=disabled || !confirm;
+  reload.hidden=!conflict;
+  reload.disabled=busy;
+  if(confirm)$('deliveryPolicyQuestion').textContent='Desligar a taxa de '+policy.amount.toLocaleString('pt-MZ')+' MT? Os custos anteriores mantêm-se.';
+ }
+ function showPolicy(){
+  editedRevision=null;
+  conflict=false;
+  toggle.checked=policy?.enabled===true;
+  amount.value=toggle.checked?String(policy.amount):'';
+  message.textContent='';
+  policyControls();
+ }
+ function stalePolicy(){
+  conflict=true;
+  message.textContent='A taxa mudou noutro dispositivo. Consulta a taxa actual antes de guardar.';
+  policyControls();
+ }
+ function apply(account){
+  if(owner!==account.uid){
+   owner=account.uid;
+   busy=false;
+   editedRevision=null;
+   policy=null;
+  }
+  canWrite=account.access.canWrite;
+  // Uma leitura anterior à gravação pode terminar depois dela.
+  if((account.deliveryPolicy?.revision || 0)>=(policy?.revision || 0))policy=account.deliveryPolicy || null;
+  if(editedRevision===null || !canWrite)showPolicy();
+  else if(editedRevision!==(policy?.revision || 0))stalePolicy();
+  else policyControls();
+  syncMode();
+ }
+ async function savePolicy(enabled){
+  if(!canWrite || busy || conflict || enabled!==toggle.checked)return;
+  if(enabled && !form.reportValidity())return;
+  if(!enabled && !policy?.enabled)return;
+  const current=owner;
+  const body={enabled,amount:enabled?amount.valueAsNumber:0,revision:editedRevision ?? policy?.revision ?? 0};
+  busy=true;
+  message.textContent='A guardar…';
+  policyControls();
+  try{
+   const result=await request('/delivery-policy',{method:'POST',body:JSON.stringify(body)});
+   if(owner!==current)return;
+   if((policy?.revision || 0)>result.policy.revision)return stalePolicy();
+   policy=result.policy;
+   showPolicy();
+   syncMode();
+   message.textContent=enabled?'Taxa guardada.':'Taxa desligada.';
+   await refresh();
+  }catch(error){
+   if(owner!==current)return;
+   if(error.status===409)stalePolicy();
+   else message.textContent=error.message;
+  }finally{
+   if(owner===current){
+    busy=false;
+    policyControls();
+    if(!enabled && !conflict)toggle.focus({preventScroll:true});
+   }
+  }
+ }
+ form.oninput=()=>{
+  editedRevision ??=policy?.revision || 0;
+  message.textContent='';
+  policyControls();
+ };
+ form.onsubmit=event=>{
+  event.preventDefault();
+  if(toggle.checked)void savePolicy(true);
+ };
+ remove.onclick=()=>savePolicy(false);
+ keep.onclick=()=>{
+  toggle.checked=true;
+  policyControls();
+  toggle.focus({preventScroll:true});
+ };
+ reload.onclick=async()=>{
+  const current=owner;
+  busy=true;
+  policyControls();
+  try{
+   const latest=await request('/account');
+   if(owner!==current || latest.uid!==current)return;
+   editedRevision=null;
+   apply(latest);
+  }catch(error){if(owner===current)message.textContent=error.message;}
+  finally{if(owner===current){busy=false;policyControls();}}
+ };
+ $('accountDialog').addEventListener('close',()=>{
+  if(!busy && !conflict)showPolicy();
+ });
+ return {apply,reset(){
+  policy=null;
+  owner=null;
+  canWrite=busy=false;
+  showPolicy();
+ }};
 }

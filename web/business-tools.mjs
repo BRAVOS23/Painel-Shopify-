@@ -1,3 +1,4 @@
+import {infoButton} from './info.mjs';
 import {brandPanel,compactCatalog} from './brand.mjs';
 import {initWorkspace} from './interface.mjs';
 import {initStaffTools} from './staff-tools.mjs';
@@ -9,7 +10,11 @@ export function initBusinessTools({request,refresh,exportSnapshot,authenticate,d
  let account=null;
  const deliverySettings=initDeliverySettings({request,refresh});
  const privacy=initPrivacyTools({request,exportSnapshot,authenticate,deleteLogin});
- const card=document.createElement('section');card.className='business-card';card.innerHTML='<h3>Plano e acesso</h3><p id="businessPlanDescription"></p><p class="muted" id="businessPlanExpiry"></p><div class="cloud-actions"><button class="btn-ghost" id="requestAccess">Pedir ativação ou renovação</button><button class="btn-ghost" id="openPlatformAdmin" hidden>Administração</button></div><p id="businessAccessMessage" role="status"></p>';$('accountPaneConta').prepend(card);
+ const card=document.createElement('section');card.className='business-card';card.innerHTML='<div class="mini-heading"><h3>Plano e acesso</h3></div><p id="businessPlanDescription"></p><p class="muted" id="businessPlanExpiry"></p><div class="cloud-actions"><button class="btn-ghost" id="requestAccess">Pedir ativação ou renovação</button><button class="btn-ghost" id="openPlatformAdmin" hidden>Administração</button></div><p id="businessAccessMessage" role="status"></p>';$('accountPaneConta').prepend(card);
+ card.id='accessCard';
+ card.querySelector('.mini-heading').append(infoButton('Plano e acesso',()=>account?.access.mode==='pilot'
+  ?'Estás a usar a versão piloto do painel. Ainda não há cobrança automática.'
+  :'A equipa confirma a activação e as renovações. Enviar um pedido não gera uma cobrança.'));
  const notice=document.createElement('div');notice.id='readOnlyNotice';notice.className='access-notice';notice.hidden=true;notice.setAttribute('role','status');notice.innerHTML='<span>O acesso está apenas para consulta. Podes consultar e exportar os teus dados.</span><button class="btn-ghost" id="openAccessMenu">Ver plano</button>';document.querySelector('.wrap header')?.after(notice);if(!notice.isConnected)document.querySelector('.wrap').prepend(notice);
  const build=document.createElement('small');
  build.id='workspaceBuild';
@@ -34,7 +39,7 @@ export function initBusinessTools({request,refresh,exportSnapshot,authenticate,d
  function readonly(){
   const disabled=account?.access.canWrite===false;
   for(const formId of ['vendaForm','adForm','outroForm','opForm','produtoForm','scheduleForm','reconcileForm']){
-   const form=$(formId);if(!form)continue;for(const input of form.querySelectorAll('input,select,textarea,button')){if(disabled && !input.disabled){input.disabled=true;input.dataset.accessDisabled='true';}else if(!disabled && input.dataset.accessDisabled){input.disabled=false;delete input.dataset.accessDisabled;}}
+   const form=$(formId);if(!form)continue;for(const input of form.querySelectorAll('input,select,textarea,button:not(.info-button)')){if(disabled && !input.disabled){input.disabled=true;input.dataset.accessDisabled='true';}else if(!disabled && input.dataset.accessDisabled){input.disabled=false;delete input.dataset.accessDisabled;}}
   }
   const selector='[onclick^="markStatus"],[onclick^="delete"],[onclick^="editVenda"],[onclick^="editProduto"],[onclick^="editAd"],[onclick^="editOutro"],[onclick^="editOp"],[onclick^="window.openReschedule"],[onclick^="mover"],#connectShopify,#connectMeta,#syncShopify,#syncMeta,#disconnectShopify,#disconnectMeta,#chooseMetaAccount,#verifyOrderCounts,#importReportHistory,#stopReportHistory,#summaryNewOrder,#summaryReschedule,#summaryCarryButton,#carryOrdersButton,#registerExpense,#addCatalogProduct,#linkShopifyProducts,#catalogLinkSave,#reconcileNames,#shopifyNativeImportBtn,#shopifyNativeFile,#cloudImport,[onclick^="importarBackup"],[onclick^="guardarMapeamentoShopify"]';
   for(const button of document.querySelectorAll(selector)){if(disabled && !button.disabled){button.disabled=true;button.dataset.accessDisabled='true';}else if(!disabled && button.dataset.accessDisabled){button.disabled=false;delete button.dataset.accessDisabled;}}
@@ -49,11 +54,13 @@ export function initBusinessTools({request,refresh,exportSnapshot,authenticate,d
   account=value;guidance(value);workspace.update(value);staff.apply(value);teamLink.hidden=link.hidden=!value.canDiagnose;deliverySettings.apply(value);privacy.apply(value);notice.querySelector('span').textContent=value.access.legalRequired?'Lê os termos e a privacidade publicados no menu de conta para continuar.':'O acesso está apenas para consulta. Podes consultar e exportar os teus dados.';notice.hidden=value.access.canWrite;
   const status={pilot:'Piloto',pending:'Aguarda ativação',active:'Ativo',trial:'Teste autorizado',expired:'Validade terminada',suspended:'Suspenso'}[value.access.status] || value.access.status;
   const plan=value.plans.find(plan=>plan.id===value.access.planId)?.name || value.access.planId;
-  $('businessPlanDescription').textContent='Acesso da loja · '+(plan && plan!==status?plan+' · ':'')+status;$('businessPlanExpiry').textContent=value.access.expiresAt?'Validade: '+new Date(value.access.expiresAt).toLocaleString('pt-MZ',{timeZone:'Africa/Maputo'}):value.access.mode==='pilot'?'O painel continua em modo piloto. Ainda não há cobrança automática.':'A ativação é confirmada pela administração.';
+  $('businessPlanDescription').textContent=(plan && plan!==status?plan+' · ':'')+status;
+  $('businessPlanDescription').dataset.access=value.access.status;
+  $('businessPlanExpiry').textContent=value.access.expiresAt?'Validade até '+new Date(value.access.expiresAt).toLocaleString('pt-MZ',{timeZone:'Africa/Maputo'}):'';
   $('requestAccess').hidden=value.access.mode==='pilot';
   $('requestAccess').disabled=value.activationPending;
   $('requestAccess').textContent=value.access.status==='pending'?'Pedir activação':'Pedir renovação';
-  $('businessAccessMessage').textContent=value.activationPending?'Pedido guardado. Aguarda a confirmação da equipa. Não houve cobrança.':value.access.mode==='pilot'?'':'A confirmação é manual. O pedido não gera uma cobrança.';readonly();
+  $('businessAccessMessage').textContent=value.activationPending?'Pedido guardado. Aguarda a confirmação da equipa. Não houve cobrança.':'';readonly();
  }
  $('openAccessMenu').onclick=()=>window.openAccountMenu('Conta');
  $('requestAccess').onclick=async()=>{const button=$('requestAccess');button.disabled=true;try{const result=await request('/account/access-request',{method:'POST',body:'{}'});account.activationPending=true;$('businessAccessMessage').textContent=result.message;}catch(error){$('businessAccessMessage').textContent=error.message;}finally{button.disabled=Boolean(account?.activationPending);}};

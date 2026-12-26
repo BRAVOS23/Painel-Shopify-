@@ -73,6 +73,8 @@ Cria uma conta com email e palavra-passe. Em produção, confirma o email antes 
 
 No ecrã de entrada, escolhe **Recuperar acesso**, indica o email da conta e selecciona **Enviar email de recuperação**. Se já tens sessão iniciada, usa **Perfil → Conta → Recuperar acesso por email**. Abre a ligação enviada pelo Firebase e define uma nova palavra-passe. Verifica também a pasta de spam. A mensagem no ecrã de entrada é igual para endereços registados e desconhecidos, para proteger a privacidade das contas.
 
+Em **Perfil → Conta → Recuperar acesso por email**, podes também indicar um segundo email. Enquanto o endereço estiver **Por confirmar**, ainda não recupera a conta. Consulta o [guia do email alternativo](EMAIL-ALTERNATIVO.md) para activar o envio, validar o código e testar a recuperação.
+
 **Foto de perfil**
 
 Em **Perfil → Conta → Adicionar foto**, escolhe uma imagem JPG, PNG ou WebP até 5 MB e 25 megapíxeis. Ajusta o enquadramento de uma foto rectangular, revê o resultado e escolhe **Guardar foto**. Depois podes trocar ou remover a foto. O navegador envia apenas uma cópia reduzida em JPEG de 192 × 192 píxeis. A fotografia fica guardada em privado na conta e aparece nos outros dispositivos ao voltares a entrar. A exportação da conta inclui essa cópia. O encerramento da conta elimina-a.
@@ -819,7 +821,7 @@ Este manual e a cópia PDF são uma fotografia do código indicado no início. A
 
 ## 19. Taxa de entrega padrão e exceções
 
-Cada negócio pode definir o custo fixo combinado com o entregador em Conta → Taxa de entrega padrão. Existe um atalho na secção de custos de Resultados. A opção começa desligada, sem qualquer valor imposto ao proprietário.
+Cada negócio pode definir o custo fixo combinado com o entregador em Conta → Taxa de entrega padrão. Existe um atalho na secção de custos de Resultados. A opção começa desligada. Ao ligar, aparecem o valor em meticais e o botão **Guardar taxa**. Ao desligar, confirma a alteração ou escolhe **Manter taxa**. O símbolo ⓘ mostra como funciona o cálculo.
 
 A taxa aplica-se uma vez por pedido concluído, mesmo que contenha vários produtos. Não é um pagamento automático ao entregador nem altera o frete cobrado na Shopify. Pedidos pendentes e cancelados não entram no custo. Um valor específico por pedido, incluindo zero, pode ser definido no formulário de edição e tem prioridade sobre o padrão.
 
@@ -827,7 +829,7 @@ A taxa aplica-se uma vez por pedido concluído, mesmo que contenha vários produ
 
 O servidor captura a taxa na conclusão. Alterar ou desligar o padrão não recalcula custos de pedidos já concluídos e guardados. Nos pedidos importados pela primeira vez já concluídos, a taxa só é aplicada quando a data original do pedido não é anterior ao dia de ativação/configuração vigente, no fuso de Maputo; não foi inventada uma data real de entrega que a Shopify não forneceu. Pedidos antigos podem receber um valor explícito pelo editor.
 
-Valores antigos em `comissao` continuam com os seus cálculos anteriores por linha. O editor apresenta “Manter custo já registado”; só muda o modelo desse pedido quando o utilizador escolhe explicitamente o padrão ou um valor específico. Uma edição apenas do contacto não deve alterar custos históricos.
+Valores antigos em `comissao` continuam com os seus cálculos anteriores por linha. O editor apresenta “Manter custo de” seguido do valor; só muda o modelo desse pedido quando o utilizador escolhe explicitamente o padrão ou um valor específico. Uma edição apenas do contacto não deve alterar custos históricos.
 
 Os custos automáticos/específicos de um pedido são repartidos pelos produtos proporcionalmente ao valor de cada linha. Sem receita positiva, usa-se a quantidade. O rateio distribui os cêntimos restantes para garantir que a soma das linhas coincide com a taxa. Valores antigos de comissão mantêm a sua distribuição histórica por linha.
 

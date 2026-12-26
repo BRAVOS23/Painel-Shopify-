@@ -1,0 +1,27 @@
+@media screen{
+button.info-button,#panelInfo button{
+ display:inline-grid;place-items:center;vertical-align:middle;flex:0 0 auto;
+ inline-size:36px;block-size:36px;min-height:36px;padding:0;margin:0;
+ color:var(--sand-dim);background:transparent;border:0;border-radius:50%;
+ box-shadow:none;cursor:pointer;touch-action:manipulation;
+}
+button.info-button svg{pointer-events:none}
+button.info-button:is(:hover,:focus-visible,[aria-expanded=true]),#panelInfo button:is(:hover,:focus-visible){
+ background:var(--brand-soft);color:var(--brand)
+}
+button.info-button:focus-visible,#panelInfo button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#panelInfo{
+ position:fixed;inset:auto;z-index:1200;margin:0;box-sizing:border-box;
+ width:322px;height:auto;overflow:auto;overscroll-behavior:contain;
+ padding:6px 8px 15px 16px;border:1px solid var(--panel-line);border-radius:14px;
+ background:var(--panel);color:var(--sand);box-shadow:0 8px 32px #091d2226,0 2px 8px #091d220f;
+ font:400 14px/1.55 var(--font-body,system-ui);text-align:left;overflow-wrap:anywhere;
+}
+:root[data-theme=dark] #panelInfo{background:var(--overlay-2);box-shadow:0 12px 36px #0009}
+#panelInfo>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#panelInfo strong{font:600 15px/1.3 var(--font-body,system-ui);margin:0;color:var(--sand)}
+#panelInfo button{font:400 22px/1 system-ui}
+#panelInfo p{margin:2px 8px 0 0;font:inherit;color:var(--sand-dim);white-space:pre-line}
+@media(pointer:coarse){button.info-button,#panelInfo button{inline-size:42px;block-size:42px}}
+}
+@media print{button.info-button,#panelInfo{display:none!important}}

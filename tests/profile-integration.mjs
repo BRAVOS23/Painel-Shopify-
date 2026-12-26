@@ -34,6 +34,7 @@ try{
   users.push(await authRequest('signUp',{email,password,returnSecureToken:true}));
  }
  const [owner,other]=users;
+ await auth.updateUser(owner.localId,{emailVerified:true});
  assert.equal((await call(null)).status,401);
  const fixture={owner:owner.email,other:other.email,url,password};
  const child=spawn('python',['tests/browser-profile.py'],{env:{...process.env,PROFILE_FIXTURE:JSON.stringify(fixture)},stdio:'inherit'});
@@ -61,17 +62,24 @@ try{
  assert.equal(changed.localId,owner.localId);
  owner.idToken=changed.idToken;
  const contact=store.business(owner.localId);
+ const draft=(await db.doc('recoveryEmails/'+owner.localId).get()).data();
+ assert.equal(draft.draft.email,'reserva@example.test');
+ assert(!draft.alternate && !draft.pair && !draft.setup);
+ assert.equal((await call(owner,{email:owner.email,alternate:draft.draft.email},'/recovery/request')).status,503);
+ assert.equal((await (await call(owner,null,'/account/export')).json()).profile.pendingRecoveryEmail,draft.draft.email);
  assert((await photoRef(contact).get()).exists);
  let job=await (await call(owner,{action:'start',confirmation:'ELIMINAR'},'/account/closure')).json();
  for(let i=0;i<20 && !job.done;i++)job=await (await call(owner,{action:'step'},'/account/closure')).json();
  assert(job.done);
  assert.equal((await photoRef(contact).get()).exists,false);
+ assert.equal((await db.doc('recoveryEmails/'+owner.localId).get()).exists,false);
  console.log('PASS: perfil, enquadramento, substituição, remoção, isolamento, encerramento e redefinição de palavra-passe no emulador.');
 }finally{
  server.close();
  for(const user of users){
   const ref=store.business(user.localId);
   await photoRef(ref).delete();
+  await db.doc('recoveryEmails/'+user.localId).delete();
   await db.doc('accountClosures/'+user.localId).delete();
   await ref.delete();
   await auth.deleteUser(user.localId);

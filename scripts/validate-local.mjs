@@ -25,6 +25,6 @@ const run=(command,args)=>new Promise((resolve,reject)=>{
   reject(new Error(script+' terminou com '+code));
  });
 });
-for(const script of ['test:integration','test:commercial','test:recovery','test:delivery','test:meta-sync','test:browser','test:review','test:stock','test:import','test:profile','test:team'])await run('npm',['run',script]);
+for(const script of ['test:integration','test:commercial','test:recovery','test:delivery','test:meta-sync','test:browser','test:review','test:stock','test:import','test:profile','test:alternate-email','test:team'])await run('npm',['run',script]);
 const worker=spawn(process.execPath,['scripts/wrangler.mjs','dev','--env','local','--port','8787','--test-scheduled'],{stdio:'inherit',detached:true});
 try{let ready=false;for(let index=0;index<60;index++){if(worker.exitCode!==null)throw new Error('O Worker terminou antes de iniciar.');try{const response=await fetch('http://127.0.0.1:8787/api/health',{signal:AbortSignal.timeout(1000)});if(response.ok && (await response.json()).mode==='emulator'){ready=true;break;}}catch{}await new Promise(resolve=>setTimeout(resolve,1000));}if(!ready)throw new Error('Worker local não ficou disponível.');await run('npm',['run','test:worker']);await run('npm',['run','test:worker:crypto']);}finally{try{process.kill(-worker.pid,'SIGTERM');}catch{}}

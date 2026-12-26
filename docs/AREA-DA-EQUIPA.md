@@ -2,6 +2,8 @@
 
 [Guia ilustrado do proprietário (PDF)](Guia-do-proprietario.pdf)
 
+[Como activar a recuperação pelo segundo email](EMAIL-ALTERNATIVO.md)
+
 ## Primeiro acesso do proprietário
 
 1. Usa uma conta individual no painel. Confirma o email. Se já tens conta, usa a mesma.
